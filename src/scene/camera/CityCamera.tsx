@@ -116,7 +116,7 @@ export function CityCamera({
       enableDamping
       dampingFactor={0.06}
       minDistance={18}
-      maxDistance={220}
+      maxDistance={380}
       minPolarAngle={Math.PI / 12}
       maxPolarAngle={Math.PI / 2.05} // Prevent dipping below ground level
       enablePan={false}

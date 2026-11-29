@@ -29,9 +29,9 @@ const STORY_ACTS: StoryAct[] = [
     actTitle: 'THE MASTER PLAN',
     headline: 'THE UNIVERSITY OF TOMORROW.',
     description:
-      'Welcome to Techfest IIT Bombay’s visionary campus — an expansive 280-meter innovation city where academic excellence meets futuristic research. Explore six interconnected districts, landscaped courtyards, student residential life, and authentic space exploration assets.',
+      'Welcome to Techfest IIT Bombay’s visionary campus — an expansive 460-meter innovation city where academic excellence meets futuristic research. Explore eight interconnected master clusters, landscaped courtyards, residential village life, athletics stadium, and authentic space exploration assets.',
     districtId: 'overview',
-    highlights: ['280m Master-Planned Campus', 'Six Connected Districts', 'Techfest IIT Bombay Vision'],
+    highlights: ['460m Master-Planned Campus', 'Eight Innovation Clusters', 'Techfest IIT Bombay Vision'],
   },
   {
     actNumber: 'ACT 02',

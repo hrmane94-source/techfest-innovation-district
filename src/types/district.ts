@@ -18,7 +18,13 @@ export type DistrictId =
   | 'plaza'
   | 'nasa-rover'
   | 'nasa-dish'
-  | 'nasa-jwst';
+  | 'nasa-jwst'
+  | 'convention'
+  | 'ai-center'
+  | 'startup-quarter'
+  | 'residential-village'
+  | 'sports-complex'
+  | 'botanical-gardens';
 
 export type DistrictSectionId = 
   | 'arrival'

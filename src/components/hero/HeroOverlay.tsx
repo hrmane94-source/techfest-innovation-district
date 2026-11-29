@@ -49,7 +49,7 @@ export function HeroOverlay({
 
         {/* Supporting Copy */}
         <p className="text-xs sm:text-sm text-slate-300 font-normal leading-relaxed">
-          An interconnected 280-meter futuristic campus uniting six master academic districts with authentic NASA space exploration exhibits at Techfest IIT Bombay.
+          An interconnected 460-meter futuristic campus uniting eight master innovation clusters with authentic NASA space exploration exhibits at Techfest IIT Bombay.
         </p>
 
         {/* CTA Button Row */}
@@ -164,15 +164,15 @@ export function HeroOverlay({
             <div className="text-[9px] uppercase tracking-wider text-[#94A3B8]">Central Landmark Apex</div>
           </div>
           <div className="border-l-2 border-sky-400 pl-3">
-            <div className="font-display font-bold text-base sm:text-lg text-white">06</div>
-            <div className="text-[9px] uppercase tracking-wider text-[#94A3B8]">Master Districts</div>
+            <div className="font-display font-bold text-base sm:text-lg text-white">08</div>
+            <div className="text-[9px] uppercase tracking-wider text-[#94A3B8]">Master Clusters</div>
           </div>
           <div className="border-l-2 border-blue-400 pl-3">
-            <div className="font-display font-bold text-base sm:text-lg text-white">280M</div>
+            <div className="font-display font-bold text-base sm:text-lg text-white">460M</div>
             <div className="text-[9px] uppercase tracking-wider text-[#94A3B8]">Master Campus Territory</div>
           </div>
           <div className="border-l-2 border-amber-400 pl-3">
-            <div className="font-display font-bold text-base sm:text-lg text-white">160+</div>
+            <div className="font-display font-bold text-base sm:text-lg text-white">200+</div>
             <div className="text-[9px] uppercase tracking-wider text-[#94A3B8]">Living Campus Population</div>
           </div>
         </div>

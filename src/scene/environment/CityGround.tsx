@@ -31,7 +31,7 @@ import type { DistrictId } from '../../types/district';
  * CityGround — Interconnected Futuristic University Campus Grounds (Milestone 5: Living Innovation City)
  *
  * Master-Planned Campus Expansion:
- * 1. Expansive 280m x 280m Master Campus Foundation Bed with subtle architectural grid
+ * 1. Expansive 460m x 460m Master Campus Foundation Bed with subtle architectural grid
  * 2. Eight interconnected District & Departmental Podiums with live active-state highlighting
  * 3. Continuous Paved Pedestrian Concourses linking all 6 districts to Central Plaza
  * 4. Landscaped Campus Green Belts, Manicured Lawns, and Courtyards across the extended perimeter
@@ -62,6 +62,12 @@ export function CityGround() {
 
       // ── DISTRICT F (Recreation & Campus Lake District - Warm Stone & Green) ──
       { id: 'recreation-platform', districtId: 'recreation' as DistrictId, pos: [10, 0.45, 65] as const, size: [72, 0.9, 44] as const, color: '#10B981', mat: warmStoneMaterial, borderMat: warmPlazaPavingMaterial },
+
+      // ── MILESTONE 8 EXPANDED MASTER PLAN PODIUMS ──
+      { id: 'convention-platform', districtId: 'convention' as DistrictId, pos: [-10, 0.45, -145] as const, size: [70, 0.9, 44] as const, color: '#00E5FF', mat: districtPlatformMaterial, borderMat: softSilverMaterial },
+      { id: 'ai-center-platform', districtId: 'ai-center' as DistrictId, pos: [-135, 0.45, -75] as const, size: [56, 0.9, 48] as const, color: '#246BFD', mat: districtPlatformMaterial, borderMat: softSilverMaterial },
+      { id: 'startup-quarter-platform', districtId: 'startup-quarter' as DistrictId, pos: [-135, 0.45, 35] as const, size: [60, 0.9, 50] as const, color: '#0D9488', mat: creamStoneMaterial, borderMat: warmPlazaPavingMaterial },
+      { id: 'residential-village-platform', districtId: 'residential-village' as DistrictId, pos: [130, 0.45, 15] as const, size: [60, 0.9, 52] as const, color: '#F59E0B', mat: warmBeigeMaterial, borderMat: teakTimberMaterial },
     ],
     []
   );
@@ -77,6 +83,13 @@ export function CityGround() {
       { pos: [-85, 0.4, 75] as const, scale: [34, 2.8, 28] as const, rot: -0.5 },
       { pos: [10, 0.35, 96] as const, scale: [52, 2.2, 22] as const, rot: 0 },
       { pos: [28, 0.35, -92] as const, scale: [46, 2.2, 20] as const, rot: 0 },
+      // Milestone 8 Perimeter Framing Berms (Framing 460m expanded campus)
+      { pos: [140, 0.4, -140] as const, scale: [42, 3.2, 36] as const, rot: 0.4 },
+      { pos: [-140, 0.4, -140] as const, scale: [40, 3.0, 36] as const, rot: -0.4 },
+      { pos: [150, 0.4, 110] as const, scale: [44, 3.2, 40] as const, rot: 0.6 },
+      { pos: [-150, 0.4, 110] as const, scale: [44, 3.2, 40] as const, rot: -0.6 },
+      { pos: [0, 0.4, -195] as const, scale: [65, 3.5, 32] as const, rot: 0 },
+      { pos: [0, 0.4, 195] as const, scale: [65, 3.5, 32] as const, rot: 0 },
       // Interior courtyard mounds
       { pos: [0, 0.42, -36] as const, scale: [16, 1.4, 10] as const, rot: 0 },
       { pos: [0, 0.42, 38] as const, scale: [16, 1.4, 10] as const, rot: 0 },
@@ -127,6 +140,16 @@ export function CityGround() {
       { pos: [-38, 0.46, 16] as const, size: [16, 0.9, 6.5] as const, rot: 0 },
       // Concourse: Central Core to District F (Recreation & Lake)
       { pos: [8, 0.46, 42] as const, size: [6.5, 0.9, 16] as const, rot: 0 },
+
+      // Milestone 8 Master Plan Connecting Concourses
+      // Concourse: North to Techfest Convention & Expo Centre
+      { pos: [-5, 0.46, -100] as const, size: [8.5, 0.9, 65] as const, rot: 0 },
+      // Concourse: West to Startup Quarter & AI Research
+      { pos: [-95, 0.46, 26] as const, size: [55, 0.9, 7.5] as const, rot: 0 },
+      // Concourse: East to Student Residential Village
+      { pos: [95, 0.46, 16] as const, size: [55, 0.9, 7.5] as const, rot: 0 },
+      // Concourse: South to Sports Stadium & Athletics Park
+      { pos: [28, 0.46, 95] as const, size: [7.5, 0.9, 45] as const, rot: 0 },
     ],
     []
   );
@@ -271,19 +294,19 @@ export function CityGround() {
   return (
     <group name="city-ground">
       {/* ── 1. MASTER CAMPUS FOUNDATION BED & CONTINUOUS HORIZON LANDSCAPE APRON (REMOVES FLOATING PLATFORM) ── */}
-      {/* Central 280m x 280m Campus Park Terrain Bed */}
+      {/* Central 460m x 460m Campus Master Terrain Bed */}
       <mesh position={[0, -0.6, 0]} material={groundBaseMaterial} receiveShadow>
-        <boxGeometry args={[280, 1.2, 280]} />
+        <boxGeometry args={[460, 1.2, 460]} />
       </mesh>
 
-      {/* Sloping Peripheral Earth Skirt (Gently tapers the campus perimeter into the surrounding landscape) */}
+      {/* Sloping Peripheral Earth Skirt (Gently tapers the expanded campus perimeter into the surrounding landscape) */}
       <mesh position={[0, -1.05, 0]} material={groundBaseMaterial} receiveShadow>
-        <cylinderGeometry args={[144, 210, 1.3, 32]} />
+        <cylinderGeometry args={[235, 330, 1.3, 32]} />
       </mesh>
 
-      {/* Vast Panoramic Outer Landscape Apron (Spans to 680m diameter, seamlessly blending into horizon fog) */}
+      {/* Vast Panoramic Outer Landscape Apron (Spans to 1040m diameter, seamlessly blending into horizon fog) */}
       <mesh position={[0, -1.65, 0]} material={campusLawnMaterial} receiveShadow>
-        <cylinderGeometry args={[210, 340, 1.5, 48]} />
+        <cylinderGeometry args={[330, 520, 1.5, 48]} />
       </mesh>
 
       {/* ── 1B. NATURAL SCULPTED EARTH BERMS & ROLLING TOPOGRAPHY ── */}

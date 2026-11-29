@@ -35,10 +35,10 @@ export function CityScene({ className }: CitySceneProps) {
       <Canvas
         shadows={settings.shadows ? { type: THREE.PCFSoftShadowMap } : false}
         camera={{
-          position: [96, 126, 122],
+          position: [142, 168, 162],
           fov: 50,
           near: 0.5,
-          far: 750,
+          far: 1200,
         }}
         gl={{
           antialias: true,

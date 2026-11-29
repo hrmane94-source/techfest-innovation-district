@@ -370,6 +370,135 @@ function generateCampusPedestrians(): PedestrianDef[] {
     });
   });
 
+  // ─────────────────────────────────────────────────────────────────────────
+  // 5. MILESTONE 8 EXPANDED FACILITIES PEDESTRIAN LIFE (42 figures)
+  // ─────────────────────────────────────────────────────────────────────────
+  // A. Techfest Convention & Expo Centre Plaza & Forecourt Delegates
+  [
+    [-10, 0.9, -118],
+    [-16, 0.9, -125],
+    [-4, 0.9, -125],
+    [8, 0.9, -120],
+    [-12, 0.9, -132],
+    [-2, 0.9, -132],
+    [14, 0.9, -118],
+    [-22, 0.9, -122],
+  ].forEach(([ex, ey, ez], idx) => {
+    list.push({
+      x: ex,
+      y: ey,
+      z: ez,
+      rotY: (idx * 0.8) % (Math.PI * 2),
+      type: idx % 3 === 0 ? 'walking' : 'standing',
+      speed: 1.4,
+      pathLength: 6,
+      pathAxis: 'x',
+      colorIdx: nextColor(),
+    });
+  });
+
+  // B. Startup & Entrepreneurship Quarter Discussion Pods & Courtyard
+  [
+    [-135, 0.9, 38],
+    [-130, 0.9, 32],
+    [-140, 0.9, 34],
+    [-132, 0.9, 44],
+    [-138, 0.9, 28],
+    [-126, 0.9, 36],
+  ].forEach(([vx, vy, vz], idx) => {
+    list.push({
+      x: vx,
+      y: vy,
+      z: vz,
+      rotY: (idx * 1.1) % (Math.PI * 2),
+      type: idx % 2 === 0 ? 'seated' : 'standing',
+      colorIdx: nextColor(),
+    });
+  });
+
+  // C. Advanced AI & Computing Research Scientists & Engineers
+  [
+    [-132, 0.9, -70],
+    [-138, 0.9, -68],
+    [-128, 0.9, -74],
+    [-135, 0.9, -62],
+    [-142, 0.9, -72],
+  ].forEach(([ax, ay, az], idx) => {
+    list.push({
+      x: ax,
+      y: ay,
+      z: az,
+      rotY: (idx * 0.9) % (Math.PI * 2),
+      type: 'standing',
+      colorIdx: nextColor(),
+    });
+  });
+
+  // D. Student Residential Village Quadrangle & Dining Deck
+  [
+    [128, 0.9, 14],
+    [134, 0.9, 18],
+    [122, 0.9, 22],
+    [132, 0.9, 6],
+    [138, 0.9, 12],
+    [124, 0.9, 8],
+    [142, 0.9, 16],
+  ].forEach(([rx, ry, rz], idx) => {
+    list.push({
+      x: rx,
+      y: ry,
+      z: rz,
+      rotY: (idx * 0.7) % (Math.PI * 2),
+      type: idx % 2 === 0 ? 'seated' : 'walking',
+      speed: 1.5,
+      pathLength: 7,
+      pathAxis: 'z',
+      colorIdx: nextColor(),
+    });
+  });
+
+  // E. Sports Complex Spectator Grandstands & Stadium Track
+  [
+    [45, 1.2, 134],
+    [38, 1.2, 134],
+    [48, 1.2, 134],
+    [42, 0.9, 128],
+    [52, 0.9, 128],
+    [32, 0.9, 115],
+    [58, 0.9, 115],
+  ].forEach(([sx, sy, sz], idx) => {
+    list.push({
+      x: sx,
+      y: sy,
+      z: sz,
+      rotY: 0,
+      type: idx < 3 ? 'seated' : 'standing',
+      colorIdx: nextColor(),
+    });
+  });
+
+  // F. Botanical Conservatory & Wetland Boardwalk Strollers
+  [
+    [-28, 0.5, 105],
+    [-22, 0.5, 102],
+    [-18, 0.5, 95],
+    [-32, 0.5, 110],
+    [-24, 0.5, 116],
+    [-14, 0.5, 108],
+  ].forEach(([bx, by, bz], idx) => {
+    list.push({
+      x: bx,
+      y: by + 0.1,
+      z: bz,
+      rotY: idx % 2 === 0 ? 0.4 : -0.4,
+      type: idx % 2 === 0 ? 'walking' : 'standing',
+      speed: 1.2,
+      pathLength: 6,
+      pathAxis: 'diag',
+      colorIdx: nextColor(),
+    });
+  });
+
   return list;
 }
 

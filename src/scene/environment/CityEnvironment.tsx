@@ -58,8 +58,8 @@ export function CityEnvironment() {
   return (
     <>
       <color attach="background" args={[CITY_COLORS.bgPrimary]} />
-      {/* Calibrated architectural fog range (220m to 680m): keeps all 6 districts crystal-clear while smoothly blending the vast 680m landscape apron into the sunny daylight sky */}
-      <fog attach="fog" args={[CITY_COLORS.bgPrimary, 220, 680]} />
+      {/* Calibrated architectural fog range (380m to 880m): keeps the expanded 460m master plan crystal-clear while smoothly blending the vast 1040m landscape apron into the sunny daylight sky */}
+      <fog attach="fog" args={[CITY_COLORS.bgPrimary, 380, 880]} />
 
       {particleData && (
         <points ref={pointsRef}>

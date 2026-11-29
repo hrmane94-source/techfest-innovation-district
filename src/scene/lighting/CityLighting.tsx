@@ -99,7 +99,7 @@ export function CityLighting() {
       {/* 2. Soft Ambient Architectural Daylight Fill */}
       <ambientLight color="#e2ecf5" intensity={1.15} />
 
-      {/* 3. Primary Key Directional Sunlight (Warm 5500K Sun with Crisp Shadows) */}
+      {/* 3. Primary Key Directional Sunlight (Warm 5500K Sun with Crisp Shadows across 460m master plan) */}
       <directionalLight
         position={[75, 120, 65]}
         intensity={3.5}
@@ -107,11 +107,11 @@ export function CityLighting() {
         castShadow={settings.shadows}
         shadow-mapSize={settings.shadowMapSize}
         shadow-camera-near={15}
-        shadow-camera-far={360}
-        shadow-camera-left={-140}
-        shadow-camera-right={140}
-        shadow-camera-top={140}
-        shadow-camera-bottom={-140}
+        shadow-camera-far={480}
+        shadow-camera-left={-230}
+        shadow-camera-right={230}
+        shadow-camera-top={230}
+        shadow-camera-bottom={-230}
         shadow-bias={-0.00015}
         shadow-normalBias={0.035}
       />

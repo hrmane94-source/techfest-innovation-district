@@ -1173,3 +1173,28 @@ export const floweringGoldMaterial = new THREE.MeshStandardMaterial({
   roughness: 0.85,
   metalness: 0.01,
 });
+
+// 8. Sports & Athletics Complex Surfaces (Milestone 8)
+export const athleticTrackMaterial = new THREE.MeshStandardMaterial({
+  color: new THREE.Color('#B91C1C'), // Olympic Red Synthetic Polyurethane
+  roughness: 0.86,
+  metalness: 0.02,
+});
+
+export const sportsCourtBlueMaterial = new THREE.MeshStandardMaterial({
+  color: new THREE.Color('#1D4ED8'), // Hardcourt All-Weather Acrylic Blue
+  roughness: 0.80,
+  metalness: 0.02,
+});
+
+export const sportsCourtGreenMaterial = new THREE.MeshStandardMaterial({
+  color: new THREE.Color('#15803D'), // Hardcourt Tennis Acrylic Green
+  roughness: 0.80,
+  metalness: 0.02,
+});
+
+export const sportsLineWhiteMaterial = new THREE.MeshStandardMaterial({
+  color: new THREE.Color('#FFFFFF'), // Crisp Court Markings
+  roughness: 0.50,
+  metalness: 0.02,
+});

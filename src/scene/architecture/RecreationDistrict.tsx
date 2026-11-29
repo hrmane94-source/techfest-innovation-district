@@ -14,8 +14,23 @@ import {
   teakTimberMaterial,
   campusTurfMaterial,
   warmPlazaPavingMaterial,
-  floweringMagentaMaterial,
+  athleticTrackMaterial,
+  sportsCourtBlueMaterial,
+  sportsCourtGreenMaterial,
+  sportsLineWhiteMaterial,
+  campusLawnMaterial,
+  naturalFoliagePrimaryMaterial,
+  naturalFoliageSecondaryMaterial,
+  treeBarkMaterial,
+  softSilverMaterial,
+  titaniumStructuralMaterial,
+  floweringLavenderMaterial,
   floweringGoldMaterial,
+  floweringMagentaMaterial,
+  brushedAlloyMaterial,
+  sandstoneMaterial,
+  clearLobbyGlassMaterial,
+  warmGlowMaterial,
 } from '../materials';
 import { useDistrict, useGraphicsQuality } from '../../context';
 
@@ -319,13 +334,8 @@ export function RecreationDistrict({
         </mesh>
 
         {/* High-Performance All-Weather Resilient Athletic Court Surface (Electric Cyan/Blue) */}
-        <mesh position={[0, 0.1, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <mesh position={[0, 0.1, 0]} rotation={[-Math.PI / 2, 0, 0]} material={sportsCourtBlueMaterial}>
           <planeGeometry args={[17.2, 13.2]} />
-          <meshStandardMaterial
-            color="#1e3a8a"
-            roughness={0.7}
-            metalness={0.15}
-          />
         </mesh>
 
         {/* Court Boundary Lines (Painted Regulation White Lines) */}
@@ -369,6 +379,27 @@ export function RecreationDistrict({
         <mesh position={[0, 0.28, 7.4]} material={teakTimberMaterial} castShadow={shouldCastShadow}>
           <boxGeometry args={[10, 0.35, 0.6]} />
         </mesh>
+
+        {/* Adjacent Tennis Court (Green Acrylic Surface) */}
+        <group position={[0, 0, -15]}>
+          <mesh material={darkTitaniumMaterial} receiveShadow>
+            <boxGeometry args={[18, 0.18, 14]} />
+          </mesh>
+          <mesh position={[0, 0.1, 0]} rotation={[-Math.PI / 2, 0, 0]} material={sportsCourtGreenMaterial}>
+            <planeGeometry args={[17.2, 13.2]} />
+          </mesh>
+          {/* Tennis Net */}
+          <mesh position={[0, 0.6, 0]} material={crosswalkMarkingMaterial}>
+            <boxGeometry args={[0.08, 0.9, 13.0]} />
+          </mesh>
+          {/* White Court Boundaries */}
+          <mesh position={[0, 0.11, 5.8]} material={sportsLineWhiteMaterial}>
+            <boxGeometry args={[16.0, 0.02, 0.08]} />
+          </mesh>
+          <mesh position={[0, 0.11, -5.8]} material={sportsLineWhiteMaterial}>
+            <boxGeometry args={[16.0, 0.02, 0.08]} />
+          </mesh>
+        </group>
       </group>
 
       {/* ══════════════════════════════════════════════════════════════
@@ -403,6 +434,224 @@ export function RecreationDistrict({
             <boxGeometry args={[2.4, 0.35, 0.6]} />
           </mesh>
         ))}
+      </group>
+
+      {/* ══════════════════════════════════════════════════════════════
+          5. EXPANDED SPORTS & ATHLETICS PARK (Facility E)
+          Full 400m Olympic Track, Infield Soccer Pitch & Grandstands
+          Location: [35, 0.45, 48] (relative to district origin)
+      ══════════════════════════════════════════════════════════════ */}
+      <group position={[35, 0.45, 48]} name="campus-athletics-stadium">
+        {/* Stadium Foundation Bed */}
+        <mesh position={[0, -0.2, 0]} material={darkTitaniumMaterial} receiveShadow>
+          <boxGeometry args={[48, 0.4, 38]} />
+        </mesh>
+        <mesh position={[0, 0.02, 0]} material={softSilverMaterial}>
+          <boxGeometry args={[48.4, 0.05, 38.4]} />
+        </mesh>
+
+        {/* 400m Synthetic Red Running Track (Outer Ring) */}
+        <mesh position={[0, 0.06, 0]} material={athleticTrackMaterial} receiveShadow>
+          <boxGeometry args={[44, 0.04, 34]} />
+        </mesh>
+
+        {/* Infield Natural Green Soccer / Football Pitch */}
+        <mesh position={[0, 0.08, 0]} material={campusLawnMaterial} receiveShadow>
+          <boxGeometry args={[34, 0.03, 24]} />
+        </mesh>
+
+        {/* White Running Track Lane Dividers */}
+        {[-16.8, -14.8, 14.8, 16.8].map((lx, idx) => (
+          <mesh key={`track-lane-x-${idx}`} position={[lx, 0.09, 0]} material={sportsLineWhiteMaterial}>
+            <boxGeometry args={[0.08, 0.01, 33.6]} />
+          </mesh>
+        ))}
+        {[-11.8, 11.8].map((lz, idx) => (
+          <mesh key={`track-lane-z-${idx}`} position={[0, 0.09, lz]} material={sportsLineWhiteMaterial}>
+            <boxGeometry args={[43.6, 0.01, 0.08]} />
+          </mesh>
+        ))}
+
+        {/* Infield Pitch White Boundary Lines */}
+        <mesh position={[0, 0.1, 11.8]} material={sportsLineWhiteMaterial}>
+          <boxGeometry args={[33.6, 0.01, 0.1]} />
+        </mesh>
+        <mesh position={[0, 0.1, -11.8]} material={sportsLineWhiteMaterial}>
+          <boxGeometry args={[33.6, 0.01, 0.1]} />
+        </mesh>
+        <mesh position={[16.8, 0.1, 0]} material={sportsLineWhiteMaterial}>
+          <boxGeometry args={[0.1, 0.01, 23.6]} />
+        </mesh>
+        <mesh position={[-16.8, 0.1, 0]} material={sportsLineWhiteMaterial}>
+          <boxGeometry args={[0.1, 0.01, 23.6]} />
+        </mesh>
+        {/* Center Field Line & Circle */}
+        <mesh position={[0, 0.1, 0]} material={sportsLineWhiteMaterial}>
+          <boxGeometry args={[0.1, 0.01, 23.6]} />
+        </mesh>
+        <mesh position={[0, 0.105, 0]} rotation={[-Math.PI / 2, 0, 0]} material={sportsLineWhiteMaterial}>
+          <ringGeometry args={[3.2, 3.32, 24]} />
+        </mesh>
+
+        {/* Goal Posts on East & West Ends */}
+        {[-16.8, 16.8].map((gx, idx) => (
+          <group key={`goal-${idx}`} position={[gx, 0.1, 0]}>
+            {/* Goal Frame */}
+            <mesh position={[0, 1.2, -2.5]} material={whiteGlowMaterial}>
+              <cylinderGeometry args={[0.06, 0.06, 2.4, 8]} />
+            </mesh>
+            <mesh position={[0, 1.2, 2.5]} material={whiteGlowMaterial}>
+              <cylinderGeometry args={[0.06, 0.06, 2.4, 8]} />
+            </mesh>
+            <mesh position={[0, 2.4, 0]} material={whiteGlowMaterial}>
+              <boxGeometry args={[0.12, 0.12, 5.0]} />
+            </mesh>
+          </group>
+        ))}
+
+        {/* Covered Spectator Grandstand Pavilion (South flank) */}
+        <group position={[0, 0.1, 18.5]}>
+          {/* Tiered Spectator Seating */}
+          {[0, 1, 2, 3].map((tier) => (
+            <mesh
+              key={`stadium-tier-${tier}`}
+              position={[0, tier * 0.45 + 0.25, tier * 0.9]}
+              material={warmStoneMaterial}
+              receiveShadow
+            >
+              <boxGeometry args={[32, 0.45, 1.0]} />
+            </mesh>
+          ))}
+          {/* Grandstand Tensile Canopy */}
+          <mesh position={[0, 4.2, 1.8]} material={titaniumStructuralMaterial} castShadow>
+            <boxGeometry args={[34, 0.4, 5.5]} />
+          </mesh>
+          {/* Support Columns */}
+          {[-14, -7, 0, 7, 14].map((colX, idx) => (
+            <mesh key={`grandstand-col-${idx}`} position={[colX, 2.1, 4.2]} material={darkTitaniumMaterial}>
+              <cylinderGeometry args={[0.1, 0.12, 4.2, 8]} />
+            </mesh>
+          ))}
+        </group>
+
+        {/* Four Stadium Floodlight Masts */}
+        {[
+          [-22, -18],
+          [22, -18],
+          [-22, 18],
+          [22, 18],
+        ].map(([lx, lz], idx) => (
+          <group key={`stadium-light-${idx}`} position={[lx, 0.1, lz]}>
+            <mesh position={[0, 6, 0]} material={darkTitaniumMaterial} castShadow={shouldCastShadow}>
+              <cylinderGeometry args={[0.15, 0.25, 12, 8]} />
+            </mesh>
+            <mesh position={[0, 12.2, 0]} material={brushedAlloyMaterial}>
+              <boxGeometry args={[1.8, 0.8, 0.8]} />
+            </mesh>
+            <mesh position={[0, 12.2, lz > 0 ? -0.42 : 0.42]} material={whiteGlowMaterial}>
+              <boxGeometry args={[1.6, 0.6, 0.05]} />
+            </mesh>
+          </group>
+        ))}
+      </group>
+
+      {/* ══════════════════════════════════════════════════════════════
+          6. BOTANICAL GARDENS, WETLAND PROMENADE & GLASS CONSERVATORY
+          Facility G: Expanded Lake Wetlands & Botanical Conservatory
+          Location: [-32, 0.4, 42] (relative to district origin)
+      ══════════════════════════════════════════════════════════════ */}
+      <group position={[-32, 0.4, 42]} name="campus-botanical-gardens">
+        {/* Meandering Wetland Water Basin */}
+        <mesh position={[0, -0.4, 0]} material={darkTitaniumMaterial}>
+          <cylinderGeometry args={[18, 19, 0.8, 32]} />
+        </mesh>
+        <mesh position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]} material={azureWaterMaterial}>
+          <circleGeometry args={[17.5, 32]} />
+        </mesh>
+        <mesh position={[0, 0.08, 0]} rotation={[-Math.PI / 2, 0, 0]} material={warmStoneMaterial}>
+          <ringGeometry args={[17.5, 18.2, 32]} />
+        </mesh>
+
+        {/* Water Lily Pads on Lake */}
+        {[
+          [-6, 4],
+          [-4, 8],
+          [5, -3],
+          [8, 2],
+          [-8, -6],
+        ].map(([px, pz], idx) => (
+          <mesh key={`lily-${idx}`} position={[px, 0.03, pz]} rotation={[-Math.PI / 2, 0, idx * 0.7]} material={campusTurfMaterial}>
+            <circleGeometry args={[0.7, 12]} />
+          </mesh>
+        ))}
+
+        {/* Winding Timber Boardwalk across Wetlands */}
+        <group position={[0, 0.15, 0]}>
+          <mesh material={teakTimberMaterial} receiveShadow>
+            <boxGeometry args={[3.2, 0.18, 28]} />
+          </mesh>
+          {/* Boardwalk Side Railings with Inset LED Glow */}
+          {[-1.55, 1.55].map((rx, idx) => (
+            <mesh key={`b-rail-${idx}`} position={[rx, 0.45, 0]} material={clearGlassMaterial}>
+              <boxGeometry args={[0.05, 0.7, 27.8]} />
+            </mesh>
+          ))}
+          {/* Submerged Boardwalk Pilings */}
+          {[-10, -5, 0, 5, 10].map((pz, idx) => (
+            <mesh key={`piling-${idx}`} position={[0, -0.4, pz]} material={teakTimberMaterial}>
+              <cylinderGeometry args={[0.12, 0.14, 0.9, 6]} />
+            </mesh>
+          ))}
+        </group>
+
+        {/* Hexagonal Botanical Glass Conservatory Pavilion */}
+        <group position={[14, 0.1, -10]}>
+          {/* Stone Plinth */}
+          <mesh position={[0, 0.35, 0]} material={sandstoneMaterial} receiveShadow castShadow>
+            <cylinderGeometry args={[7.2, 7.5, 0.7, 6]} />
+          </mesh>
+          {/* Glazed Hexagonal Conservatory Dome */}
+          <mesh position={[0, 4.5, 0]} material={clearLobbyGlassMaterial}>
+            <cylinderGeometry args={[6.5, 6.8, 7.5, 6]} />
+          </mesh>
+          {/* Architectural Domed Crown with Titanium Skeleton */}
+          <mesh position={[0, 8.8, 0]} material={titaniumStructuralMaterial} castShadow>
+            <coneGeometry args={[6.8, 3.2, 6]} />
+          </mesh>
+          {/* Internal Warm Exotic Plant Illumination */}
+          <mesh position={[0, 3.5, 0]} material={warmGlowMaterial}>
+            <cylinderGeometry args={[4.5, 4.5, 4.0, 6]} />
+          </mesh>
+          {/* Conservatory Finial Needle */}
+          <mesh position={[0, 11.2, 0]} material={softSilverMaterial}>
+            <cylinderGeometry args={[0.08, 0.14, 2.5, 8]} />
+          </mesh>
+        </group>
+
+        {/* Botanical Garden Tree Clusters (Weeping Willows & Flowering Lavender) */}
+        {[
+          [-14, -12],
+          [-16, 10],
+          [12, 14],
+          [0, 16],
+        ].map(([tx, tz], idx) => (
+          <group key={`botanical-tree-${idx}`} position={[tx, 0.1, tz]}>
+            <mesh position={[0, 1.6, 0]} material={treeBarkMaterial} castShadow={shouldCastShadow}>
+              <cylinderGeometry args={[0.15, 0.28, 3.2, 8]} />
+            </mesh>
+            <mesh position={[0, 3.8, 0]} material={naturalFoliagePrimaryMaterial} castShadow={shouldCastShadow}>
+              <sphereGeometry args={[1.6, 16, 14]} />
+            </mesh>
+            <mesh position={[0.5, 3.2, 0.4]} material={naturalFoliageSecondaryMaterial} castShadow={shouldCastShadow}>
+              <sphereGeometry args={[1.2, 14, 12]} />
+            </mesh>
+          </group>
+        ))}
+
+        {/* Lavender Flower Beds along the Bank */}
+        <mesh position={[-12, 0.2, 0]} material={floweringLavenderMaterial}>
+          <boxGeometry args={[2.5, 0.25, 14]} />
+        </mesh>
       </group>
     </group>
   );

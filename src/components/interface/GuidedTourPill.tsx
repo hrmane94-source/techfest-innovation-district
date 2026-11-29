@@ -57,7 +57,7 @@ export function GuidedTourPill() {
     progressIntervalRef.current = window.setInterval(() => {
       setProgress((prev) => {
         if (prev >= 100) {
-          handleAutoAdvance();
+          window.setTimeout(handleAutoAdvance, 0);
           return 0;
         }
         return prev + stepIncrement;

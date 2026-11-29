@@ -11,6 +11,10 @@ import { StudentLifeDistrict } from '../architecture/StudentLifeDistrict';
 import { KnowledgeDistrict } from '../architecture/KnowledgeDistrict';
 import { RecreationDistrict } from '../architecture/RecreationDistrict';
 import { CentralInnovationPavilions } from '../architecture/CentralInnovationPavilions';
+import { TechfestConventionCentre } from '../architecture/TechfestConventionCentre';
+import { AdvancedAIResearchCentre } from '../architecture/AdvancedAIResearchCentre';
+import { StartupEntrepreneurshipQuarter } from '../architecture/StartupEntrepreneurshipQuarter';
+import { StudentResidentialVillage } from '../architecture/StudentResidentialVillage';
 import {
   darkTitaniumMaterial,
   titaniumStructuralMaterial,
@@ -563,6 +567,21 @@ export function InnovationDistrict() {
           Location centered around [10, 0, 65]
       ────────────────────────────────────────────────────────────── */}
       <RecreationDistrict position={[10, 0, 65]} />
+
+      {/* ─────────────────────────────────────────────────────────────
+          MILESTONE 8 EXPANDED MASTER PLAN FACILITIES
+      ────────────────────────────────────────────────────────────── */}
+      {/* Facility A: Flagship Techfest Convention & Expo Centre (North Civic Axis) */}
+      <TechfestConventionCentre position={[-10, 0, -145]} />
+
+      {/* Facility C: Advanced AI & Computing Research Institute (North-West Sector) */}
+      <AdvancedAIResearchCentre position={[-135, 0, -75]} />
+
+      {/* Facility B: Startup & Entrepreneurship Innovation Quarter (West Sector) */}
+      <StartupEntrepreneurshipQuarter position={[-135, 0, 35]} />
+
+      {/* Facility F: Student Residential Village & Graduate Quarters (East Sector) */}
+      <StudentResidentialVillage position={[130, 0, 15]} />
     </group>
   );
 }

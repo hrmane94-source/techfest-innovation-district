@@ -20,6 +20,12 @@ const DISTRICT_MONUMENTS: Array<{ pos: [number, number]; rotY: number; color: st
   { pos: [34, 12], rotY: 0.5, color: '#F59E0B', label: 'DIST-D • STUDENT LIFE' },
   { pos: [-36, 12], rotY: -0.5, color: '#38BDF8', label: 'DIST-E • KNOWLEDGE HUB' },
   { pos: [6, 42], rotY: 0, color: '#10B981', label: 'DIST-F • RECREATION & LAKE' },
+  // Milestone 8 Expanded Campus Facility Entrance Markers
+  { pos: [-10, -118], rotY: 0, color: '#00E5FF', label: 'EXPO • CONVENTION & EXPO CENTRE' },
+  { pos: [-105, -70], rotY: 0.2, color: '#246BFD', label: 'SEC-AI • AI & COMPUTING CENTRE' },
+  { pos: [-105, 35], rotY: -0.2, color: '#0D9488', label: 'VENTURE • STARTUP QUARTER' },
+  { pos: [100, 15], rotY: 0.1, color: '#F59E0B', label: 'VILLAGE • STUDENT RESIDENTIAL' },
+  { pos: [35, 92], rotY: 0, color: '#B91C1C', label: 'ATHLETICS • SPORTS & ATHLETICS PARK' },
 ];
 
 // Bicycle parking station locations
@@ -28,12 +34,19 @@ const BICYCLE_STATIONS: Array<{ pos: [number, number]; count: number; rotY: numb
   { pos: [40, 8], count: 6, rotY: Math.PI / 2 }, // Dining Commons
   { pos: [52, 28], count: 6, rotY: 0 }, // Student Res B
   { pos: [22, -40], count: 6, rotY: -0.6 }, // Academic Quad
+  // Milestone 8 Added Bicycle Stations
+  { pos: [-10, -120], count: 8, rotY: 0 }, // Convention Centre Forecourt
+  { pos: [102, 14], count: 8, rotY: Math.PI / 2 }, // Residential Village
+  { pos: [35, 95], count: 8, rotY: 0 }, // Athletics Stadium
+  { pos: [-105, 32], count: 6, rotY: -0.2 }, // Startup Hub
 ];
 
-// Autonomous electric shuttle vehicles configuration
+// Autonomous electric shuttle vehicles configuration (dual loop network)
 const SHUTTLE_COUNT = 4;
-const SHUTTLE_RADIUS = 72; // Operates on outer ring road
-const SHUTTLE_SPEED = 0.08; // Radians per second
+const SHUTTLE_RADIUS_INNER = 72; // Operates on mid ring road
+const SHUTTLE_RADIUS_OUTER = 148; // Operates on Grand Outer Campus Parkway Loop
+const SHUTTLE_SPEED_INNER = 0.08; // Radians per second (~20 km/h)
+const SHUTTLE_SPEED_OUTER = 0.039; // Radians per second (~20 km/h)
 
 /**
  * CampusAmenitiesInstanced — Living Campus Environmental Infrastructure:
@@ -47,15 +60,18 @@ export function CampusAmenitiesInstanced() {
   const shouldCastShadow = settings.shadowCasting === 'all';
   const shuttlesRef = useRef<THREE.Group>(null);
 
-  // Shuttle movement along perimeter ring road
+  // Shuttle movement along dual ring road network
   useFrame(({ clock }) => {
     if (!shuttlesRef.current || !settings.enableSecondaryAnimations) return;
     const time = clock.getElapsedTime();
 
     shuttlesRef.current.children.forEach((child, i) => {
-      const angle = time * SHUTTLE_SPEED + (i * Math.PI * 2) / SHUTTLE_COUNT;
-      const x = Math.cos(angle) * SHUTTLE_RADIUS;
-      const z = Math.sin(angle) * SHUTTLE_RADIUS;
+      const isOuter = i % 2 === 1;
+      const radius = isOuter ? SHUTTLE_RADIUS_OUTER : SHUTTLE_RADIUS_INNER;
+      const speed = isOuter ? SHUTTLE_SPEED_OUTER : SHUTTLE_SPEED_INNER;
+      const angle = time * speed + (i * Math.PI * 2) / SHUTTLE_COUNT;
+      const x = Math.cos(angle) * radius;
+      const z = Math.sin(angle) * radius;
       const tangentAngle = angle + Math.PI / 2;
 
       child.position.set(x, 0.55, z);

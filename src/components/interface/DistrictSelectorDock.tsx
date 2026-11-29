@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useDistrict } from '../../context';
 import type { DistrictId } from '../../types/district';
 
@@ -7,6 +8,7 @@ export interface DistrictSelectorDockProps {
 
 export function DistrictSelectorDock({ visible = true }: DistrictSelectorDockProps) {
   const { selectedDistrict, selectDistrict, resetToOverview } = useDistrict();
+  const [isCollapsed, setIsCollapsed] = useState(false);
 
   if (!visible) return null;
 
@@ -36,6 +38,16 @@ export function DistrictSelectorDock({ visible = true }: DistrictSelectorDockPro
     { id: 'nasa-jwst', code: 'NASA-03', label: 'James Webb Pavilion', accent: '#FFB370' },
   ];
 
+  // M8 Expanded Master Plan Facilities
+  const expandedFacilityButtons: Array<{ id: DistrictId; code: string; label: string; accent: string }> = [
+    { id: 'convention', code: 'EXPO', label: 'Convention & Expo Centre', accent: '#00E5FF' },
+    { id: 'ai-center', code: 'SEC-AI', label: 'Advanced AI Research', accent: '#246BFD' },
+    { id: 'startup-quarter', code: 'VENTURE', label: 'Startup Innovation Hub', accent: '#0D9488' },
+    { id: 'residential-village', code: 'VILLAGE', label: 'Student Residential Village', accent: '#F59E0B' },
+    { id: 'sports-complex', code: 'ATHLETICS', label: 'Sports & Athletics Stadium', accent: '#B91C1C' },
+    { id: 'botanical-gardens', code: 'BOTANIC', label: 'Botanical Wetlands & Dome', accent: '#10B981' },
+  ];
+
   return (
     <div
       aria-label="District Switcher Dock"
@@ -44,21 +56,40 @@ export function DistrictSelectorDock({ visible = true }: DistrictSelectorDockPro
       <div className="rounded-2xl border border-white/15 bg-[#050A14]/92 backdrop-blur-2xl p-3 shadow-2xl space-y-2 max-h-[calc(100vh-140px)] overflow-y-auto">
         {/* Header & Overview Switch */}
         <div className="flex items-center justify-between px-1 pb-1.5 border-b border-white/10">
-          <span className="font-mono text-[10px] uppercase tracking-widest text-[#94A3B8] font-bold flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setIsCollapsed((prev) => !prev)}
+            className="font-mono text-[10px] uppercase tracking-widest text-[#94A3B8] hover:text-white font-bold flex items-center gap-1.5 cursor-pointer"
+            title={isCollapsed ? 'Expand district selector' : 'Collapse district selector'}
+          >
             <span className="h-1.5 w-1.5 rounded-full bg-cyan-400" />
             CAMPUS DISTRICTS
-          </span>
-          {selectedDistrict !== 'overview' && (
+            <span className="text-[9px] text-cyan-400">[{isCollapsed ? '+' : '−'}]</span>
+          </button>
+          <div className="flex items-center gap-2">
+            {selectedDistrict !== 'overview' && (
+              <button
+                type="button"
+                onClick={resetToOverview}
+                className="font-mono text-[9px] text-cyan-400 hover:text-white transition-colors cursor-pointer"
+              >
+                Overview
+              </button>
+            )}
             <button
               type="button"
-              onClick={resetToOverview}
-              className="font-mono text-[9px] text-cyan-400 hover:text-white transition-colors cursor-pointer"
+              onClick={() => setIsCollapsed((prev) => !prev)}
+              className="text-[#94A3B8] hover:text-white text-xs px-1 cursor-pointer"
+              title={isCollapsed ? 'Expand dock' : 'Collapse dock'}
+              aria-label="Toggle district dock"
             >
-              Overview
+              {isCollapsed ? '▼' : '▲'}
             </button>
-          )}
+          </div>
         </div>
 
+        {!isCollapsed && (
+          <>
         {/* ── 1. SIX MASTER DISTRICTS ── */}
         <div className="space-y-1">
           {masterDistricts.map((btn) => {
@@ -104,6 +135,58 @@ export function DistrictSelectorDock({ visible = true }: DistrictSelectorDockPro
               </button>
             );
           })}
+        </div>
+
+        {/* ── 1B. M8 EXPANDED MASTER PLAN FACILITIES ── */}
+        <div className="pt-1.5 border-t border-white/10">
+          <span className="block px-1 pb-1 font-mono text-[9px] uppercase tracking-wider text-cyan-400 font-bold">
+            EXPANDED MASTER FACILITIES
+          </span>
+          <div className="space-y-1">
+            {expandedFacilityButtons.map((btn) => {
+              const isActive = selectedDistrict === btn.id;
+              return (
+                <button
+                  key={`dock-exp-${btn.id}`}
+                  type="button"
+                  onClick={() => selectDistrict(btn.id)}
+                  className={`w-full flex items-center justify-between px-2 py-1.5 rounded-lg transition-all duration-200 cursor-pointer text-left ${
+                    isActive
+                      ? 'bg-white/10 border shadow-md'
+                      : 'bg-white/5 border border-transparent hover:bg-white/10 text-[#94A3B8]'
+                  }`}
+                  style={{
+                    borderColor: isActive ? btn.accent : 'transparent',
+                    boxShadow: isActive ? `0 0 12px ${btn.accent}25` : 'none',
+                  }}
+                >
+                  <div className="flex items-center gap-2">
+                    <span
+                      className="h-1.5 w-1.5 rounded-full shrink-0"
+                      style={{
+                        backgroundColor: btn.accent,
+                        boxShadow: isActive ? `0 0 6px ${btn.accent}` : 'none',
+                      }}
+                    />
+                    <div>
+                      <span className="block font-mono text-[8px] uppercase tracking-wider text-slate-400">
+                        {btn.code}
+                      </span>
+                      <span className={`block text-[11px] font-medium ${isActive ? 'text-white' : 'text-[#E2E8F0]'}`}>
+                        {btn.label}
+                      </span>
+                    </div>
+                  </div>
+
+                  {isActive && (
+                    <span className="font-mono text-[8px] px-1 py-0.5 rounded bg-white/10 text-cyan-300 font-bold">
+                      FOCUSED
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {/* ── 2. SPECIALIZED RESEARCH INSTITUTES ── */}
@@ -209,6 +292,8 @@ export function DistrictSelectorDock({ visible = true }: DistrictSelectorDockPro
             })}
           </div>
         </div>
+        </>
+        )}
       </div>
     </div>
   );
