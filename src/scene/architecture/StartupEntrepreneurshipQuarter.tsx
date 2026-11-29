@@ -37,7 +37,7 @@ export interface StartupEntrepreneurshipQuarterProps {
  * 5. Sunken circular discussion forum & outdoor meeting tables
  */
 export function StartupEntrepreneurshipQuarter({
-  position = [-135, 0, 35],
+  position = [-136, 0, 34],
   rotation = -0.1,
 }: StartupEntrepreneurshipQuarterProps) {
   const { settings } = useGraphicsQuality();
@@ -89,7 +89,7 @@ export function StartupEntrepreneurshipQuarter({
       <mesh position={[0, 0.45, 0]} material={darkTitaniumMaterial} receiveShadow castShadow>
         <boxGeometry args={[56, 0.9, 46]} />
       </mesh>
-      <mesh position={[0, 0.92, 0]} material={softSilverMaterial}>
+      <mesh position={[0, 0.84, 0]} material={softSilverMaterial}>
         <boxGeometry args={[56.5, 0.08, 46.5]} />
       </mesh>
 
@@ -208,9 +208,15 @@ export function StartupEntrepreneurshipQuarter({
           <mesh material={sandstoneMaterial} receiveShadow>
             <cylinderGeometry args={[4.2, 4.5, 0.35, 24]} />
           </mesh>
-          {/* Circular Teak Bench Inset */}
-          <mesh position={[0, 0.22, 0]} material={campusWoodBenchMaterial}>
-            <ringGeometry args={[2.8, 3.8, 24]} />
+          {/* Solid Horizontal Circular Teak Bench Inset */}
+          <mesh
+            position={[0, 0.22, 0]}
+            rotation={[Math.PI / 2, 0, 0]}
+            scale={[1, 1, 0.25]}
+            material={campusWoodBenchMaterial}
+            castShadow={shouldCastShadow}
+          >
+            <torusGeometry args={[3.25, 0.45, 8, 24]} />
           </mesh>
           {/* Center Warm Ambient Glow Table */}
           <mesh position={[0, 0.3, 0]} material={whiteGlowMaterial}>

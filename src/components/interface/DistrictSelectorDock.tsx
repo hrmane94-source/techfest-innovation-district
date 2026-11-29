@@ -8,7 +8,9 @@ export interface DistrictSelectorDockProps {
 
 export function DistrictSelectorDock({ visible = true }: DistrictSelectorDockProps) {
   const { selectedDistrict, selectDistrict, resetToOverview } = useDistrict();
-  const [isCollapsed, setIsCollapsed] = useState(false);
+  const [isCollapsed, setIsCollapsed] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 640 : false
+  );
 
   if (!visible) return null;
 

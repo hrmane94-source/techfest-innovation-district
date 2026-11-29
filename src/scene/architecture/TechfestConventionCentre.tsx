@@ -42,7 +42,7 @@ export interface TechfestConventionCentreProps {
  * 6. Outdoor engineering display plinths for large-scale exhibits
  */
 export function TechfestConventionCentre({
-  position = [-10, 0, -145],
+  position = [-10, 0, -152],
   rotation = 0,
 }: TechfestConventionCentreProps) {
   const { settings } = useGraphicsQuality();
@@ -50,9 +50,9 @@ export function TechfestConventionCentre({
   const shouldCastShadow = settings.shadowCasting === 'all';
   const isSelected = selectedDistrict === 'convention';
 
-  // Exhibition entrance structural mullions (every 4.5m across 54m front)
+  // Exhibition entrance structural mullions (aligned cleanly across 40m glass atrium)
   const facadeMullions = useMemo(
-    () => [-24, -18, -12, -6, 0, 6, 12, 18, 24],
+    () => [-18, -12, -6, 0, 6, 12, 18],
     []
   );
 
@@ -105,11 +105,11 @@ export function TechfestConventionCentre({
       ══════════════════════════════════════════════════════════════ */}
       {/* Heavy Architectural Podium Foundation */}
       <mesh position={[0, 0.45, 0]} material={darkTitaniumMaterial} receiveShadow castShadow>
-        <boxGeometry args={[66, 0.9, 38]} />
+        <boxGeometry args={[72, 0.9, 38]} />
       </mesh>
-      {/* Brushed Platinum Coping Trim */}
-      <mesh position={[0, 0.92, 0]} material={softSilverMaterial}>
-        <boxGeometry args={[66.6, 0.08, 38.6]} />
+      {/* Brushed Platinum Coping Trim (Strictly below top at 0.88) */}
+      <mesh position={[0, 0.84, 0]} material={softSilverMaterial}>
+        <boxGeometry args={[72.6, 0.08, 38.6]} />
       </mesh>
 
       {/* Grand Entrance Arrival Steps (South Elevation) */}
@@ -123,14 +123,14 @@ export function TechfestConventionCentre({
       {/* ══════════════════════════════════════════════════════════════
           2. GRAND EXHIBITION HALL CORE & ATRIUM
       ══════════════════════════════════════════════════════════════ */}
-      {/* Main Structural Enclosure (Pearl White Concrete) */}
+      {/* Main Structural Enclosure (Pearl White Concrete, 42m width abuts wings flush at ±21) */}
       <mesh position={[0, 8.5, -4]} material={pearlWhiteConcreteMaterial} castShadow receiveShadow>
-        <boxGeometry args={[56, 15.2, 26]} />
+        <boxGeometry args={[42, 15.2, 26]} />
       </mesh>
 
       {/* Double-Height Ultra-Clear Glass Curtain Front Atrium */}
       <mesh position={[0, 7.8, 9.2]} material={clearLobbyGlassMaterial}>
-        <boxGeometry args={[52, 13.8, 0.8]} />
+        <boxGeometry args={[40, 13.8, 0.8]} />
       </mesh>
 
       {/* Internal Luminous Mezzanine Exhibition Gallery */}
@@ -170,23 +170,23 @@ export function TechfestConventionCentre({
       ══════════════════════════════════════════════════════════════ */}
       {/* Primary Sweeping Cantilever Roof Space-Frame */}
       <mesh position={[0, 16.8, 1.5]} material={titaniumStructuralMaterial} castShadow>
-        <boxGeometry args={[62, 1.4, 34]} />
+        <boxGeometry args={[52, 1.4, 34]} />
       </mesh>
       {/* Roof Front Cantilever Extension (Projects 6m over forecourt) */}
       <mesh position={[0, 16.5, 19.5]} material={satinTitaniumMaterial} castShadow>
-        <boxGeometry args={[56, 0.9, 5]} />
+        <boxGeometry args={[46, 0.9, 5]} />
       </mesh>
       {/* Under-Canopy Warm Luminescent Soffit Inset */}
       <mesh position={[0, 15.9, 15]} material={warmGlowMaterial}>
-        <boxGeometry args={[48, 0.1, 10]} />
+        <boxGeometry args={[40, 0.1, 10]} />
       </mesh>
       {/* Rooftop Solar Photovoltaic Array Matrix */}
       <mesh position={[0, 17.6, -2]} material={solarPanelMaterial}>
-        <boxGeometry args={[52, 0.2, 22]} />
+        <boxGeometry args={[44, 0.2, 22]} />
       </mesh>
       {/* Aerodynamic Perimeter Edge Cowling (Cyan Glow Strip) */}
       <mesh position={[0, 16.8, 22.1]} material={cyanGlowMaterial}>
-        <boxGeometry args={[55.6, 0.15, 0.1]} />
+        <boxGeometry args={[45.6, 0.15, 0.1]} />
       </mesh>
 
       {/* Monumental Signage Header (TECHFEST CONVENTION & EXPO CENTRE) */}
@@ -216,14 +216,14 @@ export function TechfestConventionCentre({
         </mesh>
       </group>
 
-      {/* East Technology Demo Wing */}
+      {/* East Technology Demo Wing (Flush abutting Main Hall at x=21) */}
       <group position={[28, 0.9, -4]}>
         <mesh position={[0, 4.5, 0]} material={pearlWhiteConcreteMaterial} castShadow receiveShadow>
           <boxGeometry args={[14, 8.2, 18]} />
         </mesh>
-        {/* Glazed Corner Showroom */}
-        <mesh position={[3.5, 4.2, 4]} material={clearGlassMaterial}>
-          <boxGeometry args={[6.8, 7.5, 8]} />
+        {/* Glazed Corner Showroom Projecting Cleanly South-East */}
+        <mesh position={[1.5, 4.2, 6.2]} material={clearGlassMaterial}>
+          <boxGeometry args={[8.0, 7.5, 6.5]} />
         </mesh>
         <mesh position={[0, 8.8, 0]} material={titaniumStructuralMaterial}>
           <boxGeometry args={[15, 0.6, 19]} />
@@ -233,13 +233,13 @@ export function TechfestConventionCentre({
       {/* ══════════════════════════════════════════════════════════════
           5. OUTDOOR EVENT PLAZA, REFLECTING BASINS & EXHIBITS
       ══════════════════════════════════════════════════════════════ */}
-      {/* Monumental Event Plaza Surface (Extends 32m in front of building) */}
-      <mesh position={[0, 0.04, 38]} material={warmPlazaPavingMaterial} receiveShadow>
-        <boxGeometry args={[64, 0.04, 30]} />
+      {/* Monumental Event Plaza Surface (Y [0.02..0.06]) */}
+      <mesh position={[0, 0.04, 36]} material={warmPlazaPavingMaterial} receiveShadow>
+        <boxGeometry args={[62, 0.04, 26]} />
       </mesh>
-      {/* Decorative Paving Accent Border */}
-      <mesh position={[0, 0.065, 38]} material={sandstoneMaterial}>
-        <boxGeometry args={[56, 0.01, 24]} />
+      {/* Decorative Paving Accent Border (Proud above plaza at Y [0.06..0.08]) */}
+      <mesh position={[0, 0.07, 36]} material={sandstoneMaterial} receiveShadow>
+        <boxGeometry args={[54, 0.02, 20]} />
       </mesh>
 
       {/* Dual Cascading Water Basins Flanking the Main Concourse */}

@@ -107,13 +107,13 @@ export function CityLighting() {
         castShadow={settings.shadows}
         shadow-mapSize={settings.shadowMapSize}
         shadow-camera-near={15}
-        shadow-camera-far={480}
-        shadow-camera-left={-230}
-        shadow-camera-right={230}
-        shadow-camera-top={230}
-        shadow-camera-bottom={-230}
-        shadow-bias={-0.00015}
-        shadow-normalBias={0.035}
+        shadow-camera-far={490}
+        shadow-camera-left={-235}
+        shadow-camera-right={235}
+        shadow-camera-top={235}
+        shadow-camera-bottom={-235}
+        shadow-bias={-0.0002}
+        shadow-normalBias={0.04}
       />
 
       {/* 4. Opposing Cool Sky Dome Fill Light (Natural Skylight Ambient) */}

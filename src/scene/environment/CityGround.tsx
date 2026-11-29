@@ -28,288 +28,241 @@ import { useDistrict, useGraphicsQuality } from '../../context';
 import type { DistrictId } from '../../types/district';
 
 /**
- * CityGround — Interconnected Futuristic University Campus Grounds (Milestone 5: Living Innovation City)
+ * CityGround — Interconnected Futuristic University Campus Grounds (M9 Structural Integrity)
  *
- * Master-Planned Campus Expansion:
- * 1. Expansive 460m x 460m Master Campus Foundation Bed with subtle architectural grid
- * 2. Eight interconnected District & Departmental Podiums with live active-state highlighting
- * 3. Continuous Paved Pedestrian Concourses linking all 6 districts to Central Plaza
- * 4. Landscaped Campus Green Belts, Manicured Lawns, and Courtyards across the extended perimeter
- * 5. Tree-Lined Walkways with Shaded Campus Study Benches
+ * Strict Physical Elevation Hierarchy:
+ * - Layer 0: Panoramic Horizon Apron (y_top = -0.04) & 460m Master Terrain Bed (y_top = 0.00)
+ * - Layer 1: Sculpted Earth Berms seated into turf (y_base = -0.15) strictly in open greenbelts
+ * - Layer 2: Ground-level Lawns (y = 0.00..0.14) & Curbs (y = 0.00..0.09)
+ * - Layer 3: Ground-level Concourses (y = 0.00..0.08) & Garden Paths (y = 0.00..0.06)
+ * - Layer 4: District & Research Podiums (y = 0.00..0.90, perimeter coping strictly below top at 0.86)
  */
 export function CityGround() {
   const { selectedDistrict, hoveredDistrict } = useDistrict();
   const { settings } = useGraphicsQuality();
   const shouldCastShadow = settings.shadowCasting === 'all';
 
-  // Master campus district platforms: [x, z, width, depth, height, districtId, color, mat, borderMat]
+  // Non-overlapping District Podiums (zero overlap with roads or neighbor podiums)
+  // Note: M8 outer facilities (convention, ai-center, startup-quarter, residential-village, applied-sciences)
+  // render their own podium bases inside their respective architectural components to prevent coplanar duplication.
   const districtPlatforms = useMemo(
     () => [
-      // ── DISTRICT C (Advanced Research Institutes) ──
-      { id: 'ai-platform', districtId: 'ai' as DistrictId, pos: [-24, 0.45, -20] as const, size: [36, 0.9, 32] as const, color: '#246BFD', mat: districtPlatformMaterial, borderMat: platformBorderMaterial },
-      { id: 'robotics-platform', districtId: 'robotics' as DistrictId, pos: [24, 0.45, -20] as const, size: [34, 0.9, 34] as const, color: '#FF9B54', mat: districtPlatformMaterial, borderMat: platformBorderMaterial },
-      { id: 'aerospace-platform', districtId: 'aerospace' as DistrictId, pos: [-24, 0.45, 22] as const, size: [36, 0.9, 34] as const, color: '#39DDF4', mat: districtPlatformMaterial, borderMat: platformBorderMaterial },
-      { id: 'cybersecurity-platform', districtId: 'cyber' as DistrictId, pos: [24, 0.45, 22] as const, size: [34, 0.9, 32] as const, color: '#246BFD', mat: districtPlatformMaterial, borderMat: platformBorderMaterial },
+      // ── DISTRICT C (Advanced Research Institutes - Inner 4 Quadrants, Z clears E-W Road) ──
+      { id: 'ai-platform', districtId: 'ai' as DistrictId, pos: [-24, 0.45, -20] as const, size: [34, 0.9, 30] as const, color: '#246BFD', mat: districtPlatformMaterial, borderMat: platformBorderMaterial },
+      { id: 'robotics-platform', districtId: 'robotics' as DistrictId, pos: [24, 0.45, -20] as const, size: [34, 0.9, 30] as const, color: '#FF9B54', mat: districtPlatformMaterial, borderMat: platformBorderMaterial },
+      { id: 'aerospace-platform', districtId: 'aerospace' as DistrictId, pos: [-24, 0.45, 22] as const, size: [34, 0.9, 32] as const, color: '#39DDF4', mat: districtPlatformMaterial, borderMat: platformBorderMaterial },
+      { id: 'cybersecurity-platform', districtId: 'cyber' as DistrictId, pos: [21, 0.45, 22] as const, size: [26, 0.9, 30] as const, color: '#246BFD', mat: districtPlatformMaterial, borderMat: platformBorderMaterial },
 
-      // ── DISTRICT B (Academic District & Auditorium - Warm Sandstone) ──
-      { id: 'academic-platform', districtId: 'academic' as DistrictId, pos: [28, 0.45, -55] as const, size: [52, 0.9, 44] as const, color: '#C8644A', mat: sandstoneMaterial, borderMat: warmPlazaPavingMaterial },
+      // ── UNIVERSITY CENTRAL LIBRARY PODIUM (West Promenade Terminus) ──
+      { id: 'library-platform', districtId: 'library' as DistrictId, pos: [-28, 0.45, 0] as const, size: [16, 0.9, 9.6] as const, color: '#38BDF8', mat: creamStoneMaterial, borderMat: warmPlazaPavingMaterial },
 
-      // ── DISTRICT D (Student Life & Residential District - Warm Beige & Timber) ──
-      { id: 'student-life-platform', districtId: 'student-life' as DistrictId, pos: [55, 0.45, 20] as const, size: [48, 0.9, 46] as const, color: '#F59E0B', mat: warmBeigeMaterial, borderMat: teakTimberMaterial },
+      // ── DISTRICT B (Academic District & Auditorium - strictly inside Mid Ring R=96m) ──
+      { id: 'academic-platform', districtId: 'academic' as DistrictId, pos: [28, 0.45, -54] as const, size: [46, 0.9, 37] as const, color: '#C8644A', mat: sandstoneMaterial, borderMat: warmPlazaPavingMaterial },
 
-      // ── DISTRICT E (Knowledge & Incubation District - Cream Stone & Teal) ──
-      { id: 'knowledge-platform', districtId: 'knowledge' as DistrictId, pos: [-55, 0.45, 18] as const, size: [46, 0.9, 44] as const, color: '#0D9488', mat: creamStoneMaterial, borderMat: warmPlazaPavingMaterial },
+      // ── DISTRICT D (Student Life & Residential District - East, South of E-W road, inside R=96m) ──
+      { id: 'student-life-platform', districtId: 'student-life' as DistrictId, pos: [58, 0.45, 28] as const, size: [42, 0.9, 40] as const, color: '#F59E0B', mat: warmBeigeMaterial, borderMat: teakTimberMaterial },
 
-      // ── DISTRICT F (Recreation & Campus Lake District - Warm Stone & Green) ──
-      { id: 'recreation-platform', districtId: 'recreation' as DistrictId, pos: [10, 0.45, 65] as const, size: [72, 0.9, 44] as const, color: '#10B981', mat: warmStoneMaterial, borderMat: warmPlazaPavingMaterial },
+      // ── DISTRICT E (Knowledge & Incubation District - West, South of E-W road, inside R=96m) ──
+      { id: 'knowledge-platform', districtId: 'knowledge' as DistrictId, pos: [-60, 0.45, 27] as const, size: [36, 0.9, 38] as const, color: '#0D9488', mat: creamStoneMaterial, borderMat: warmPlazaPavingMaterial },
 
-      // ── MILESTONE 8 EXPANDED MASTER PLAN PODIUMS ──
-      { id: 'convention-platform', districtId: 'convention' as DistrictId, pos: [-10, 0.45, -145] as const, size: [70, 0.9, 44] as const, color: '#00E5FF', mat: districtPlatformMaterial, borderMat: softSilverMaterial },
-      { id: 'ai-center-platform', districtId: 'ai-center' as DistrictId, pos: [-135, 0.45, -75] as const, size: [56, 0.9, 48] as const, color: '#246BFD', mat: districtPlatformMaterial, borderMat: softSilverMaterial },
-      { id: 'startup-quarter-platform', districtId: 'startup-quarter' as DistrictId, pos: [-135, 0.45, 35] as const, size: [60, 0.9, 50] as const, color: '#0D9488', mat: creamStoneMaterial, borderMat: warmPlazaPavingMaterial },
-      { id: 'residential-village-platform', districtId: 'residential-village' as DistrictId, pos: [130, 0.45, 15] as const, size: [60, 0.9, 52] as const, color: '#F59E0B', mat: warmBeigeMaterial, borderMat: teakTimberMaterial },
+      // ── DISTRICT F (Sports Complex Arena Podium Only - keeps Lake & Courts unburied at Y=0!) ──
+      { id: 'recreation-platform', districtId: 'recreation' as DistrictId, pos: [30, 0.45, 73] as const, size: [24, 0.9, 18] as const, color: '#10B981', mat: warmStoneMaterial, borderMat: warmPlazaPavingMaterial },
     ],
     []
   );
 
-  // Natural Sculpted Earth Berms (Rolling Topography framing the campus and eliminating the floating platform effect)
+  // Rolling Parkland Earth Berms (seated below y=0 at y=-0.15, strictly clear of all roads, buildings, stadium, & wetlands)
   const campusEarthBerms = useMemo(
     () => [
-      { pos: [75, 0.4, -75] as const, scale: [32, 2.6, 24] as const, rot: 0.3 },
-      { pos: [-75, 0.4, -75] as const, scale: [30, 2.4, 24] as const, rot: -0.4 },
-      { pos: [98, 0.35, 0] as const, scale: [26, 2.2, 38] as const, rot: 0.1 },
-      { pos: [-98, 0.35, 0] as const, scale: [26, 2.2, 38] as const, rot: -0.1 },
-      { pos: [85, 0.4, 75] as const, scale: [34, 2.8, 28] as const, rot: 0.5 },
-      { pos: [-85, 0.4, 75] as const, scale: [34, 2.8, 28] as const, rot: -0.5 },
-      { pos: [10, 0.35, 96] as const, scale: [52, 2.2, 22] as const, rot: 0 },
-      { pos: [28, 0.35, -92] as const, scale: [46, 2.2, 20] as const, rot: 0 },
-      // Milestone 8 Perimeter Framing Berms (Framing 460m expanded campus)
-      { pos: [140, 0.4, -140] as const, scale: [42, 3.2, 36] as const, rot: 0.4 },
-      { pos: [-140, 0.4, -140] as const, scale: [40, 3.0, 36] as const, rot: -0.4 },
-      { pos: [150, 0.4, 110] as const, scale: [44, 3.2, 40] as const, rot: 0.6 },
-      { pos: [-150, 0.4, 110] as const, scale: [44, 3.2, 40] as const, rot: -0.6 },
-      { pos: [0, 0.4, -195] as const, scale: [65, 3.5, 32] as const, rot: 0 },
-      { pos: [0, 0.4, 195] as const, scale: [65, 3.5, 32] as const, rot: 0 },
-      // Interior courtyard mounds
-      { pos: [0, 0.42, -36] as const, scale: [16, 1.4, 10] as const, rot: 0 },
-      { pos: [0, 0.42, 38] as const, scale: [16, 1.4, 10] as const, rot: 0 },
-      { pos: [-36, 0.42, -36] as const, scale: [18, 1.5, 14] as const, rot: 0.4 },
-      { pos: [40, 0.42, -18] as const, scale: [18, 1.5, 14] as const, rot: -0.4 },
+      // Open Park Pockets inside Mid-to-Outer Greenbelt Ring (R = 102m..175m)
+      { pos: [66, -0.15, -138] as const, scale: [18, 1.9, 14] as const, rot: 0.25 },
+      { pos: [-75, -0.15, -138] as const, scale: [18, 1.9, 14] as const, rot: -0.25 },
+      { pos: [120, -0.15, -42] as const, scale: [18, 1.8, 18] as const, rot: 0.2 },
+      { pos: [-120, -0.15, -24] as const, scale: [15, 1.6, 12] as const, rot: -0.15 },
+      { pos: [108, -0.15, 92] as const, scale: [20, 2.0, 16] as const, rot: 0.4 },
+      { pos: [-92, -0.15, 112] as const, scale: [20, 2.0, 16] as const, rot: -0.4 },
+
+      // Outer Perimeter Framing Hills (strictly outside R = 192m Outer Parkway)
+      { pos: [152, -0.2, -152] as const, scale: [30, 2.5, 26] as const, rot: 0.4 },
+      { pos: [-152, -0.2, -152] as const, scale: [30, 2.5, 26] as const, rot: -0.4 },
+      { pos: [155, -0.2, 150] as const, scale: [32, 2.6, 26] as const, rot: 0.5 },
+      { pos: [-155, -0.2, 150] as const, scale: [32, 2.6, 26] as const, rot: -0.5 },
     ],
     []
   );
 
-  // Curved Secondary Garden Pathways (Travertine and sandstone ribbons connecting quads)
+  // Ground-Level Stone Garden Paths (clear of R=96m & R=186m roads and buildings, seated cleanly at y=0..0.06)
   const secondaryGardenPaths = useMemo(
     () => [
-      { pos: [-28, 0.47, -2] as const, size: [2.2, 0.04, 18] as const, rot: 0.2 },
-      { pos: [28, 0.47, -2] as const, size: [2.2, 0.04, 18] as const, rot: -0.2 },
-      { pos: [0, 0.47, -14] as const, size: [2.4, 0.04, 16] as const, rot: 0 },
-      { pos: [0, 0.47, 14] as const, size: [2.4, 0.04, 16] as const, rot: 0 },
-      { pos: [44, 0.47, -38] as const, size: [2.0, 0.04, 22] as const, rot: 0.6 },
-      { pos: [-44, 0.47, 34] as const, size: [2.0, 0.04, 22] as const, rot: -0.5 },
-      { pos: [-4, 0.47, 52] as const, size: [2.4, 0.04, 24] as const, rot: 0.3 },
-      { pos: [22, 0.47, 52] as const, size: [2.4, 0.04, 24] as const, rot: -0.3 },
+      { pos: [-10, 0.03, 52] as const, size: [2.4, 0.06, 18] as const, rot: 0.25 },
+      { pos: [18, 0.03, 46] as const, size: [2.4, 0.06, 14] as const, rot: -0.3 },
+      { pos: [44, 0.03, -28] as const, size: [2.2, 0.06, 16] as const, rot: 0.5 },
+      { pos: [-44, 0.03, -28] as const, size: [2.2, 0.06, 16] as const, rot: -0.5 },
+      { pos: [-8, 0.03, 114] as const, size: [12, 0.06, 2.4] as const, rot: 0.1 },
+      { pos: [16, 0.03, 118] as const, size: [18, 0.06, 2.4] as const, rot: -0.1 },
     ],
     []
   );
 
-  // Continuous Diagonal & Axial Pedestrian Concourse Spines connecting all districts to Central Plaza
+  // Elevated Inner Axial/Diagonal Connectors (y=0..0.88 matching podiums) & Ground Concourses (y=0..0.08)
   const campusConcourses = useMemo(
     () => [
-      // Diagonal Concourse: AI Department to Central Plaza
-      { pos: [-14.5, 0.46, -12.5] as const, size: [7.5, 0.9, 9] as const, rot: 0.65 },
-      // Diagonal Concourse: Robotics Department to Central Plaza
-      { pos: [14.5, 0.46, -12.5] as const, size: [7.5, 0.9, 9] as const, rot: -0.65 },
-      // Diagonal Concourse: Aerospace Department to Central Plaza
-      { pos: [-14.5, 0.46, 13.5] as const, size: [7.5, 0.9, 9] as const, rot: -0.65 },
-      // Diagonal Concourse: Cybersecurity Department to Central Plaza
-      { pos: [14.5, 0.46, 13.5] as const, size: [7.5, 0.9, 9] as const, rot: 0.65 },
+      // Elevated Connectors inside Inner Pedestrian Core (y = 0.44, height = 0.88 -> top 0.88)
+      { pos: [-14.5, 0.44, -12.5] as const, size: [7.0, 0.88, 8.5] as const, rot: 0.65 },
+      { pos: [14.5, 0.44, -12.5] as const, size: [7.0, 0.88, 8.5] as const, rot: -0.65 },
+      { pos: [-14.5, 0.44, 13.5] as const, size: [7.0, 0.88, 8.5] as const, rot: -0.65 },
+      { pos: [14.5, 0.44, 13.5] as const, size: [7.0, 0.88, 8.5] as const, rot: 0.65 },
 
-      // Axial Connectors to Grand Plaza Steps
-      { pos: [-9.5, 0.45, -20] as const, size: [9.0, 0.88, 5.5] as const, rot: 0 },
-      { pos: [9.5, 0.45, -20] as const, size: [9.0, 0.88, 5.5] as const, rot: 0 },
-      { pos: [-9.5, 0.45, 22] as const, size: [9.0, 0.88, 5.5] as const, rot: 0 },
-      { pos: [9.5, 0.45, 22] as const, size: [9.0, 0.88, 5.5] as const, rot: 0 },
+      // Concourse: Core to Academic Platform (Bridge Gap Z[-39..-35.5])
+      { pos: [16, 0.44, -36] as const, size: [6.0, 0.88, 8.0] as const, rot: -0.35 },
+      // Concourse: Core to Student Life (X[32..39])
+      { pos: [36, 0.44, 22] as const, size: [8.0, 0.88, 6.0] as const, rot: 0.2 },
+      // Concourse: Core to Knowledge District (X[-45..-37])
+      { pos: [-41, 0.44, 24] as const, size: [8.0, 0.88, 6.0] as const, rot: -0.15 },
 
-      // Concourse: Central Core to District B (Academic)
-      { pos: [18, 0.46, -42] as const, size: [7.0, 0.9, 18] as const, rot: -0.4 },
-      // Concourse: Central Core to District D (Student Life)
-      { pos: [38, 0.46, 16] as const, size: [16, 0.9, 6.5] as const, rot: 0 },
-      // Concourse: Central Core to District E (Knowledge & Incubation)
-      { pos: [-38, 0.46, 16] as const, size: [16, 0.9, 6.5] as const, rot: 0 },
-      // Concourse: Central Core to District F (Recreation & Lake)
-      { pos: [8, 0.46, 42] as const, size: [6.5, 0.9, 16] as const, rot: 0 },
-
-      // Milestone 8 Master Plan Connecting Concourses
-      // Concourse: North to Techfest Convention & Expo Centre
-      { pos: [-5, 0.46, -100] as const, size: [8.5, 0.9, 65] as const, rot: 0 },
-      // Concourse: West to Startup Quarter & AI Research
-      { pos: [-95, 0.46, 26] as const, size: [55, 0.9, 7.5] as const, rot: 0 },
-      // Concourse: East to Student Residential Village
-      { pos: [95, 0.46, 16] as const, size: [55, 0.9, 7.5] as const, rot: 0 },
-      // Concourse: South to Sports Stadium & Athletics Park
-      { pos: [28, 0.46, 95] as const, size: [7.5, 0.9, 45] as const, rot: 0 },
+      // Ground-Level Master Plan Pedestrian Boulevards (strictly outside roads & stopping flush at plazas)
+      // North Link from Mid Ring R=99 to Convention Expo Plaza edge Z=-103
+      { pos: [-10, 0.03, -101] as const, size: [7.5, 0.06, 4.5] as const, rot: 0 },
+      // West Promenade connecting Knowledge/Startup to AI Centre (strictly outside R=99..110)
+      { pos: [-112, 0.03, -24] as const, size: [7.5, 0.06, 42] as const, rot: 0 },
+      // East Promenade connecting Student Village & Sports Stadium (outside R=99m)
+      { pos: [108, 0.03, 76] as const, size: [7.5, 0.06, 36] as const, rot: 0.55 },
+      // South Sports Link to Botanical/Stadium (clear of R=99m ring road)
+      { pos: [20, 0.03, 114] as const, size: [18.0, 0.06, 6.0] as const, rot: 0 },
     ],
     []
   );
 
-  // Campus Landscaped Green Lawns & Courtyard Pads
+  // Campus Landscaped Green Lawns (Ground-level y=0.07 height 0.14 -> top 0.14, STRICTLY clear of roads & buildings)
   const campusGreenLawns = useMemo(
     () => [
-      // Central West Lawn
-      { pos: [-17, 0.48, 1] as const, size: [8, 0.12, 16] as const },
-      // Central East Lawn
-      { pos: [17, 0.48, 1] as const, size: [8, 0.12, 16] as const },
-      // North Campus Green Spine
-      { pos: [0, 0.48, -24] as const, size: [14, 0.12, 7] as const },
-      // South Campus Green Spine
-      { pos: [0, 0.48, 26] as const, size: [14, 0.12, 7] as const },
-
-      // Inter-Departmental Green Belts
-      { pos: [-24, 0.48, 1] as const, size: [10, 0.12, 6] as const },
-      { pos: [24, 0.48, 1] as const, size: [10, 0.12, 6] as const },
-
-      // Outer Campus Buffer Lawns
-      { pos: [36, 0.48, -32] as const, size: [16, 0.12, 8] as const },
-      { pos: [45, 0.48, -4] as const, size: [8, 0.12, 18] as const },
-      { pos: [-45, 0.48, -4] as const, size: [8, 0.12, 18] as const },
-      { pos: [-12, 0.48, 48] as const, size: [20, 0.12, 8] as const },
-      { pos: [30, 0.48, 48] as const, size: [20, 0.12, 8] as const },
+      // Open Park Lawns surrounding Mid Campus
+      { pos: [46, 0.07, -14] as const, size: [10, 0.14, 14] as const },
+      { pos: [-48, 0.07, -14] as const, size: [10, 0.14, 14] as const },
+      { pos: [-18, 0.07, 46] as const, size: [14, 0.14, 8] as const },
+      { pos: [12, 0.07, -50] as const, size: [10, 0.14, 14] as const },
+      { pos: [-38, 0.07, -56] as const, size: [18, 0.14, 16] as const },
+      { pos: [66, 0.07, -20] as const, size: [14, 0.14, 22] as const },
     ],
     []
   );
 
-  // Campus Tree-Lined Locations with Benches
+  // Trees with Solid 3D Circular Teak Study Benches (seated strictly on verified open plazas/podiums/ground)
   const campusTreesWithBenches = useMemo(
     () => [
-      // West Lawn Trees
-      [-17, 0.55, -4] as const,
-      [-17, 0.55, 6] as const,
-      // East Lawn Trees
-      [17, 0.55, -4] as const,
-      [17, 0.55, 6] as const,
-      // North Lawn Trees
-      [-4.5, 0.55, -24] as const,
-      [4.5, 0.55, -24] as const,
-      // South Lawn Trees
-      [-4.5, 0.55, 26] as const,
-      [4.5, 0.55, 26] as const,
-      // Departmental Courtyards
-      [-36, 0.9, -1] as const,
-      [36, 0.9, -1] as const,
-      [-11, 0.9, -7.5] as const,
-      [11, 0.9, -7.5] as const,
-      [-11, 0.9, 7.5] as const,
-      [11, 0.9, 7.5] as const,
+      // Ground-Level Green Parks (y = 0.0)
+      [46, 0.0, -18] as const,
+      [46, 0.0, -10] as const,
+      [-48, 0.0, -18] as const,
+      [-48, 0.0, -10] as const,
+      [-18, 0.0, 46] as const,
+      [12, 0.0, -48] as const,
+      [-38, 0.0, -56] as const,
+      [66, 0.0, -16] as const,
+      [66, 0.0, -26] as const,
+      [-18, 0.0, -52] as const,
+      [14, 0.0, 44] as const,
 
-      // Expanded Campus Trees (Districts B, D, E, F perimeter)
-      [18, 0.55, -34] as const,
-      [38, 0.55, -34] as const,
-      [45, 0.55, -2] as const,
-      [45, 0.55, 12] as const,
-      [-45, 0.55, -2] as const,
-      [-45, 0.55, 12] as const,
-      [-8, 0.55, 48] as const,
-      [24, 0.55, 48] as const,
+      // Podium-Level Courtyards (y = 0.90) — Verified inside respective platform surfaces
+      [-37, 0.9, -8] as const,   // AI District Courtyard West
+      [37, 0.9, -8] as const,    // Robotics District Corner East
+      [-11, 0.9, -11] as const,  // Central Plaza Approach NW (outside steps)
+      [11, 0.9, -11] as const,   // Central Plaza Approach NE
     ],
     []
   );
 
-  // Natural Park & Lakeside Tree Groves (Free-standing in turf)
+  // Natural Park & Lakeside Tree Groves (Free-standing in turf at y = 0.0)
   const naturalParkTrees = useMemo(
     () => [
-      // Lakeside grove along District F
-      [-26, 0.52, 58] as const,
-      [-20, 0.52, 68] as const,
-      [-4, 0.52, 74] as const,
-      [18, 0.52, 72] as const,
-      [36, 0.52, 64] as const,
-      // North academic quad trees along District B
-      [14, 0.52, -68] as const,
-      [38, 0.52, -68] as const,
-      [42, 0.52, -45] as const,
-      // Knowledge district reading grove along District E
-      [-64, 0.52, 12] as const,
-      [-64, 0.52, 26] as const,
-      [-48, 0.52, 32] as const,
-      // Student life social lawn grove along District D
-      [68, 0.52, 12] as const,
-      [68, 0.52, 28] as const,
-      [58, 0.52, 36] as const,
+      // Lakeside perimeter grove (strictly outside water [-23..15, 51..73] and R=96m ring)
+      [-30, 0.0, 56] as const,
+      [-28, 0.0, 68] as const,
+      [-6, 0.0, 82] as const,
+      [16, 0.0, 80] as const,
+      // Academic North Quad buffer trees (strictly outside auditorium & Mid Ring)
+      [12, 0.0, -80] as const,
+      [36, 0.0, -80] as const,
+      [-14, 0.0, -78] as const,
+      // Knowledge & Startup greenbelt grove
+      [-86, 0.0, 24] as const,
+      [-84, 0.0, 40] as const,
+      [-66, 0.0, 54] as const,
+      // Student Life East greenbelt grove
+      [84, 0.0, 20] as const,
+      [84, 0.0, 36] as const,
+      [66, 0.0, 56] as const,
     ],
     []
   );
 
-  // Perimeter Woodland Belt & Tall Sentinel Trees (Varied species, varied heights, breaking the horizon)
+  // Perimeter Woodland Belt & Tall Sentinel Trees (grounded cleanly at y = 0.0 inside open parkland)
   const perimeterWoodlandTrees = useMemo(
     () => [
-      // Outer north boundary (Academic quad background)
-      [0, 0.45, -85] as const,
-      [18, 0.45, -88] as const,
-      [36, 0.45, -86] as const,
-      [-18, 0.45, -88] as const,
-      [-36, 0.45, -84] as const,
-      // Outer south boundary (Lakeside park buffer)
-      [-12, 0.45, 92] as const,
-      [8, 0.45, 94] as const,
-      [28, 0.45, 90] as const,
-      [-32, 0.45, 88] as const,
-      // East perimeter (Student Life buffer)
-      [88, 0.45, -12] as const,
-      [92, 0.45, 14] as const,
-      [86, 0.45, 38] as const,
-      // West perimeter (Knowledge district buffer)
-      [-88, 0.45, -12] as const,
-      [-92, 0.45, 14] as const,
-      [-86, 0.45, 38] as const,
+      // Outer North & Northeast Parkland (outside R=99, inside R=182, clear of facilities & roads)
+      [48, 0.0, -130] as const,
+      [60, 0.0, -148] as const,
+      [-62, 0.0, -125] as const,
+      [-80, 0.0, -148] as const,
+      [-112, 0.0, -122] as const,
+      // Outer South Parkland
+      [-12, 0.0, 146] as const,
+      [10, 0.0, 152] as const,
+      [92, 0.0, 118] as const,
+      [-68, 0.0, 128] as const,
+      // East Buffer
+      [112, 0.0, -18] as const,
+      [128, 0.0, -56] as const,
+      [118, 0.0, 74] as const,
+      // West Buffer
+      [-112, 0.0, -18] as const,
+      [-126, 0.0, -40] as const,
+      [-104, 0.0, 84] as const,
     ],
     []
   );
 
-  // Colorful Botanical Flower Beds (Lavender ribbons, golden marigolds, magenta azaleas)
+  // Botanical Flower Beds (grounded cleanly at y = 0.09 on ground turf, zero Z-fighting)
   const campusFlowerBeds = useMemo(
     () => [
-      // Central plaza entrance flower beds
-      { pos: [-12, 0.52, -2] as const, size: [2.4, 0.18, 8] as const, mat: floweringLavenderMaterial },
-      { pos: [12, 0.52, -2] as const, size: [2.4, 0.18, 8] as const, mat: floweringLavenderMaterial },
-      { pos: [-12, 0.52, 8] as const, size: [2.4, 0.18, 6] as const, mat: floweringGoldMaterial },
-      { pos: [12, 0.52, 8] as const, size: [2.4, 0.18, 6] as const, mat: floweringGoldMaterial },
-      // Academic quad flower beds (terracotta & magenta)
-      { pos: [20, 0.52, -62] as const, size: [12, 0.18, 2.5] as const, mat: floweringMagentaMaterial },
-      { pos: [36, 0.52, -62] as const, size: [12, 0.18, 2.5] as const, mat: floweringGoldMaterial },
-      // Student life social garden (lavender & gold)
-      { pos: [48, 0.52, 34] as const, size: [8, 0.18, 3.2] as const, mat: floweringLavenderMaterial },
-      { pos: [62, 0.52, 34] as const, size: [8, 0.18, 3.2] as const, mat: floweringMagentaMaterial },
-      // Knowledge district reading gardens (lavender & magenta)
-      { pos: [-58, 0.52, 28] as const, size: [10, 0.18, 2.8] as const, mat: floweringLavenderMaterial },
-      { pos: [-46, 0.52, 28] as const, size: [6, 0.18, 2.8] as const, mat: floweringGoldMaterial },
-      // Lakeside promenade botanical border
-      { pos: [-8, 0.52, 54] as const, size: [18, 0.18, 2.2] as const, mat: floweringMagentaMaterial },
-      { pos: [22, 0.52, 54] as const, size: [16, 0.18, 2.2] as const, mat: floweringLavenderMaterial },
+      { pos: [12, 0.09, -62] as const, size: [6, 0.18, 2.2] as const, mat: floweringMagentaMaterial },
+      { pos: [-16, 0.09, -48] as const, size: [8, 0.18, 2.2] as const, mat: floweringGoldMaterial },
+      { pos: [48, 0.09, 54] as const, size: [10, 0.18, 2.4] as const, mat: floweringLavenderMaterial },
+      { pos: [-48, 0.09, 54] as const, size: [10, 0.18, 2.4] as const, mat: floweringMagentaMaterial },
+      { pos: [-12, 0.09, 80] as const, size: [14, 0.18, 2.0] as const, mat: floweringLavenderMaterial },
+      { pos: [12, 0.09, 80] as const, size: [10, 0.18, 2.0] as const, mat: floweringGoldMaterial },
     ],
     []
   );
 
   return (
     <group name="city-ground">
-      {/* ── 1. MASTER CAMPUS FOUNDATION BED & CONTINUOUS HORIZON LANDSCAPE APRON (REMOVES FLOATING PLATFORM) ── */}
-      {/* Central 460m x 460m Campus Master Terrain Bed */}
+      {/* ── 1. UNIFIED CAMPUS GROUND HIERARCHY (ZERO DUPLICATE/COPLANAR PLANES) ── */}
+      {/* Master 460m x 460m Campus Terrain Bed (top = 0.00, bottom = -1.20) */}
       <mesh position={[0, -0.6, 0]} material={groundBaseMaterial} receiveShadow>
         <boxGeometry args={[460, 1.2, 460]} />
       </mesh>
 
-      {/* Sloping Peripheral Earth Skirt (Gently tapers the expanded campus perimeter into the surrounding landscape) */}
-      <mesh position={[0, -1.05, 0]} material={groundBaseMaterial} receiveShadow>
-        <cylinderGeometry args={[235, 330, 1.3, 32]} />
+      {/* Subtle Campus Architectural Boundary Curb Framing the 460m Square */}
+      <mesh position={[0, -0.02, 230.2]} material={softSilverMaterial} receiveShadow>
+        <boxGeometry args={[461.2, 0.18, 0.6]} />
+      </mesh>
+      <mesh position={[0, -0.02, -230.2]} material={softSilverMaterial} receiveShadow>
+        <boxGeometry args={[461.2, 0.18, 0.6]} />
+      </mesh>
+      <mesh position={[230.2, -0.02, 0]} material={softSilverMaterial} receiveShadow>
+        <boxGeometry args={[0.6, 0.18, 461.2]} />
+      </mesh>
+      <mesh position={[-230.2, -0.02, 0]} material={softSilverMaterial} receiveShadow>
+        <boxGeometry args={[0.6, 0.18, 461.2]} />
       </mesh>
 
-      {/* Vast Panoramic Outer Landscape Apron (Spans to 1040m diameter, seamlessly blending into horizon fog) */}
-      <mesh position={[0, -1.65, 0]} material={campusLawnMaterial} receiveShadow>
-        <cylinderGeometry args={[330, 520, 1.5, 48]} />
+      {/* Vast Panoramic Outer Landscape Horizon Disk (top = -0.04, smoothly below campus bed) */}
+      <mesh position={[0, -0.64, 0]} material={campusLawnMaterial} receiveShadow>
+        <cylinderGeometry args={[520, 560, 1.2, 64]} />
       </mesh>
 
-      {/* ── 1B. NATURAL SCULPTED EARTH BERMS & ROLLING TOPOGRAPHY ── */}
+      {/* ── 1B. NATURAL SCULPTED EARTH BERMS IN OPEN PARKLAND POCKETS ── */}
       <group name="campus-earth-berms">
         {campusEarthBerms.map((berm, bIdx) => (
           <mesh
@@ -320,7 +273,7 @@ export function CityGround() {
             material={campusLawnMaterial}
             receiveShadow
           >
-            <sphereGeometry args={[1, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2]} />
+            <sphereGeometry args={[1, 20, 14, 0, Math.PI * 2, 0, Math.PI / 2]} />
           </mesh>
         ))}
       </group>
@@ -340,99 +293,103 @@ export function CityGround() {
         ))}
       </group>
 
-      {/* ── 2. EIGHT DISTRICT & RESEARCH PODIUMS WITH DISTRICT MATERIALS ── */}
+      {/* ── 2. NON-OVERLAPPING DISTRICT PODIUMS WITH STEPPED COPING BELOW DECK TOP ── */}
       {districtPlatforms.map((plat) => {
         const isActive = selectedDistrict === plat.districtId;
         const isHovered = hoveredDistrict === plat.districtId;
 
         return (
           <group key={plat.id} position={[plat.pos[0], plat.pos[1], plat.pos[2]]}>
-            {/* Main platform slab with district material */}
+            {/* Main platform slab (top at +0.45 -> world Y = 0.90) */}
             <mesh material={plat.mat} receiveShadow castShadow>
               <boxGeometry args={[plat.size[0], plat.size[1], plat.size[2]]} />
             </mesh>
 
-            {/* Platform perimeter coping trim */}
+            {/* Lower Stepped Plinth Skirt & Reveal (strictly below deck top: top = +0.42 < +0.45) */}
             <mesh
-              position={[0, plat.size[1] / 2 + 0.02, 0]}
+              position={[0, plat.size[1] / 2 - 0.08, 0]}
               material={plat.borderMat}
+              receiveShadow
             >
-              <boxGeometry args={[plat.size[0] + 0.35, 0.08, plat.size[2] + 0.35]} />
+              <boxGeometry args={[plat.size[0] + 0.35, 0.1, plat.size[2] + 0.35]} />
             </mesh>
             <mesh
               position={[0, -plat.size[1] / 2 + 0.04, 0]}
               material={softSilverMaterial}
             >
-              <boxGeometry args={[plat.size[0] + 0.2, 0.08, plat.size[2] + 0.2]} />
+              <boxGeometry args={[plat.size[0] + 0.25, 0.08, plat.size[2] + 0.25]} />
             </mesh>
 
-            {/* Perimeter edge highlight with refined dynamic response */}
-            <lineSegments position={[0, plat.size[1] / 2 + 0.06, 0]}>
+            {/* Perimeter edge highlight */}
+            <lineSegments position={[0, plat.size[1] / 2 + 0.01, 0]}>
               <edgesGeometry
-                args={[new THREE.BoxGeometry(plat.size[0] + 0.15, 0.04, plat.size[2] + 0.15)]}
+                args={[new THREE.BoxGeometry(plat.size[0] + 0.04, 0.02, plat.size[2] + 0.04)]}
               />
               <lineBasicMaterial
                 color={isActive ? plat.color : '#60A5FA'}
                 transparent
-                opacity={isActive ? 0.95 : isHovered ? 0.75 : 0.25}
+                opacity={isActive ? 0.95 : isHovered ? 0.75 : 0.22}
               />
             </lineSegments>
           </group>
         );
       })}
 
-      {/* ── 3. CONTINUOUS WARM PEDESTRIAN CONCOURSES ── */}
+      {/* ── 3. CONTINUOUS PEDESTRIAN CONCOURSES (PAVERS ON TOP, CURB REVEAL BELOW) ── */}
       {campusConcourses.map((concourse, idx) => (
         <group
           key={`campus-concourse-${idx}`}
           position={[concourse.pos[0], concourse.pos[1], concourse.pos[2]]}
           rotation={[0, concourse.rot, 0]}
         >
+          {/* Main Paver Surface */}
           <mesh material={warmPlazaPavingMaterial} receiveShadow>
             <boxGeometry args={[concourse.size[0], concourse.size[1], concourse.size[2]]} />
           </mesh>
-          {/* Honed Architectural Stone Center Runner */}
-          <mesh position={[0, concourse.size[1] / 2 + 0.02, 0]} material={sandstoneMaterial}>
-            <boxGeometry args={[concourse.size[0] - 0.6, 0.02, 0.22]} />
+          {/* Outer Curb Reveal (positioned STRICTLY BELOW top surface so pavers remain exposed) */}
+          <mesh position={[0, concourse.size[1] / 2 - 0.03, 0]} material={softSilverMaterial}>
+            <boxGeometry args={[concourse.size[0] + 0.2, 0.04, concourse.size[2] + 0.2]} />
           </mesh>
-          {/* Subtle Outer Curb */}
-          <mesh position={[0, concourse.size[1] / 2 + 0.03, 0]} material={softSilverMaterial}>
-            <boxGeometry args={[concourse.size[0] + 0.1, 0.02, concourse.size[2] + 0.1]} />
+          {/* Sandstone Center Runner slightly proud on top */}
+          <mesh position={[0, concourse.size[1] / 2 + 0.01, 0]} material={sandstoneMaterial} receiveShadow>
+            <boxGeometry args={[Math.max(0.25, concourse.size[0] - 0.8), 0.02, Math.max(0.25, Math.min(0.45, concourse.size[2] - 0.8))]} />
           </mesh>
         </group>
       ))}
 
-      {/* ── 4. COLORFUL BOTANICAL FLOWER BEDS ── */}
+      {/* ── 4. COLORFUL BOTANICAL FLOWER BEDS (CURB BELOW SOIL/BLOOM TOP) ── */}
       <group name="campus-flower-beds">
         {campusFlowerBeds.map((bed, idx) => (
           <group key={`flower-bed-${idx}`} position={[bed.pos[0], bed.pos[1], bed.pos[2]]}>
-            <mesh material={bed.mat} receiveShadow castShadow={shouldCastShadow}>
-              <boxGeometry args={[bed.size[0], bed.size[1], bed.size[2]]} />
+            {/* Retaining Stone Curb (strictly lower: Y [-0.09..+0.03]) */}
+            <mesh position={[0, -0.03, 0]} material={warmPlazaPavingMaterial} receiveShadow>
+              <boxGeometry args={[bed.size[0] + 0.28, 0.12, bed.size[2] + 0.28]} />
             </mesh>
-            {/* Low Stone Retaining Curb */}
-            <mesh position={[0, 0.02, 0]} material={warmPlazaPavingMaterial}>
-              <boxGeometry args={[bed.size[0] + 0.25, 0.14, bed.size[2] + 0.25]} />
+            {/* Bloom Mass Proud Above Curb (Y [-0.07..+0.11]) */}
+            <mesh position={[0, 0.02, 0]} material={bed.mat} receiveShadow castShadow={shouldCastShadow}>
+              <boxGeometry args={[bed.size[0], bed.size[1], bed.size[2]]} />
             </mesh>
           </group>
         ))}
       </group>
 
-      {/* ── 5. CAMPUS GREEN LAWNS & COURTYARDS ── */}
+      {/* ── 5. CAMPUS GREEN LAWNS & COURTYARDS (CURB STRICTLY BELOW TURF TOP) ── */}
       <group name="campus-green-lawns">
         {campusGreenLawns.map((lawn, idx) => (
           <group key={`campus-lawn-${idx}`} position={[lawn.pos[0], lawn.pos[1], lawn.pos[2]]}>
+            {/* Precast Border Curb (strictly lower: top is +0.03 while turf top is +0.07) */}
+            <mesh position={[0, -0.02, 0]} material={softSilverMaterial} receiveShadow>
+              <boxGeometry args={[lawn.size[0] + 0.35, 0.1, lawn.size[2] + 0.35]} />
+            </mesh>
+            {/* Green Turf Pad Proud Above Curb */}
             <mesh material={campusLawnMaterial} receiveShadow={settings.shadows}>
               <boxGeometry args={[lawn.size[0], lawn.size[1], lawn.size[2]]} />
-            </mesh>
-            {/* Lawn Precast Concrete Border Curb */}
-            <mesh position={[0, 0.07, 0]} material={softSilverMaterial}>
-              <boxGeometry args={[lawn.size[0] + 0.3, 0.06, lawn.size[2] + 0.3]} />
             </mesh>
           </group>
         ))}
       </group>
 
-      {/* ── 6. ARCHITECTURAL PLAZA TREES, PLANTERS & BENCHES ── */}
+      {/* ── 6. ARCHITECTURAL PLAZA TREES, PLANTERS & SOLID HORIZONTAL BENCHES ── */}
       <group name="campus-trees-and-commons">
         {campusTreesWithBenches.map((pos, idx) => {
           const treeScale = 0.9 + ((idx * 7) % 5) * 0.06;
@@ -440,20 +397,27 @@ export function CityGround() {
             <group key={`campus-tree-node-${idx}`} position={[pos[0], pos[1], pos[2]]} scale={[treeScale, treeScale, treeScale]}>
               {/* Precast Concrete Circular Planter Base */}
               <mesh material={pearlWhiteMaterial} position={[0, 0.28, 0]} receiveShadow castShadow={shouldCastShadow}>
-                <cylinderGeometry args={[1.7, 1.9, 0.55, 16]} />
+                <cylinderGeometry args={[1.65, 1.85, 0.56, 16]} />
               </mesh>
               {/* Rich Potting Soil Bed */}
               <mesh material={soilBedMaterial} position={[0, 0.54, 0]}>
-                <cylinderGeometry args={[1.55, 1.55, 0.08, 16]} />
+                <cylinderGeometry args={[1.5, 1.5, 0.08, 16]} />
               </mesh>
 
-              {/* Natural Teak Wood Study Bench encircling the planter */}
-              <mesh material={campusWoodBenchMaterial} position={[0, 0.32, 0]} castShadow={shouldCastShadow}>
-                <ringGeometry args={[2.0, 2.6, 16]} />
+              {/* Solid 3D Circular Teak Wood Bench Seat (Horizontal Torus Ring!) */}
+              <mesh
+                material={campusWoodBenchMaterial}
+                position={[0, 0.34, 0]}
+                rotation={[Math.PI / 2, 0, 0]}
+                scale={[1, 1, 0.28]}
+                castShadow={shouldCastShadow}
+                receiveShadow
+              >
+                <torusGeometry args={[2.15, 0.28, 8, 20]} />
               </mesh>
-              {/* Bench Under-frame Brackets */}
+              {/* Bench Support Pedestal Ring */}
               <mesh material={softSilverMaterial} position={[0, 0.16, 0]}>
-                <cylinderGeometry args={[2.02, 2.02, 0.28, 16, 1, true]} />
+                <cylinderGeometry args={[1.95, 1.95, 0.32, 16, 1, true]} />
               </mesh>
 
               {/* Natural Tree Trunk with Bark Texture */}
@@ -461,13 +425,11 @@ export function CityGround() {
                 <cylinderGeometry args={[0.14, 0.24, 2.6, 8]} />
               </mesh>
 
-              {/* Multi-Lobed Natural Botanical Canopy (Smooth Organic Silhouette) */}
+              {/* Multi-Lobed Natural Botanical Canopy */}
               <group position={[0, 3.2, 0]}>
-                {/* Center Core Lobe */}
                 <mesh material={naturalFoliagePrimaryMaterial} castShadow={shouldCastShadow}>
                   <sphereGeometry args={[1.35, 16, 14]} />
                 </mesh>
-                {/* Secondary Offset Lobes */}
                 <mesh position={[0.55, -0.35, 0.45]} material={naturalFoliageSecondaryMaterial} castShadow={shouldCastShadow}>
                   <sphereGeometry args={[1.05, 14, 12]} />
                 </mesh>
@@ -477,22 +439,21 @@ export function CityGround() {
                 <mesh position={[-0.45, 0.45, 0.35]} material={naturalFoliageSecondaryMaterial} castShadow={shouldCastShadow}>
                   <sphereGeometry args={[0.85, 12, 10]} />
                 </mesh>
-                {/* Upper Crown Tip */}
                 <mesh position={[0.15, 0.95, -0.1]} material={naturalFoliageAccentMaterial} castShadow={shouldCastShadow}>
                   <sphereGeometry args={[0.75, 12, 10]} />
                 </mesh>
               </group>
 
-              {/* Low Evergreen Shrub Ring in Soil Bed */}
-              {[-0.9, 0, 0.9].map((sx, sIdx) => (
+              {/* Low Evergreen Shrubs in Soil Bed */}
+              {[-0.85, 0, 0.85].map((sx, sIdx) => (
                 <mesh key={`shrub-${sIdx}`} position={[sx * 0.9, 0.62, ((sIdx % 2) - 0.5) * 0.9]} material={naturalFoliageSecondaryMaterial}>
-                  <sphereGeometry args={[0.28, 10, 8]} />
+                  <sphereGeometry args={[0.26, 10, 8]} />
                 </mesh>
               ))}
 
-              {/* Warm Subtle Under-Bench Ground Wash */}
-              <mesh material={warmGlowMaterial} position={[0, 0.08, 0]}>
-                <ringGeometry args={[1.7, 1.8, 12]} />
+              {/* Subtle Ground Accent Strip (Properly Oriented Horizontal) */}
+              <mesh material={warmGlowMaterial} position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+                <ringGeometry args={[1.75, 1.85, 16]} />
               </mesh>
             </group>
           );
@@ -505,15 +466,15 @@ export function CityGround() {
           const pScale = 0.95 + ((idx * 3) % 4) * 0.12;
           return (
             <group key={`park-tree-${idx}`} position={[pos[0], pos[1], pos[2]]} scale={[pScale, pScale, pScale]}>
-              {/* Root Mound in Turf */}
-              <mesh position={[0, 0.1, 0]} material={soilBedMaterial}>
-                <cylinderGeometry args={[0.8, 1.2, 0.2, 8]} />
+              {/* Root Mound seated cleanly on ground y=0 */}
+              <mesh position={[0, 0.08, 0]} material={soilBedMaterial}>
+                <cylinderGeometry args={[0.8, 1.15, 0.16, 10]} />
               </mesh>
               {/* Natural Organic Trunk */}
               <mesh position={[0, 1.6, 0]} material={treeBarkMaterial} castShadow={shouldCastShadow}>
-                <cylinderGeometry args={[0.15, 0.28, 2.8, 8]} />
+                <cylinderGeometry args={[0.15, 0.28, 3.0, 8]} />
               </mesh>
-              {/* Lush Multi-Tiered Foliage Canopy (Smooth Botanical Curvature) */}
+              {/* Lush Multi-Tiered Foliage Canopy */}
               <group position={[0, 3.4, 0]}>
                 <mesh material={naturalFoliagePrimaryMaterial} castShadow={shouldCastShadow}>
                   <sphereGeometry args={[1.5, 16, 14]} />
@@ -533,7 +494,7 @@ export function CityGround() {
         })}
       </group>
 
-      {/* ── 8. PERIMETER WOODLAND BELT & TALL SENTINEL TREES (BREAKS HORIZON) ── */}
+      {/* ── 8. PERIMETER WOODLAND BELT & TALL SENTINEL TREES ── */}
       <group name="perimeter-woodland-trees">
         {perimeterWoodlandTrees.map((pos, idx) => {
           const wScale = 1.25 + ((idx * 5) % 4) * 0.18;
@@ -541,17 +502,15 @@ export function CityGround() {
 
           return (
             <group key={`woodland-tree-${idx}`} position={[pos[0], pos[1], pos[2]]} scale={[wScale, wScale, wScale]}>
-              {/* Root Mound in Turf */}
-              <mesh position={[0, 0.12, 0]} material={soilBedMaterial}>
-                <cylinderGeometry args={[1.0, 1.6, 0.25, 12]} />
+              {/* Root Mound seated cleanly on ground */}
+              <mesh position={[0, 0.1, 0]} material={soilBedMaterial}>
+                <cylinderGeometry args={[1.0, 1.5, 0.2, 12]} />
               </mesh>
               {/* Sturdy Trunk */}
               <mesh position={[0, 2.2, 0]} material={treeBarkMaterial} castShadow={shouldCastShadow}>
                 <cylinderGeometry args={[0.18, 0.36, 4.2, 10]} />
               </mesh>
-              {/* Distinctive Botanical Silhouette */}
               {isColumnar ? (
-                // Tall Columnar Cypress / Poplar Silhouette (Smooth 16-segment cone)
                 <group position={[0, 5.0, 0]}>
                   <mesh material={naturalFoliagePrimaryMaterial} castShadow={shouldCastShadow}>
                     <coneGeometry args={[1.2, 5.5, 16]} />
@@ -561,7 +520,6 @@ export function CityGround() {
                   </mesh>
                 </group>
               ) : (
-                // Broadleaf Forest Canopy with Refined Organic Detail
                 <group position={[0, 4.6, 0]}>
                   <mesh material={naturalFoliageSecondaryMaterial} castShadow={shouldCastShadow}>
                     <dodecahedronGeometry args={[2.0, 1]} />

@@ -39,7 +39,7 @@ export interface AdvancedAIResearchCentreProps {
  * 5. Optical fiber telemetry sentinels and rooftop cryogenic HVAC cooling arrays
  */
 export function AdvancedAIResearchCentre({
-  position = [-135, 0, -75],
+  position = [-126, 0, -72],
   rotation = 0.15,
 }: AdvancedAIResearchCentreProps) {
   const { settings } = useGraphicsQuality();
@@ -87,8 +87,8 @@ export function AdvancedAIResearchCentre({
       <mesh position={[0, 0.45, 0]} material={darkTitaniumMaterial} receiveShadow castShadow>
         <boxGeometry args={[52, 0.9, 44]} />
       </mesh>
-      {/* Brushed Platinum Coping */}
-      <mesh position={[0, 0.92, 0]} material={softSilverMaterial}>
+      {/* Brushed Platinum Coping (Strictly below podium top at 0.88) */}
+      <mesh position={[0, 0.84, 0]} material={softSilverMaterial}>
         <boxGeometry args={[52.5, 0.08, 44.5]} />
       </mesh>
 
@@ -174,20 +174,20 @@ export function AdvancedAIResearchCentre({
       </group>
 
       {/* ══════════════════════════════════════════════════════════════
-          4. GLAZED CONNECTING SKYBRIDGE ATRIUM (Level 2 & 3)
+          4. GLAZED CONNECTING SKYBRIDGE ATRIUM (Level 2 & 3, Cleanly Bridges Wings)
       ══════════════════════════════════════════════════════════════ */}
-      <group position={[-9, 8.5, -3]} rotation={[0, -0.4, 0]}>
+      <group position={[-12, 8.5, -3.5]} rotation={[0, 0, 0]}>
         <mesh material={clearLobbyGlassMaterial}>
-          <boxGeometry args={[5.5, 5.5, 7.5]} />
+          <boxGeometry args={[5.5, 5.2, 5.2]} />
         </mesh>
-        <mesh position={[0, -2.8, 0]} material={titaniumStructuralMaterial}>
-          <boxGeometry args={[5.8, 0.5, 7.8]} />
+        <mesh position={[0, -2.7, 0]} material={titaniumStructuralMaterial}>
+          <boxGeometry args={[5.8, 0.45, 5.6]} />
         </mesh>
-        <mesh position={[0, 2.8, 0]} material={titaniumStructuralMaterial}>
-          <boxGeometry args={[5.8, 0.5, 7.8]} />
+        <mesh position={[0, 2.7, 0]} material={titaniumStructuralMaterial}>
+          <boxGeometry args={[5.8, 0.45, 5.6]} />
         </mesh>
         <mesh position={[0, 0, 0]} material={cyanGlowMaterial}>
-          <boxGeometry args={[4.8, 0.1, 7.0]} />
+          <boxGeometry args={[4.8, 0.1, 4.8]} />
         </mesh>
       </group>
 

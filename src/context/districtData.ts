@@ -57,8 +57,8 @@ export const DISTRICT_DATA: Record<DistrictId, DistrictDetails> = {
     description:
       'The academic core of the futuristic university featuring the Grand Academic Auditorium, tiered multi-level lecture complexes, faculty departmental towers, seminar centers, and landscaped study courtyards connected by colonnaded walkways.',
     accentColor: '#38BDF8',
-    cameraPosition: [36, 42, -20],
-    cameraTarget: [28, 12, -55],
+    cameraPosition: [38, 42, -16],
+    cameraTarget: [28, 10, -54],
     facilities: [
       'Grand Academic Auditorium & Symphonic Hall (1200 Capacity)',
       'Tiered Engineering Lecture Complexes (4 Multi-Level Theatres)',
@@ -119,8 +119,8 @@ export const DISTRICT_DATA: Record<DistrictId, DistrictDetails> = {
     description:
       'The vibrant residential and social heart of student campus life. Features twin multi-tier modern residential towers with private student balconies, an expansive 2-story Campus Dining Commons with outdoor dining terraces, Techfest Student Clubs & Societies Centre, and recreational recreation courtyards.',
     accentColor: '#F59E0B',
-    cameraPosition: [26, 36, 42],
-    cameraTarget: [55, 12, 22],
+    cameraPosition: [28, 38, 52],
+    cameraTarget: [58, 10, 28],
     facilities: [
       'North & South Campus Student Residential Towers (10 & 8 Stories)',
       'Campus Dining Commons & Multi-Cuisine Food Court',
@@ -150,8 +150,8 @@ export const DISTRICT_DATA: Record<DistrictId, DistrictDetails> = {
     description:
       'The engine of entrepreneurship and intellectual synthesis on campus. Anchored by the iconic Central University Library, accompanied by the Startup Incubation Centre & venture studio, the Techfest Hardware Maker Lab with 3D prototyping halls, and shaded collaborative learning pavilions.',
     accentColor: '#38BDF8',
-    cameraPosition: [-24, 34, 46],
-    cameraTarget: [-50, 10, 18],
+    cameraPosition: [-30, 36, 54],
+    cameraTarget: [-60, 10, 27],
     facilities: [
       'Central University Library & Glazed Reading Atrium',
       'Startup Incubation Centre & Seed Accelerator Studio',
@@ -181,8 +181,8 @@ export const DISTRICT_DATA: Record<DistrictId, DistrictDetails> = {
     description:
       'The recreational sanctuary and ecological green lung of the university. Features the serene Campus Lake with illuminated reflective waters, timber observation boardwalks, and dancing fountains, paired with the sweeping Sports Complex Arena, all-weather athletic courts, terraced lakeside amphitheater, and botanical jogging tracks.',
     accentColor: '#10B981',
-    cameraPosition: [20, 38, 105],
-    cameraTarget: [10, 8, 65],
+    cameraPosition: [20, 38, 102],
+    cameraTarget: [8, 6, 62],
     facilities: [
       'Campus Lake Water Feature with Illuminated Fountains & Jets',
       'Shoreline Promenade & Timber Viewing Boardwalks',
@@ -306,8 +306,8 @@ export const DISTRICT_DATA: Record<DistrictId, DistrictDetails> = {
     description:
       'An aerodynamic research and satellite communication wing housing high-speed wind-tunnel testing facilities, a flight operations observation tower, the authentic NASA 70-Meter Deep Space Network dish antenna ground station, and the James Webb Space Telescope exhibition pavilion.',
     accentColor: '#39DDF4',
-    cameraPosition: [-10, 28, 45],
-    cameraTarget: [-23, 10, 20],
+    cameraPosition: [-8, 30, 48],
+    cameraTarget: [-24, 10, 22],
     facilities: [
       'Aerodynamic Testing Hangar with Arch Rib Structure (12m)',
       'Flight Operations Academic Observation Tower (28m)',
@@ -368,8 +368,8 @@ export const DISTRICT_DATA: Record<DistrictId, DistrictDetails> = {
     description:
       'A light-filled university library featuring a double-height transparent reading atrium, interior academic bookstacks, cantilevered study mezzanine, outdoor shaded reading terrace with timber loungers, and rooftop solar pergola.',
     accentColor: '#38BDF8',
-    cameraPosition: [-4, 7, 20],
-    cameraTarget: [-11.5, 3, 11.5],
+    cameraPosition: [-46, 12, 16],
+    cameraTarget: [-28, 6, 0],
     facilities: [
       'Double-Height Glazed Reading Atrium (8m Clearance)',
       'Cantilevered Quiet Study Mezzanine & Timber Loungers',
@@ -430,8 +430,8 @@ export const DISTRICT_DATA: Record<DistrictId, DistrictDetails> = {
     description:
       'NASA Jet Propulsion Laboratory autonomous field robotics unit stationed in the SEC-02 Robotics & Autonomous Systems outdoor test arena. Used for academic research in autonomous terrain hazard avoidance, sample collection, and robotic articulation.',
     accentColor: '#FF7A00',
-    cameraPosition: [28, 5.8, -6.0],
-    cameraTarget: [24, 1.8, -9.5],
+    cameraPosition: [26, 6.4, -1.0],
+    cameraTarget: [21, 2.0, -10.0],
     facilities: [
       'Martian Analog Basalt Plinth & Hazard Perimeter',
       'Sample Return Tube Calibration Depot & Test Stanchions',
@@ -460,8 +460,8 @@ export const DISTRICT_DATA: Record<DistrictId, DistrictDetails> = {
     description:
       'NASA Deep Space Network (DSN) 70-meter parabolic dish antenna installed as an advanced telecommunications research facility in the SEC-03 Aerospace & Space Research Centre. Provides interplanetary high-gain telemetry, command uplinks, and radio science for robotic deep space missions.',
     accentColor: '#00E5FF',
-    cameraPosition: [-32, 13.5, 25.5],
-    cameraTarget: [-27.5, 7.5, 24.5],
+    cameraPosition: [-31, 14, 46],
+    cameraTarget: [-29, 7.0, 30],
     facilities: [
       'Heavy Reinforced Concrete Pedestal Foundation',
       'Azimuth Rotation Turntable Catwalk with Railing',
@@ -490,8 +490,8 @@ export const DISTRICT_DATA: Record<DistrictId, DistrictDetails> = {
     description:
       'NASA flagship infrared space observatory displayed in an active quantum levitation exhibition pavilion in the SEC-03 Aerospace & Space Research Centre. Showcases the iconic 6.5-meter gold-coated beryllium primary mirror, five-layer deployable sunshield, and cryogenic science instruments.',
     accentColor: '#FFB370',
-    cameraPosition: [-16.5, 7.8, 17.5],
-    cameraTarget: [-21, 4.4, 13],
+    cameraPosition: [-18.5, 8.2, 40],
+    cameraTarget: [-18.5, 4.2, 27],
     facilities: [
       'Quantum Magnetic Levitation Field Emitters',
       'Hexagonal Mirror Calibration Plinth & Ground Beacon',
@@ -520,8 +520,8 @@ export const DISTRICT_DATA: Record<DistrictId, DistrictDetails> = {
     description:
       'A massive 58m architectural exhibition complex featuring large exhibition halls, a double-height entrance atrium, sweeping aerodynamic curved cantilever space-frame roof, multi-level keynote wings, outdoor event plaza, and ceremonial flagpoles.',
     accentColor: '#00E5FF',
-    cameraPosition: [-10, 42, -95],
-    cameraTarget: [-10, 10, -145],
+    cameraPosition: [-38, 36, -78],
+    cameraTarget: [-10, 12, -142],
     facilities: [
       'Grand Exhibition Hall with 18m Aerodynamic Cantilever Space-Frame Roof',
       '3-Story Ultra-Clear Glass Curtain Front Atrium with Expressed Mullions',
@@ -551,8 +551,8 @@ export const DISTRICT_DATA: Record<DistrictId, DistrictDetails> = {
     description:
       'A contemporary 4-story high-tech research complex featuring titanium and deep blue architectural glass, expressed vertical aerodynamic structural fins, internal sunken landscaped courtyard with reflection basin, and glazed connecting skybridge.',
     accentColor: '#246BFD',
-    cameraPosition: [-95, 36, -45],
-    cameraTarget: [-135, 10, -75],
+    cameraPosition: [-88, 36, -42],
+    cameraTarget: [-126, 10, -72],
     facilities: [
       '4-Story Neural Systems Research Wing with Vertical Aerodynamic Fins',
       '3-Story Quantum Algorithm Wing with Horizontal Louver Sunshades',
@@ -582,8 +582,8 @@ export const DISTRICT_DATA: Record<DistrictId, DistrictDetails> = {
     description:
       'A vibrant collection of modern low-rise buildings comprising the Techfest Startup Incubator with cantilevered presentation cube, the Entrepreneurship Centre with blonde wood solar pergola, twin innovation studios, and outdoor collaborative courtyards.',
     accentColor: '#0D9488',
-    cameraPosition: [-95, 34, 55],
-    cameraTarget: [-135, 8, 35],
+    cameraPosition: [-96, 34, 56],
+    cameraTarget: [-136, 8, 34],
     facilities: [
       'Techfest Startup Incubator (3 Stories) with Cantilevered Pitch Cube',
       'Entrepreneurship Centre & Venture Hub with Blonde Timber Pergola',
@@ -613,8 +613,8 @@ export const DISTRICT_DATA: Record<DistrictId, DistrictDetails> = {
     description:
       'A distributed residential cluster featuring varied building heights: Eastgate Graduate College with 7-story stepped massing and modular balconies, twin 4-story Lakeside Undergraduate Garden Halls, 1-story Student Dining & Social Pavilion, and shared central quadrangle.',
     accentColor: '#F59E0B',
-    cameraPosition: [92, 36, 15],
-    cameraTarget: [130, 10, 15],
+    cameraPosition: [94, 36, 46],
+    cameraTarget: [134, 10, 30],
     facilities: [
       'Eastgate Graduate College (7-Story Stepped Living Block)',
       'Twin 4-Story Undergraduate Garden Halls with Sage Green Accents',
@@ -644,8 +644,8 @@ export const DISTRICT_DATA: Record<DistrictId, DistrictDetails> = {
     description:
       'A complete collegiate athletic complex anchored by a full-scale 400m synthetic red polyurethane running track, central green football pitch, covered spectator grandstand pavilion, four floodlight towers, and indoor multi-sport arena.',
     accentColor: '#B91C1C',
-    cameraPosition: [35, 38, 75],
-    cameraTarget: [45, 6, 115],
+    cameraPosition: [36, 38, 82],
+    cameraTarget: [48, 5, 124],
     facilities: [
       '400m Synthetic Red Polyurethane Running Track with Lane Markings',
       'Regulation Infield Natural Turf Soccer / Football Pitch',
@@ -675,8 +675,8 @@ export const DISTRICT_DATA: Record<DistrictId, DistrictDetails> = {
     description:
       'The ecological sanctuary of the campus expanding the existing lake into a meandering wetland waterway with timber observation boardwalks, water lily pads, a hexagonal glass conservatory pavilion, and weeping willow tree groves.',
     accentColor: '#10B981',
-    cameraPosition: [-15, 32, 75],
-    cameraTarget: [-25, 4, 105],
+    cameraPosition: [-12, 34, 82],
+    cameraTarget: [-24, 5, 120],
     facilities: [
       'Meandering Wetland Aquatic Basin Connected to Campus Lake',
       'Continuous Teak Timber Boardwalk with Glass Safety Railings',

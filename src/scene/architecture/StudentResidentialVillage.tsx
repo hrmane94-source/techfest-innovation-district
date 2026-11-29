@@ -37,8 +37,8 @@ export interface StudentResidentialVillageProps {
  * 5. Pedestrian connections linking eastward to campus sports & recreation
  */
 export function StudentResidentialVillage({
-  position = [130, 0, 15],
-  rotation = 0.1,
+  position = [134, 0, 30],
+  rotation = 0.05,
 }: StudentResidentialVillageProps) {
   const { settings } = useGraphicsQuality();
   const { selectedDistrict, selectDistrict } = useDistrict();
@@ -51,13 +51,13 @@ export function StudentResidentialVillage({
     []
   );
 
-  // Outdoor picnic & dining tables
+  // Outdoor picnic & dining tables (placed on open South outdoor deck outside Dining Hall)
   const picnicTables = useMemo(
     () => [
-      [10, -14],
-      [14, -14],
-      [10, -10],
-      [14, -10],
+      [-4.5, 6.4],
+      [-1.5, 6.4],
+      [1.5, 6.4],
+      [4.5, 6.4],
     ],
     []
   );
@@ -95,7 +95,7 @@ export function StudentResidentialVillage({
       <mesh position={[0, 0.45, 0]} material={darkTitaniumMaterial} receiveShadow castShadow>
         <boxGeometry args={[56, 0.9, 48]} />
       </mesh>
-      <mesh position={[0, 0.92, 0]} material={softSilverMaterial}>
+      <mesh position={[0, 0.84, 0]} material={softSilverMaterial}>
         <boxGeometry args={[56.5, 0.08, 48.5]} />
       </mesh>
 
@@ -103,7 +103,7 @@ export function StudentResidentialVillage({
           2. EASTGATE GRADUATE COLLEGE (7-Story Stepped Living Block)
           Warm Beige PBR with Timber Accent Panels & Modular Balconies
       ══════════════════════════════════════════════════════════════ */}
-      <group position={[-14, 0.9, -12]}>
+      <group position={[-15, 0.9, -13]}>
         {/* Main 7-Story Tower Body */}
         <mesh position={[0, 10.5, 0]} material={warmBeigeMaterial} castShadow receiveShadow>
           <boxGeometry args={[18, 21, 14]} />
@@ -147,29 +147,29 @@ export function StudentResidentialVillage({
           3. LAKESIDE UNDERGRADUATE GARDEN HALLS (Twin 4-Story Blocks)
           Sage Green Accents, Colonnaded Portico & Study Bays
       ══════════════════════════════════════════════════════════════ */}
-      {/* Garden Hall North */}
-      <group position={[14, 0.9, 10]}>
+      {/* Garden Hall North (Clear of courtyard trees) */}
+      <group position={[15.5, 0.9, 13]}>
         <mesh position={[0, 7, 0]} material={warmBeigeMaterial} castShadow receiveShadow>
-          <boxGeometry args={[18, 14, 12]} />
+          <boxGeometry args={[16, 14, 11]} />
         </mesh>
         {/* Sage Green Accent Panels */}
-        <mesh position={[0, 7, 6.1]} material={sageGreenMaterial}>
-          <boxGeometry args={[16, 12.5, 0.2]} />
+        <mesh position={[0, 7, 5.6]} material={sageGreenMaterial}>
+          <boxGeometry args={[14, 12.5, 0.2]} />
         </mesh>
         {/* Large Window Openings */}
-        {[-4, 4].map((wx, idx) => (
-          <mesh key={`win-n-${idx}`} position={[wx, 7, 6.25]} material={warmGlazingMaterial}>
-            <boxGeometry args={[4.5, 11, 0.2]} />
+        {[-3.5, 3.5].map((wx, idx) => (
+          <mesh key={`win-n-${idx}`} position={[wx, 7, 5.75]} material={warmGlazingMaterial}>
+            <boxGeometry args={[4.2, 11, 0.2]} />
           </mesh>
         ))}
         {/* Rooftop Solar Pergola */}
         <mesh position={[0, 14.3, 0]} material={solarPanelMaterial}>
-          <boxGeometry args={[16, 0.2, 10]} />
+          <boxGeometry args={[14, 0.2, 9]} />
         </mesh>
       </group>
 
       {/* Garden Hall South */}
-      <group position={[-12, 0.9, 14]}>
+      <group position={[-14, 0.9, 14]}>
         <mesh position={[0, 6, 0]} material={warmBeigeMaterial} castShadow receiveShadow>
           <boxGeometry args={[16, 12, 11]} />
         </mesh>
@@ -185,26 +185,26 @@ export function StudentResidentialVillage({
       {/* ══════════════════════════════════════════════════════════════
           4. STUDENT DINING & SOCIAL PAVILION (1-Story Glazed Block)
       ══════════════════════════════════════════════════════════════ */}
-      <group position={[14, 0.9, -12]}>
+      <group position={[14, 0.9, -14]}>
         {/* Glazed Dining Pavilion Body */}
         <mesh position={[0, 2.5, 0]} material={clearGlassMaterial}>
-          <boxGeometry args={[14, 5.0, 10]} />
+          <boxGeometry args={[14, 5.0, 9]} />
         </mesh>
         {/* Timber Roof Canopy with Overhang */}
         <mesh position={[0, 5.2, 0]} material={naturalTimberMaterial} castShadow>
-          <boxGeometry args={[15.5, 0.45, 11.5]} />
+          <boxGeometry args={[15.5, 0.45, 10.5]} />
         </mesh>
         {/* Interior Warm Cafe Glow */}
         <mesh position={[0, 2.2, 0]} material={warmGlowMaterial}>
-          <boxGeometry args={[12, 0.2, 8]} />
+          <boxGeometry args={[12, 0.2, 7]} />
         </mesh>
-        {/* Outdoor Timber Dining Deck */}
-        <mesh position={[0, 0.08, 0]} material={naturalTimberMaterial} receiveShadow>
-          <boxGeometry args={[16, 0.15, 14]} />
+        {/* Outdoor Timber Dining Deck (Extends South for outdoor picnic area) */}
+        <mesh position={[0, 0.06, 2.0]} material={naturalTimberMaterial} receiveShadow>
+          <boxGeometry args={[15, 0.12, 13.5]} />
         </mesh>
-        {/* Picnic Tables */}
+        {/* Picnic Tables (Strictly outside Dining Pavilion on South open deck) */}
         {picnicTables.map(([tx, tz], idx) => (
-          <group key={`picnic-${idx}`} position={[tx - 12, 0.2, tz + 12]}>
+          <group key={`picnic-${idx}`} position={[tx, 0.12, tz]}>
             <mesh position={[0, 0.45, 0]} material={campusWoodBenchMaterial}>
               <boxGeometry args={[1.6, 0.1, 0.9]} />
             </mesh>
@@ -220,59 +220,65 @@ export function StudentResidentialVillage({
 
       {/* ══════════════════════════════════════════════════════════════
           5. SHARED RESIDENTIAL QUADRANGLE & RECREATION LAWN
+          Strictly non-coplanar layers: Turf [0.01..0.09], Paths [0.09..0.12]
       ══════════════════════════════════════════════════════════════ */}
-      <group position={[0, 0.9, 0]}>
-        {/* Central Lawn Quad */}
-        <mesh position={[0, 0.06, 0]} material={campusLawnMaterial} receiveShadow>
-          <boxGeometry args={[20, 0.06, 18]} />
+      <group position={[0, 0.9, 1]}>
+        {/* Central Lawn Quad (top = 0.09) */}
+        <mesh position={[0, 0.05, 0]} material={campusLawnMaterial} receiveShadow>
+          <boxGeometry args={[12.8, 0.08, 12.8]} />
         </mesh>
-        {/* Sandstone Pedestrian Paths Crossing the Quad */}
-        <mesh position={[0, 0.08, 0]} material={sandstoneMaterial} receiveShadow>
-          <boxGeometry args={[2.2, 0.02, 18]} />
+        {/* Sandstone Pedestrian Paths Crossing the Quad (proud above lawn: Y [0.09..0.12]) */}
+        <mesh position={[0, 0.105, 0]} material={sandstoneMaterial} receiveShadow>
+          <boxGeometry args={[2.0, 0.03, 12.8]} />
         </mesh>
-        <mesh position={[0, 0.08, 0]} material={sandstoneMaterial} receiveShadow>
-          <boxGeometry args={[20, 0.02, 2.2]} />
+        <mesh position={[0, 0.105, 0]} material={sandstoneMaterial} receiveShadow>
+          <boxGeometry args={[12.8, 0.03, 2.0]} />
         </mesh>
 
         {/* Ping-Pong / Outdoor Game Tables */}
-        <group position={[-5, 0.1, 4]}>
+        <group position={[-3.6, 0.1, 3.2]}>
           <mesh position={[0, 0.5, 0]} material={sageGreenMaterial}>
-            <boxGeometry args={[2.4, 0.1, 1.4]} />
+            <boxGeometry args={[2.2, 0.1, 1.3]} />
           </mesh>
           <mesh position={[0, 0.65, 0]} material={whiteGlowMaterial}>
-            <boxGeometry args={[0.04, 0.2, 1.4]} />
+            <boxGeometry args={[0.04, 0.2, 1.3]} />
           </mesh>
-          {[-0.9, 0.9].map((lx) => (
+          {[-0.85, 0.85].map((lx) => (
             <mesh key={`pp-leg-${lx}`} position={[lx, 0.25, 0]} material={brushedAlloyMaterial}>
-              <boxGeometry args={[0.08, 0.5, 1.0]} />
+              <boxGeometry args={[0.08, 0.5, 0.9]} />
             </mesh>
           ))}
         </group>
 
-        {/* Tree Grove & Study Benches */}
+        {/* Tree Grove & Horizontal Solid Study Benches (Clear of all walls) */}
         {[
-          [6, 5],
-          [-6, -5],
+          [4.0, 4.0],
+          [-4.0, -4.0],
         ].map(([tx, tz], idx) => (
-          <group key={`res-tree-${idx}`} position={[tx, 0.1, tz]}>
-            <mesh position={[0, 1.6, 0]} material={treeBarkMaterial} castShadow={shouldCastShadow}>
-              <cylinderGeometry args={[0.14, 0.24, 2.8, 8]} />
+          <group key={`res-tree-${idx}`} position={[tx, 0.09, tz]}>
+            <mesh position={[0, 1.5, 0]} material={treeBarkMaterial} castShadow={shouldCastShadow}>
+              <cylinderGeometry args={[0.14, 0.24, 2.6, 8]} />
             </mesh>
-            <mesh position={[0, 3.4, 0]} material={naturalFoliagePrimaryMaterial} castShadow={shouldCastShadow}>
-              <sphereGeometry args={[1.4, 16, 14]} />
+            <mesh position={[0, 3.3, 0]} material={naturalFoliagePrimaryMaterial} castShadow={shouldCastShadow}>
+              <sphereGeometry args={[1.25, 16, 14]} />
             </mesh>
-            <mesh position={[0, 0.25, 0]} material={campusWoodBenchMaterial}>
-              <ringGeometry args={[1.8, 2.4, 16]} />
+            <mesh
+              position={[0, 0.28, 0]}
+              rotation={[Math.PI / 2, 0, 0]}
+              scale={[1, 1, 0.26]}
+              material={campusWoodBenchMaterial}
+            >
+              <torusGeometry args={[1.65, 0.22, 8, 20]} />
             </mesh>
           </group>
         ))}
 
         {/* Golden Marigold Flower Borders */}
-        <mesh position={[0, 0.15, -7.5]} material={floweringGoldMaterial}>
-          <boxGeometry args={[14, 0.15, 1.2]} />
+        <mesh position={[0, 0.16, -5.6]} material={floweringGoldMaterial}>
+          <boxGeometry args={[10, 0.15, 1.0]} />
         </mesh>
-        <mesh position={[0, 0.15, 7.5]} material={floweringGoldMaterial}>
-          <boxGeometry args={[14, 0.15, 1.2]} />
+        <mesh position={[0, 0.16, 5.6]} material={floweringGoldMaterial}>
+          <boxGeometry args={[10, 0.15, 1.0]} />
         </mesh>
       </group>
     </group>

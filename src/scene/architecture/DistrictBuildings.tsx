@@ -368,88 +368,88 @@ export function AerospaceComplex({ position, rotation = 0 }: AerospaceComplexPro
 
   return (
     <group position={position} rotation={[0, rotation, 0]}>
-      {/* ── 1. AERODYNAMIC TESTING HANGAR WITH EXPOSED ARCH RIBS ── */}
-      <group position={[0, 0, -4.5]}>
+      {/* ── 1. AERODYNAMIC TESTING HANGAR WITH ARCHED VAULTED ROOF ── */}
+      <group position={[-2, 0, -9]}>
         {/* Main Hangar Fuselage Body in Cool White */}
         <mesh position={[0, 5.5, 0]} material={coolWhiteMaterial} castShadow={castGeneralShadow} receiveShadow={settings.shadows}>
-          <boxGeometry args={[24, 11, 12]} />
+          <boxGeometry args={[20, 11, 10]} />
         </mesh>
-        {/* Vaulted Chamfered Roof */}
-        <mesh position={[0, 12, 0]} rotation={[0, 0, Math.PI / 4]} material={titaniumStructuralMaterial} castShadow={shouldCastShadow}>
-          <cylinderGeometry args={[7.8, 7.8, 23.8, 4]} />
+        {/* Horizontal Vaulted Arch Roof along Hangar Span (Z-rotated 90deg -> cylinder along X) */}
+        <mesh position={[0, 11.0, 0]} rotation={[0, 0, Math.PI / 2]} material={titaniumStructuralMaterial} castShadow={shouldCastShadow}>
+          <cylinderGeometry args={[5.0, 5.0, 19.8, 24, 1, false, 0, Math.PI]} />
         </mesh>
         {/* External Structural Aerodynamic Arch Ribs */}
-        {[-8, -4, 0, 4, 8].map((xPos, idx) => (
+        {[-7.5, -3.75, 0, 3.75, 7.5].map((xPos, idx) => (
           <mesh
             key={`hangar-arch-${idx}`}
-            position={[xPos, 12, 0]}
-            rotation={[0, 0, Math.PI / 4]}
+            position={[xPos, 11.0, 0]}
+            rotation={[0, 0, Math.PI / 2]}
             material={titaniumStructuralMaterial}
             castShadow={shouldCastShadow}
           >
-            <cylinderGeometry args={[8.05, 8.05, 0.6, 4]} />
+            <cylinderGeometry args={[5.25, 5.25, 0.45, 24, 1, false, 0, Math.PI]} />
           </mesh>
         ))}
 
         {/* Continuous Horizontal Deep Blue Glazing Ribbon */}
-        <mesh position={[0, 6.5, 6.05]} material={deepBlueGlassMaterial}>
-          <boxGeometry args={[20, 2.0, 0.1]} />
+        <mesh position={[0, 6.5, 5.05]} material={deepBlueGlassMaterial}>
+          <boxGeometry args={[17, 2.0, 0.1]} />
         </mesh>
         {/* Cleanroom Observation Gallery (Rear Facade) in Deep Blue Glass */}
-        <mesh position={[0, 6.5, -6.05]} material={deepBlueGlassMaterial}>
-          <boxGeometry args={[20, 2.0, 0.1]} />
+        <mesh position={[0, 6.5, -5.05]} material={deepBlueGlassMaterial}>
+          <boxGeometry args={[17, 2.0, 0.1]} />
         </mesh>
         {/* Architectural Cyan Guidance Strip */}
-        <mesh position={[0, 4.2, 6.1]} material={architecturalCyanMaterial}>
-          <boxGeometry args={[21, 0.12, 0.05]} />
+        <mesh position={[0, 4.2, 5.1]} material={architecturalCyanMaterial}>
+          <boxGeometry args={[18, 0.12, 0.05]} />
         </mesh>
 
         {/* Giant Segmented Sliding Hangar Portal */}
-        <mesh position={[11.9, 5.0, 0]} material={coolWhiteMaterial} castShadow>
-          <boxGeometry args={[0.35, 8.5, 8.0]} />
+        <mesh position={[9.9, 5.0, 0]} material={coolWhiteMaterial} castShadow>
+          <boxGeometry args={[0.35, 8.5, 6.5]} />
         </mesh>
-        <mesh position={[12.15, 9.4, 0]} material={architecturalCyanMaterial}>
-          <boxGeometry args={[0.1, 0.25, 7.8]} />
+        <mesh position={[10.15, 9.4, 0]} material={architecturalCyanMaterial}>
+          <boxGeometry args={[0.1, 0.25, 6.3]} />
         </mesh>
       </group>
 
       {/* ── 2. FLIGHT OPERATIONS OBSERVATION TOWER (CANTED GLASS CAB - ACADEMIC 24M) ── */}
-      <group position={[9.0, 0, 7.5]}>
+      <group position={[12.0, 0, -8.5]}>
         {/* Tapered Slender Mast in Cool White (Smooth 24-segment curvature) */}
         <mesh position={[0, 11.5, 0]} material={coolWhiteMaterial} castShadow>
-          <cylinderGeometry args={[1.1, 2.2, 23, 24]} />
+          <cylinderGeometry args={[1.0, 2.0, 23, 24]} />
         </mesh>
         {/* Vertical Navigational Lighting Conduits */}
-        <mesh position={[0, 11.5, 1.15]} material={architecturalCyanMaterial}>
+        <mesh position={[0, 11.5, 1.1]} material={architecturalCyanMaterial}>
           <boxGeometry args={[0.14, 22.5, 0.08]} />
         </mesh>
 
         {/* Flared 360-Degree Canted Glass Control Cab */}
         <mesh position={[0, 20.5, 0]} material={titaniumStructuralMaterial}>
-          <cylinderGeometry args={[4.0, 2.4, 2.8, 24]} />
+          <cylinderGeometry args={[3.4, 2.1, 2.6, 24]} />
         </mesh>
         <mesh position={[0, 20.5, 0]} material={deepBlueGlassMaterial}>
-          <cylinderGeometry args={[4.05, 4.05, 1.0, 24]} />
+          <cylinderGeometry args={[3.45, 3.45, 1.0, 24]} />
         </mesh>
         <mesh position={[0, 20.5, 0]} material={architecturalCyanMaterial}>
-          <cylinderGeometry args={[2.8, 2.8, 0.6, 24]} />
+          <cylinderGeometry args={[2.4, 2.4, 0.6, 24]} />
         </mesh>
         <mesh position={[0, 22.0, 0]} material={architecturalCyanMaterial}>
-          <cylinderGeometry args={[4.1, 4.1, 0.16, 24]} />
+          <cylinderGeometry args={[3.5, 3.5, 0.16, 24]} />
         </mesh>
 
         {/* Spherical Weather Radar Radome */}
-        <mesh position={[0, 23.8, 0]} material={titaniumStructuralMaterial}>
-          <sphereGeometry args={[1.3, 16, 16]} />
+        <mesh position={[0, 23.6, 0]} material={titaniumStructuralMaterial}>
+          <sphereGeometry args={[1.2, 16, 16]} />
         </mesh>
-        <mesh position={[0, 25.4, 0]} material={architecturalCyanMaterial}>
+        <mesh position={[0, 25.1, 0]} material={architecturalCyanMaterial}>
           <sphereGeometry args={[0.25, 8, 8]} />
         </mesh>
       </group>
 
       {/* ── 3. STEERABLE DEEP-SPACE GROUND STATION (NASA 70-Meter DSN Dish) ── */}
       <group
-        position={[-7.5, 0, 6.0]}
+        position={[-10.0, 0, 8.0]}
         onPointerOver={(e) => {
           e.stopPropagation();
           document.body.style.cursor = 'pointer';
@@ -464,11 +464,11 @@ export function AerospaceComplex({ position, rotation = 0 }: AerospaceComplexPro
       >
         {/* Concrete Public Observation Terrace */}
         <mesh position={[0, 0.15, 0]} material={precastConcreteMaterial} castShadow receiveShadow>
-          <cylinderGeometry args={[4.4, 4.6, 0.3, 20]} />
+          <cylinderGeometry args={[4.4, 4.6, 0.3, 24]} />
         </mesh>
-        {/* Terrace Perimeter Safety Railing */}
-        <mesh position={[0, 0.5, 0]} rotation={[-Math.PI / 2, 0, 0]} material={metalExoskeletonMaterial}>
-          <ringGeometry args={[4.2, 4.35, 20]} />
+        {/* Terrace Perimeter Safety Railing (Horizontal) */}
+        <mesh position={[0, 0.34, 0]} rotation={[-Math.PI / 2, 0, 0]} material={metalExoskeletonMaterial}>
+          <ringGeometry args={[4.2, 4.35, 24]} />
         </mesh>
 
         {/* Educational Interpretive Stanchion & Telemetry Lectern */}
@@ -490,7 +490,7 @@ export function AerospaceComplex({ position, rotation = 0 }: AerospaceComplexPro
 
         {/* Heavy Reinforced Architectural Pedestal Base */}
         <mesh position={[0, 2.0, 0]} material={precastConcreteMaterial} castShadow receiveShadow>
-          <cylinderGeometry args={[2.4, 3.0, 4.0, 12]} />
+          <cylinderGeometry args={[2.4, 3.0, 4.0, 16]} />
         </mesh>
         {/* Azimuth Rotation Turntable Ring */}
         <mesh position={[0, 4.15, 0]} material={brushedAlloyMaterial}>
@@ -499,7 +499,7 @@ export function AerospaceComplex({ position, rotation = 0 }: AerospaceComplexPro
         <mesh position={[0, 4.35, 0]} material={cyanGlowMaterial}>
           <cylinderGeometry args={[2.52, 2.52, 0.08, 16]} />
         </mesh>
-        {/* Technician Access Catwalk with Illuminated Railing */}
+        {/* Technician Access Catwalk */}
         <mesh position={[0, 3.8, 0]} rotation={[-Math.PI / 2, 0, 0]} material={metalExoskeletonMaterial}>
           <ringGeometry args={[2.5, 3.2, 16]} />
         </mesh>
@@ -508,7 +508,7 @@ export function AerospaceComplex({ position, rotation = 0 }: AerospaceComplexPro
         <ModelLoader
           url="/models/aerospace/70_meter_dish.glb"
           position={[0, 4.4, 0]}
-          rotation={[-0.35, 0.5, 0]}
+          rotation={[-0.25, 0.35, 0]}
           scale={0.07}
           castShadow
           receiveShadow
@@ -620,9 +620,9 @@ export function CybersecurityComplex({
         <mesh position={[0, 7.9, 0]} material={cyanGlowMaterial}>
           <boxGeometry args={[0.6, 0.6, 0.6]} />
         </mesh>
-        {/* Directional Optical Security Conduit Beam */}
-        <mesh position={[-4.0, 7.9, -2.5]} rotation={[0, -0.6, 0]} material={cyanGlowMaterial}>
-          <boxGeometry args={[0.08, 0.08, 8.5]} />
+        {/* Directional Optical Security Conduit Beam (connects node [7,6] to Matrix Core [-2.5,0]) */}
+        <mesh position={[-4.75, 7.9, -3.0]} rotation={[0, 1.007, 0]} material={cyanGlowMaterial}>
+          <boxGeometry args={[0.08, 0.08, 10.6]} />
         </mesh>
       </group>
     </group>

@@ -12,55 +12,51 @@ import {
   clearGlassMaterial,
 } from '../materials';
 
-// District entrance monuments: position [x, z], rotation, label color
-const DISTRICT_MONUMENTS: Array<{ pos: [number, number]; rotY: number; color: string; label: string }> = [
-  { pos: [0, -18], rotY: 0, color: '#00E5FF', label: 'DIST-A • CENTRAL INNOVATION' },
-  { pos: [18, -36], rotY: -0.6, color: '#38BDF8', label: 'DIST-B • ACADEMIC DISTRICT' },
-  { pos: [-18, -12], rotY: 0.7, color: '#00E5FF', label: 'DIST-C • ADVANCED RESEARCH' },
-  { pos: [34, 12], rotY: 0.5, color: '#F59E0B', label: 'DIST-D • STUDENT LIFE' },
-  { pos: [-36, 12], rotY: -0.5, color: '#38BDF8', label: 'DIST-E • KNOWLEDGE HUB' },
-  { pos: [6, 42], rotY: 0, color: '#10B981', label: 'DIST-F • RECREATION & LAKE' },
-  // Milestone 8 Expanded Campus Facility Entrance Markers
-  { pos: [-10, -118], rotY: 0, color: '#00E5FF', label: 'EXPO • CONVENTION & EXPO CENTRE' },
-  { pos: [-105, -70], rotY: 0.2, color: '#246BFD', label: 'SEC-AI • AI & COMPUTING CENTRE' },
-  { pos: [-105, 35], rotY: -0.2, color: '#0D9488', label: 'VENTURE • STARTUP QUARTER' },
-  { pos: [100, 15], rotY: 0.1, color: '#F59E0B', label: 'VILLAGE • STUDENT RESIDENTIAL' },
-  { pos: [35, 92], rotY: 0, color: '#B91C1C', label: 'ATHLETICS • SPORTS & ATHLETICS PARK' },
+// District entrance monuments: position [x, y, z], rotation, color, grounded on exact terrain/podium height
+const DISTRICT_MONUMENTS: Array<{ pos: [number, number, number]; rotY: number; color: string; label: string }> = [
+  { pos: [4.2, 0.0, -24.5], rotY: 0, color: '#00E5FF', label: 'DIST-A • CENTRAL INNOVATION' },
+  { pos: [14.0, 0.9, -36.5], rotY: -0.5, color: '#38BDF8', label: 'DIST-B • ACADEMIC DISTRICT' },
+  { pos: [-16.0, 0.9, -6.5], rotY: 0.7, color: '#00E5FF', label: 'DIST-C • ADVANCED RESEARCH' },
+  { pos: [38.0, 0.9, 10.0], rotY: 0.4, color: '#F59E0B', label: 'DIST-D • STUDENT LIFE' },
+  { pos: [-43.0, 0.9, 10.0], rotY: -0.4, color: '#38BDF8', label: 'DIST-E • KNOWLEDGE HUB' },
+  { pos: [-4.0, 0.0, 48.0], rotY: 0, color: '#10B981', label: 'DIST-F • RECREATION & LAKE' },
+  // Milestone 8 Expanded Master Plan Entrance Markers (grounded at y=0.0 clear of plazas & roads)
+  { pos: [-18.0, 0.0, -104.0], rotY: 0, color: '#00E5FF', label: 'EXPO • CONVENTION & EXPO CENTRE' },
+  { pos: [-102.0, 0.0, -64.0], rotY: 0.2, color: '#246BFD', label: 'SEC-AI • AI & COMPUTING CENTRE' },
+  { pos: [-106.0, 0.0, 32.0], rotY: -0.2, color: '#0D9488', label: 'VENTURE • STARTUP QUARTER' },
+  { pos: [102.0, 0.0, 26.0], rotY: 0.1, color: '#F59E0B', label: 'VILLAGE • STUDENT RESIDENTIAL' },
+  { pos: [20.0, 0.0, 104.0], rotY: 0, color: '#B91C1C', label: 'ATHLETICS • SPORTS & ATHLETICS PARK' },
 ];
 
-// Bicycle parking station locations
-const BICYCLE_STATIONS: Array<{ pos: [number, number]; count: number; rotY: number }> = [
-  { pos: [-24, 6], count: 6, rotY: 0 }, // Central Library
-  { pos: [40, 8], count: 6, rotY: Math.PI / 2 }, // Dining Commons
-  { pos: [52, 28], count: 6, rotY: 0 }, // Student Res B
-  { pos: [22, -40], count: 6, rotY: -0.6 }, // Academic Quad
-  // Milestone 8 Added Bicycle Stations
-  { pos: [-10, -120], count: 8, rotY: 0 }, // Convention Centre Forecourt
-  { pos: [102, 14], count: 8, rotY: Math.PI / 2 }, // Residential Village
-  { pos: [35, 95], count: 8, rotY: 0 }, // Athletics Stadium
-  { pos: [-105, 32], count: 6, rotY: -0.2 }, // Startup Hub
+// Bicycle parking station locations (explicit y=0.0 ground or y=0.9 podium, zero overlap with buildings/stadium)
+const BICYCLE_STATIONS: Array<{ pos: [number, number, number]; count: number; rotY: number }> = [
+  { pos: [-38.5, 0.0, 5.5], count: 6, rotY: 0 },        // Central Library West Arrival
+  { pos: [41.5, 0.9, 14.0], count: 6, rotY: Math.PI / 2 }, // Dining Commons Approach
+  { pos: [52.0, 0.9, 44.0], count: 6, rotY: 0 },        // Student Res B South
+  { pos: [22.0, 0.9, -37.5], count: 6, rotY: -0.4 },    // Academic Quad Forecourt
+  // Milestone 8 Expanded Bicycle Stations (grounded at y=0.0 outside forecourts)
+  { pos: [8.0, 0.0, -104.0], count: 8, rotY: 0 },       // Convention Centre Plaza East
+  { pos: [101.0, 0.0, 36.0], count: 8, rotY: Math.PI / 2 }, // Residential Village West Entry
+  { pos: [16.0, 0.0, 114.0], count: 8, rotY: 0 },       // Athletics Stadium West Promenade
+  { pos: [-104.0, 0.0, 24.0], count: 6, rotY: -0.2 },   // Startup Hub East Entry
 ];
 
-// Autonomous electric shuttle vehicles configuration (dual loop network)
+// Autonomous electric shuttle vehicles configuration (aligned with R=96m Mid Ring & R=186m Outer Parkway)
 const SHUTTLE_COUNT = 4;
-const SHUTTLE_RADIUS_INNER = 72; // Operates on mid ring road
-const SHUTTLE_RADIUS_OUTER = 148; // Operates on Grand Outer Campus Parkway Loop
-const SHUTTLE_SPEED_INNER = 0.08; // Radians per second (~20 km/h)
-const SHUTTLE_SPEED_OUTER = 0.039; // Radians per second (~20 km/h)
+const SHUTTLE_RADIUS_INNER = 96.0;
+const SHUTTLE_RADIUS_OUTER = 186.0;
+const SHUTTLE_SPEED_INNER = 0.06;
+const SHUTTLE_SPEED_OUTER = 0.032;
 
 /**
- * CampusAmenitiesInstanced — Living Campus Environmental Infrastructure:
- * 1. Autonomous Electric Campus Shuttles (4 animated pods cruising the outer ring road)
- * 2. District Identity Monuments & Wayfinding Totems (6 entrance markers)
- * 3. Student Bicycle Parking Stations with parked bikes
- * 4. EV Charging Pods & Campus Wayfinding Totems
+ * CampusAmenitiesInstanced — Grounded Campus Transit & Micromobility Infrastructure (M9 Repaired)
  */
 export function CampusAmenitiesInstanced() {
   const { settings } = useGraphicsQuality();
   const shouldCastShadow = settings.shadowCasting === 'all';
   const shuttlesRef = useRef<THREE.Group>(null);
 
-  // Shuttle movement along dual ring road network
+  // Shuttle movement strictly on asphalt level (y = 0.05) along unobstructed ring roads
   useFrame(({ clock }) => {
     if (!shuttlesRef.current || !settings.enableSecondaryAnimations) return;
     const time = clock.getElapsedTime();
@@ -74,7 +70,7 @@ export function CampusAmenitiesInstanced() {
       const z = Math.sin(angle) * radius;
       const tangentAngle = angle + Math.PI / 2;
 
-      child.position.set(x, 0.55, z);
+      child.position.set(x, 0.05, z);
       child.rotation.set(0, -tangentAngle + Math.PI / 2, 0);
     });
   });
@@ -82,7 +78,7 @@ export function CampusAmenitiesInstanced() {
   return (
     <group name="campus-amenities-infrastructure">
       {/* ══════════════════════════════════════════════════════════════
-          1. AUTONOMOUS ELECTRIC CAMPUS SHUTTLES (4 Pods)
+          1. AUTONOMOUS ELECTRIC CAMPUS SHUTTLES (4 Pods on Asphalt y=0.05)
       ══════════════════════════════════════════════════════════════ */}
       <group ref={shuttlesRef} name="autonomous-campus-shuttles">
         {Array.from({ length: SHUTTLE_COUNT }).map((_, idx) => (
@@ -95,8 +91,8 @@ export function CampusAmenitiesInstanced() {
             <mesh position={[0, 0.65, 0]} material={clearGlassMaterial}>
               <boxGeometry args={[1.75, 0.6, 3.2]} />
             </mesh>
-            {/* Lower Chassis / Battery Tray */}
-            <mesh position={[0, 0.12, 0]} material={darkTitaniumMaterial}>
+            {/* Lower Chassis / Battery Tray (bottom sits cleanly on asphalt) */}
+            <mesh position={[0, 0.125, 0]} material={darkTitaniumMaterial}>
               <boxGeometry args={[1.85, 0.25, 3.7]} />
             </mesh>
             {/* Cyan Luminous Autonomous Sensor Stripe */}
@@ -118,16 +114,16 @@ export function CampusAmenitiesInstanced() {
       </group>
 
       {/* ══════════════════════════════════════════════════════════════
-          2. DISTRICT IDENTITY MONUMENTS & TOTEMS (6 Markers)
+          2. DISTRICT IDENTITY MONUMENTS & TOTEMS (Flush Grounding)
       ══════════════════════════════════════════════════════════════ */}
       <group name="district-identity-monuments">
         {DISTRICT_MONUMENTS.map((mon, idx) => (
           <group
             key={`district-monument-${idx}`}
-            position={[mon.pos[0], 0.5, mon.pos[1]]}
+            position={mon.pos}
             rotation={[0, mon.rotY, 0]}
           >
-            {/* Heavy Base Plinth */}
+            {/* Heavy Base Plinth seated flush on terrain/podium */}
             <mesh position={[0, 0.25, 0]} material={darkTitaniumMaterial} receiveShadow>
               <boxGeometry args={[1.4, 0.5, 0.8]} />
             </mesh>
@@ -149,13 +145,13 @@ export function CampusAmenitiesInstanced() {
       </group>
 
       {/* ══════════════════════════════════════════════════════════════
-          3. BICYCLE PARKING STATIONS WITH PARKED BIKES
+          3. BICYCLE PARKING STATIONS WITH PARKED BIKES (Flush Grounding)
       ══════════════════════════════════════════════════════════════ */}
       <group name="bicycle-parking-stations">
         {BICYCLE_STATIONS.map((station, sIdx) => (
           <group
             key={`bike-station-${sIdx}`}
-            position={[station.pos[0], 0.5, station.pos[1]]}
+            position={station.pos}
             rotation={[0, station.rotY, 0]}
           >
             {/* Station Concrete Pad */}
@@ -171,11 +167,9 @@ export function CampusAmenitiesInstanced() {
               const rx = (bIdx - (station.count - 1) / 2) * 0.9;
               return (
                 <group key={`bike-rack-${sIdx}-${bIdx}`} position={[rx, 0.1, 0]}>
-                  {/* Metal Rack Arch */}
                   <mesh position={[0, 0.45, 0]} material={brushedAlloyMaterial}>
                     <boxGeometry args={[0.06, 0.8, 0.9]} />
                   </mesh>
-                  {/* Stylized Parked Bicycle (Frame + Wheels) */}
                   <mesh position={[0.12, 0.35, 0]} material={metalExoskeletonMaterial}>
                     <boxGeometry args={[0.04, 0.45, 1.4]} />
                   </mesh>
@@ -195,7 +189,6 @@ export function CampusAmenitiesInstanced() {
   );
 }
 
-// Fallback pearl material for self-contained shuttle chassis
 const pearlWhiteMaterialFallback = new THREE.MeshStandardMaterial({
   color: new THREE.Color('#F8FAFC'),
   roughness: 0.28,

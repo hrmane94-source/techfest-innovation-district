@@ -7,24 +7,21 @@ import {
   roadMarkingWhiteMaterial,
   roadMarkingYellowMaterial,
   crosswalkMarkingMaterial,
-  titaniumStructuralMaterial,
-  metalExoskeletonMaterial,
   brushedAlloyMaterial,
   cyanGlowMaterial,
-  blueGlowMaterial,
-  orangeGlowMaterial,
   whiteGlowMaterial,
 } from '../materials';
 
-// Deterministic traffic pulse configuration across expanded campus network
+// Deterministic traffic pulse configuration across clean, unobstructed road network
 function createTrafficPulses() {
-  const count = 56;
+  const count = 48;
   const items = [];
 
   for (let i = 0; i < count; i++) {
-    const routeType = i % 5; // 0: N-S, 1: E-W, 2: Inner Ring, 3: Skyway, 4: Outer Perimeter Ring
-    const speed = 6.0 + (i % 5) * 1.5;
-    const progress = (i * 0.137) % 1; // Deterministic initial spread
+    // 0: E-W West, 1: E-W East, 2: S Entrance, 3: Mid Ring R=96m, 4: Outer Parkway R=186m
+    const routeType = i % 5;
+    const speed = 5.5 + (i % 5) * 1.4;
+    const progress = (i * 0.137) % 1;
     const color = i % 3 === 0 ? 'cyan' : i % 3 === 1 ? 'blue' : 'orange';
 
     items.push({ routeType, speed, progress, color, index: i });
@@ -34,49 +31,57 @@ function createTrafficPulses() {
 
 const STATIC_TRAFFIC_PULSES = createTrafficPulses();
 
-// Symmetrically placed architectural streetlights along extended arterial roads and rings
+// Streetlights positioned strictly alongside unobstructed roadways (zero overlap with buildings/plazas)
 function createStreetlightPositions() {
   const positions: Array<{ pos: [number, number, number]; rotY: number }> = [];
 
-  // Extended N-S Avenue Streetlights (out to 190m)
-  [-190, -170, -150, -130, -115, -100, -85, -70, -55, -40, -25, 25, 40, 55, 70, 85, 100, 115, 130, 150, 170, 190].forEach((z) => {
-    positions.push({ pos: [-4.2, 0, z], rotY: Math.PI / 2 });
-    positions.push({ pos: [4.2, 0, z], rotY: -Math.PI / 2 });
+  // North Approach Boulevard (between Pavilions Z=-46 and Mid Ring Z=-90)
+  [-50, -64, -78].forEach((z) => {
+    positions.push({ pos: [-4.1, 0, z], rotY: Math.PI / 2 });
+    positions.push({ pos: [4.1, 0, z], rotY: -Math.PI / 2 });
   });
 
-  // Extended E-W Avenue Streetlights (out to 190m)
-  [-190, -170, -150, -130, -115, -100, -85, -70, -55, -40, -25, 25, 40, 55, 70, 85, 100, 115, 130, 150, 170, 190].forEach((x) => {
-    positions.push({ pos: [x, 0, -4.2], rotY: 0 });
-    positions.push({ pos: [x, 0, 4.2], rotY: Math.PI });
+  // North Gate Entrance (outside Outer Parkway Z=-196..-220)
+  [-198, -214].forEach((z) => {
+    positions.push({ pos: [-4.1, 0, z], rotY: Math.PI / 2 });
+    positions.push({ pos: [4.1, 0, z], rotY: -Math.PI / 2 });
   });
 
-  // Circular Inner Plaza Ring Road Streetlights (8 units)
-  for (let i = 0; i < 8; i++) {
-    const ang = (i * Math.PI * 2) / 8 + Math.PI / 8;
-    const rad = 28.5;
-    positions.push({
-      pos: [Math.cos(ang) * rad, 0, Math.sin(ang) * rad],
-      rotY: -ang + Math.PI / 2,
-    });
-  }
+  // South Campus Entrance Boulevard (Z=105..218, clear between Botanical Pond & Stadium)
+  [106, 122, 138, 154, 170, 198, 214].forEach((z) => {
+    positions.push({ pos: [-4.1, 0, z], rotY: Math.PI / 2 });
+    positions.push({ pos: [4.1, 0, z], rotY: -Math.PI / 2 });
+  });
 
-  // Mid Campus Ring Road Streetlights (12 units)
-  for (let i = 0; i < 12; i++) {
-    const ang = (i * Math.PI * 2) / 12 + Math.PI / 12;
-    const rad = 75.5;
-    positions.push({
-      pos: [Math.cos(ang) * rad, 0, Math.sin(ang) * rad],
-      rotY: -ang + Math.PI / 2,
-    });
-  }
+  // West Campus Avenue (X=-218..-44, clear of Library at X=-36)
+  [-214, -198, -172, -152, -132, -112, -82, -64, -46].forEach((x) => {
+    positions.push({ pos: [x, 0, -4.1], rotY: 0 });
+    positions.push({ pos: [x, 0, 4.1], rotY: Math.PI });
+  });
 
-  // Grand Outer Campus Parkway Loop Streetlights (16 units at R = 152m)
+  // East Campus Avenue (X=46..218)
+  [48, 66, 84, 112, 132, 152, 172, 198, 214].forEach((x) => {
+    positions.push({ pos: [x, 0, -4.1], rotY: 0 });
+    positions.push({ pos: [x, 0, 4.1], rotY: Math.PI });
+  });
+
+  // Mid Campus Ring Road Streetlights (outer shoulder R=100.2m, 16 units)
   for (let i = 0; i < 16; i++) {
     const ang = (i * Math.PI * 2) / 16 + Math.PI / 16;
-    const rad = 152.0;
+    const rad = 100.2;
     positions.push({
       pos: [Math.cos(ang) * rad, 0, Math.sin(ang) * rad],
-      rotY: -ang + Math.PI / 2,
+      rotY: -ang - Math.PI / 2,
+    });
+  }
+
+  // Grand Outer Campus Parkway Loop Streetlights (outer shoulder R=190.8m, 24 units)
+  for (let i = 0; i < 24; i++) {
+    const ang = (i * Math.PI * 2) / 24 + Math.PI / 24;
+    const rad = 190.8;
+    positions.push({
+      pos: [Math.cos(ang) * rad, 0, Math.sin(ang) * rad],
+      rotY: -ang - Math.PI / 2,
     });
   }
 
@@ -97,14 +102,12 @@ function StreetlightsInstanced({ castShadow }: { castShadow: boolean }) {
     const dummy = new THREE.Object3D();
 
     STREETLIGHT_POSITIONS.forEach((light, i) => {
-      // Mast
       dummy.position.set(light.pos[0], light.pos[1] + 1.8, light.pos[2]);
       dummy.rotation.set(0, light.rotY, 0);
       dummy.scale.set(1, 1, 1);
       dummy.updateMatrix();
       mastRef.current!.setMatrixAt(i, dummy.matrix);
 
-      // Glowing Head
       const armOffset = 0.55;
       const headX = light.pos[0] + Math.sin(light.rotY) * armOffset;
       const headZ = light.pos[2] + Math.cos(light.rotY) * armOffset;
@@ -141,7 +144,7 @@ function StreetlightsInstanced({ castShadow }: { castShadow: boolean }) {
 }
 
 /**
- * CityRoads — Primary arterial roads, transit rings, outer perimeter loop, batched streetlights, and transit pulses
+ * CityRoads — Segmented Arterial Roads, Clear Ring Parkway Network & Traffic Pulses (M9 Collision-Free)
  */
 export function CityRoads() {
   const { settings } = useGraphicsQuality();
@@ -149,7 +152,7 @@ export function CityRoads() {
   const dummy = useMemo(() => new THREE.Object3D(), []);
   const activeTrafficCount = Math.min(settings.trafficCount, STATIC_TRAFFIC_PULSES.length);
 
-  // Update moving transit pulses along roads & skyways
+  // Animate moving transit pulses along unobstructed road paths
   useFrame((_, delta) => {
     if (!trafficMeshRef.current || !settings.enableSecondaryAnimations) return;
 
@@ -158,54 +161,50 @@ export function CityRoads() {
       pulse.progress = (pulse.progress + delta * (pulse.speed / 100)) % 1;
 
       let x: number;
-      let y = 0.3;
+      const y = 0.18;
       let z: number;
       let rotY: number;
 
       if (pulse.routeType === 0) {
-        // Extended North-South Arterial (420m)
+        // West E-W Avenue (X from -220 to -42)
         const dir = pulse.index % 2 === 0 ? 1 : -1;
         const laneOffset = dir > 0 ? 1.5 : -1.5;
-        z = -195 + pulse.progress * 390 * dir;
-        if (dir < 0) z = 195 - pulse.progress * 390;
-        x = laneOffset;
-        rotY = dir > 0 ? 0 : Math.PI;
+        x = dir > 0 ? -220 + pulse.progress * 178 : -42 - pulse.progress * 178;
+        z = laneOffset;
+        rotY = dir > 0 ? Math.PI / 2 : -Math.PI / 2;
       } else if (pulse.routeType === 1) {
-        // Extended East-West Arterial (420m)
+        // East E-W Avenue (X from 42 to 220)
         const dir = pulse.index % 2 === 0 ? 1 : -1;
         const laneOffset = dir > 0 ? 1.5 : -1.5;
-        x = -195 + pulse.progress * 390 * dir;
-        if (dir < 0) x = 195 - pulse.progress * 390;
+        x = dir > 0 ? 42 + pulse.progress * 178 : 220 - pulse.progress * 178;
         z = laneOffset;
         rotY = dir > 0 ? Math.PI / 2 : -Math.PI / 2;
       } else if (pulse.routeType === 2) {
-        // Circular Inner Plaza Ring
-        const angle = pulse.progress * Math.PI * 2 + pulse.index * 0.2;
-        const radius = 25.5;
-        x = Math.cos(angle) * radius;
-        z = Math.sin(angle) * radius;
-        rotY = angle + Math.PI / 2;
+        // South Entrance Avenue (Z from 100 to 220)
+        const dir = pulse.index % 2 === 0 ? 1 : -1;
+        const laneOffset = dir > 0 ? 1.5 : -1.5;
+        z = dir > 0 ? 100 + pulse.progress * 120 : 220 - pulse.progress * 120;
+        x = laneOffset;
+        rotY = dir > 0 ? 0 : Math.PI;
       } else if (pulse.routeType === 3) {
-        // Elevated Skyway
-        const angle = ((pulse.index % 4) * Math.PI) / 2 + Math.PI / 4;
-        const dist = 14 + pulse.progress * 24;
-        x = Math.cos(angle) * dist;
-        z = Math.sin(angle) * dist;
-        y = 6.3;
-        rotY = angle;
-      } else {
-        // Mid Ring & Grand Outer Parkway Loop (R = 72m & 148m)
-        const isGrandParkway = pulse.index % 2 === 0;
-        const radius = isGrandParkway ? 148 : 72;
-        const angle = pulse.progress * Math.PI * 2 + pulse.index * 0.15;
+        // Mid Campus Ring Road (R = 96.0m, 100% clear of all buildings)
+        const radius = 96.0;
+        const angle = pulse.progress * Math.PI * 2 + pulse.index * 0.25;
         x = Math.cos(angle) * radius;
         z = Math.sin(angle) * radius;
-        rotY = angle + Math.PI / 2;
+        rotY = -angle;
+      } else {
+        // Grand Outer Campus Parkway Loop (R = 186.0m, encircles entire 460m master plan)
+        const radius = 186.0;
+        const angle = pulse.progress * Math.PI * 2 + pulse.index * 0.18;
+        x = Math.cos(angle) * radius;
+        z = Math.sin(angle) * radius;
+        rotY = -angle;
       }
 
       dummy.position.set(x, y, z);
       dummy.rotation.set(0, rotY, 0);
-      dummy.scale.set(0.65, 0.22, 1.9);
+      dummy.scale.set(0.6, 0.2, 1.8);
       dummy.updateMatrix();
 
       trafficMeshRef.current!.setMatrixAt(pulse.index, dummy.matrix);
@@ -218,192 +217,146 @@ export function CityRoads() {
 
   return (
     <group name="city-roads-infrastructure">
-      {/* ── 1. MAIN NORTH-SOUTH ARTERIAL ROAD (420m) ── */}
-      <mesh position={[0, 0.04, 0]} material={roadMaterial} receiveShadow={settings.shadows}>
-        <boxGeometry args={[6.6, 0.04, 420]} />
+      {/* ── 1. NORTH ARTERIAL ROAD SEGMENTS (Stops cleanly clear of Pavilions, Mid Ring & Convention Centre) ── */}
+      {/* Inner North Boulevard: Z [-93..-42] (Length 51m) */}
+      <group position={[0, 0.02, -67.5]}>
+        <mesh material={roadMaterial} receiveShadow={settings.shadows}>
+          <boxGeometry args={[6.6, 0.04, 51]} />
+        </mesh>
+        <mesh position={[-0.08, 0.026, 0]} material={roadMarkingYellowMaterial}>
+          <boxGeometry args={[0.07, 0.008, 50]} />
+        </mesh>
+        <mesh position={[0.08, 0.026, 0]} material={roadMarkingYellowMaterial}>
+          <boxGeometry args={[0.07, 0.008, 50]} />
+        </mesh>
+        <mesh position={[-3.0, 0.026, 0]} material={roadMarkingWhiteMaterial}>
+          <boxGeometry args={[0.08, 0.008, 50]} />
+        </mesh>
+        <mesh position={[3.0, 0.026, 0]} material={roadMarkingWhiteMaterial}>
+          <boxGeometry args={[0.08, 0.008, 50]} />
+        </mesh>
+      </group>
+
+      {/* Outer North Gate Approach: Z [-228..-189] (Length 39m) */}
+      <group position={[0, 0.02, -208.5]}>
+        <mesh material={roadMaterial} receiveShadow={settings.shadows}>
+          <boxGeometry args={[6.6, 0.04, 39]} />
+        </mesh>
+        <mesh position={[-0.08, 0.026, 0]} material={roadMarkingYellowMaterial}>
+          <boxGeometry args={[0.07, 0.008, 38]} />
+        </mesh>
+        <mesh position={[0.08, 0.026, 0]} material={roadMarkingYellowMaterial}>
+          <boxGeometry args={[0.07, 0.008, 38]} />
+        </mesh>
+      </group>
+
+      {/* ── 2. SOUTH ARTERIAL BOULEVARD (Unobstructed corridor Z [99..228], clears Botanical & Stadium) ── */}
+      <group position={[0, 0.02, 163.5]}>
+        <mesh material={roadMaterial} receiveShadow={settings.shadows}>
+          <boxGeometry args={[6.6, 0.04, 129]} />
+        </mesh>
+        <mesh position={[-0.08, 0.026, 0]} material={roadMarkingYellowMaterial}>
+          <boxGeometry args={[0.07, 0.008, 127]} />
+        </mesh>
+        <mesh position={[0.08, 0.026, 0]} material={roadMarkingYellowMaterial}>
+          <boxGeometry args={[0.07, 0.008, 127]} />
+        </mesh>
+        <mesh position={[-3.0, 0.026, 0]} material={roadMarkingWhiteMaterial}>
+          <boxGeometry args={[0.08, 0.008, 127]} />
+        </mesh>
+        <mesh position={[3.0, 0.026, 0]} material={roadMarkingWhiteMaterial}>
+          <boxGeometry args={[0.08, 0.008, 127]} />
+        </mesh>
+      </group>
+
+      {/* ── 3. WEST ARTERIAL AVENUE (X [-228..-38], stops cleanly at University Library Plaza!) ── */}
+      <group position={[-133, 0.02, 0]}>
+        <mesh material={roadMaterial} receiveShadow={settings.shadows}>
+          <boxGeometry args={[190, 0.04, 6.6]} />
+        </mesh>
+        <mesh position={[0, 0.026, -0.08]} material={roadMarkingYellowMaterial}>
+          <boxGeometry args={[188, 0.008, 0.07]} />
+        </mesh>
+        <mesh position={[0, 0.026, 0.08]} material={roadMarkingYellowMaterial}>
+          <boxGeometry args={[188, 0.008, 0.07]} />
+        </mesh>
+        <mesh position={[0, 0.026, -3.0]} material={roadMarkingWhiteMaterial}>
+          <boxGeometry args={[188, 0.008, 0.08]} />
+        </mesh>
+        <mesh position={[0, 0.026, 3.0]} material={roadMarkingWhiteMaterial}>
+          <boxGeometry args={[188, 0.008, 0.08]} />
+        </mesh>
+      </group>
+
+      {/* ── 4. EAST ARTERIAL AVENUE (X [42..228], unobstructed all the way East!) ── */}
+      <group position={[135, 0.02, 0]}>
+        <mesh material={roadMaterial} receiveShadow={settings.shadows}>
+          <boxGeometry args={[186, 0.04, 6.6]} />
+        </mesh>
+        <mesh position={[0, 0.026, -0.08]} material={roadMarkingYellowMaterial}>
+          <boxGeometry args={[184, 0.008, 0.07]} />
+        </mesh>
+        <mesh position={[0, 0.026, 0.08]} material={roadMarkingYellowMaterial}>
+          <boxGeometry args={[184, 0.008, 0.07]} />
+        </mesh>
+        <mesh position={[0, 0.026, -3.0]} material={roadMarkingWhiteMaterial}>
+          <boxGeometry args={[184, 0.008, 0.08]} />
+        </mesh>
+        <mesh position={[0, 0.026, 3.0]} material={roadMarkingWhiteMaterial}>
+          <boxGeometry args={[184, 0.008, 0.08]} />
+        </mesh>
+      </group>
+
+      {/* ── 5. MID CAMPUS RING ROAD (R = 96.0m, 100% clear between Inner 6 & Outer 7 clusters) ── */}
+      <mesh position={[0, 0.044, 0]} rotation={[-Math.PI / 2, 0, 0]} material={roadMaterial} receiveShadow={settings.shadows}>
+        <ringGeometry args={[93.0, 99.0, 96]} />
       </mesh>
-      {/* N-S Center Double Yellow Marking Ribbon */}
-      <mesh position={[-0.08, 0.065, 0]} material={roadMarkingYellowMaterial}>
-        <boxGeometry args={[0.07, 0.01, 416]} />
+      <mesh position={[0, 0.049, 0]} rotation={[-Math.PI / 2, 0, 0]} material={roadMarkingWhiteMaterial}>
+        <ringGeometry args={[95.9, 96.1, 96]} />
       </mesh>
-      <mesh position={[0.08, 0.065, 0]} material={roadMarkingYellowMaterial}>
-        <boxGeometry args={[0.07, 0.01, 416]} />
+      <mesh position={[0, 0.048, 0]} rotation={[-Math.PI / 2, 0, 0]} material={roadMarkingWhiteMaterial}>
+        <ringGeometry args={[93.1, 93.25, 96]} />
       </mesh>
-      {/* N-S Outer Lane Boundary Paint Lines */}
-      <mesh position={[-3.0, 0.065, 0]} material={roadMarkingWhiteMaterial}>
-        <boxGeometry args={[0.08, 0.01, 416]} />
-      </mesh>
-      <mesh position={[3.0, 0.065, 0]} material={roadMarkingWhiteMaterial}>
-        <boxGeometry args={[0.08, 0.01, 416]} />
+      <mesh position={[0, 0.048, 0]} rotation={[-Math.PI / 2, 0, 0]} material={roadMarkingWhiteMaterial}>
+        <ringGeometry args={[98.75, 98.9, 96]} />
       </mesh>
 
-      {/* ── 2. MAIN EAST-WEST ARTERIAL ROAD (420m) ── */}
-      <mesh position={[0, 0.04, 0]} material={roadMaterial} receiveShadow={settings.shadows}>
-        <boxGeometry args={[420, 0.04, 6.6]} />
+      {/* ── 6. GRAND OUTER CAMPUS PARKWAY LOOP (R = 186.0m, encircles entire 460m master plan) ── */}
+      <mesh position={[0, 0.044, 0]} rotation={[-Math.PI / 2, 0, 0]} material={roadMaterial} receiveShadow={settings.shadows}>
+        <ringGeometry args={[182.6, 189.4, 128]} />
       </mesh>
-      {/* E-W Center Double Yellow Marking Ribbon */}
-      <mesh position={[0, 0.065, -0.08]} material={roadMarkingYellowMaterial}>
-        <boxGeometry args={[416, 0.01, 0.07]} />
+      <mesh position={[0, 0.049, 0]} rotation={[-Math.PI / 2, 0, 0]} material={roadMarkingWhiteMaterial}>
+        <ringGeometry args={[185.9, 186.1, 128]} />
       </mesh>
-      <mesh position={[0, 0.065, 0.08]} material={roadMarkingYellowMaterial}>
-        <boxGeometry args={[416, 0.01, 0.07]} />
+      <mesh position={[0, 0.048, 0]} rotation={[-Math.PI / 2, 0, 0]} material={roadMarkingWhiteMaterial}>
+        <ringGeometry args={[182.7, 182.85, 128]} />
       </mesh>
-      {/* E-W Outer Lane Boundary Paint Lines */}
-      <mesh position={[0, 0.065, -3.0]} material={roadMarkingWhiteMaterial}>
-        <boxGeometry args={[416, 0.01, 0.08]} />
-      </mesh>
-      <mesh position={[0, 0.065, 3.0]} material={roadMarkingWhiteMaterial}>
-        <boxGeometry args={[416, 0.01, 0.08]} />
+      <mesh position={[0, 0.048, 0]} rotation={[-Math.PI / 2, 0, 0]} material={roadMarkingWhiteMaterial}>
+        <ringGeometry args={[189.15, 189.3, 128]} />
       </mesh>
 
-      {/* ── 3. CIRCULAR TRANSIT RING ROAD AROUND CENTRAL PLAZA ── */}
-      <mesh position={[0, 0.05, 0]} rotation={[-Math.PI / 2, 0, 0]} material={roadMaterial} receiveShadow={settings.shadows}>
-        <ringGeometry args={[23.5, 27.5, 48]} />
-      </mesh>
-      {/* Concentric Painted Lane Divider */}
-      <mesh position={[0, 0.065, 0]} rotation={[-Math.PI / 2, 0, 0]} material={roadMarkingWhiteMaterial}>
-        <ringGeometry args={[25.4, 25.56, 48]} />
-      </mesh>
-
-      {/* ── 4. MID CAMPUS PERIMETER RING ROAD (R = 72m, connects inner 6 districts) ── */}
-      <mesh position={[0, 0.045, 0]} rotation={[-Math.PI / 2, 0, 0]} material={roadMaterial} receiveShadow={settings.shadows}>
-        <ringGeometry args={[69.0, 75.0, 64]} />
-      </mesh>
-      {/* Perimeter Ring Center Painted Divider */}
-      <mesh position={[0, 0.06, 0]} rotation={[-Math.PI / 2, 0, 0]} material={roadMarkingWhiteMaterial}>
-        <ringGeometry args={[71.9, 72.1, 64]} />
-      </mesh>
-      {/* Perimeter Ring Outer Curb Trims */}
-      <mesh position={[0, 0.055, 0]} rotation={[-Math.PI / 2, 0, 0]} material={roadMarkingWhiteMaterial}>
-        <ringGeometry args={[69.1, 69.25, 64]} />
-      </mesh>
-      <mesh position={[0, 0.055, 0]} rotation={[-Math.PI / 2, 0, 0]} material={roadMarkingWhiteMaterial}>
-        <ringGeometry args={[74.75, 74.9, 64]} />
-      </mesh>
-
-      {/* ── 4B. GRAND OUTER CAMPUS PARKWAY LOOP (R = 148m, encircles 460m master plan) ── */}
-      <mesh position={[0, 0.042, 0]} rotation={[-Math.PI / 2, 0, 0]} material={roadMaterial} receiveShadow={settings.shadows}>
-        <ringGeometry args={[144.6, 151.4, 96]} />
-      </mesh>
-      <mesh position={[0, 0.058, 0]} rotation={[-Math.PI / 2, 0, 0]} material={roadMarkingWhiteMaterial}>
-        <ringGeometry args={[147.9, 148.1, 96]} />
-      </mesh>
-      <mesh position={[0, 0.054, 0]} rotation={[-Math.PI / 2, 0, 0]} material={roadMarkingWhiteMaterial}>
-        <ringGeometry args={[144.7, 144.85, 96]} />
-      </mesh>
-      <mesh position={[0, 0.054, 0]} rotation={[-Math.PI / 2, 0, 0]} material={roadMarkingWhiteMaterial}>
-        <ringGeometry args={[151.15, 151.3, 96]} />
-      </mesh>
-
-      {/* ── 5. PEDESTRIAN ZEBRA CROSSWALKS (High-Fidelity Thermoplastic Paint) ── */}
-      {[-38, 38].map((crossZ, idx) => (
-        <group key={`crosswalk-ns-${idx}`} position={[0, 0.07, crossZ]}>
+      {/* ── 7. PEDESTRIAN ZEBRA CROSSWALKS ON OPEN ROADWAYS ── */}
+      {[-54, -84, 108, 174].map((crossZ, idx) => (
+        <group key={`crosswalk-ns-${idx}`} position={[0, 0.047, crossZ]}>
           {[-2.2, -1.4, -0.6, 0.2, 1.0, 1.8].map((barX, bIdx) => (
             <mesh key={`cw-bar-ns-${bIdx}`} position={[barX, 0, 0]} material={crosswalkMarkingMaterial}>
-              <boxGeometry args={[0.42, 0.01, 2.8]} />
+              <boxGeometry args={[0.42, 0.008, 2.8]} />
             </mesh>
           ))}
         </group>
       ))}
-      {[-38, 38].map((crossX, idx) => (
-        <group key={`crosswalk-ew-${idx}`} position={[crossX, 0.07, 0]}>
+      {[-112, -52, 52, 112].map((crossX, idx) => (
+        <group key={`crosswalk-ew-${idx}`} position={[crossX, 0.047, 0]}>
           {[-2.2, -1.4, -0.6, 0.2, 1.0, 1.8].map((barZ, bIdx) => (
             <mesh key={`cw-bar-ew-${bIdx}`} position={[0, 0, barZ]} material={crosswalkMarkingMaterial}>
-              <boxGeometry args={[2.8, 0.01, 0.42]} />
+              <boxGeometry args={[2.8, 0.008, 0.42]} />
             </mesh>
           ))}
         </group>
       ))}
 
-      {/* ── 6. FOUR CEREMONIAL DISTRICT PORTAL GATEWAYS ── */}
-      {[
-        { pos: [-16, 0, -16] as const, rot: Math.PI / 4, color: cyanGlowMaterial },
-        { pos: [16, 0, -16] as const, rot: -Math.PI / 4, color: orangeGlowMaterial },
-        { pos: [-16, 0, 16] as const, rot: (3 * Math.PI) / 4, color: blueGlowMaterial },
-        { pos: [16, 0, 16] as const, rot: -(3 * Math.PI) / 4, color: cyanGlowMaterial },
-      ].map((gateway, idx) => (
-        <group key={`district-gateway-${idx}`} position={[gateway.pos[0], 0, gateway.pos[1]]} rotation={[0, gateway.rot, 0]}>
-          {/* Twin Architectural Portal Pylons */}
-          <mesh position={[-2.8, 2.5, 0]} material={titaniumStructuralMaterial} castShadow={shouldCastShadow}>
-            <boxGeometry args={[0.5, 5.0, 0.5]} />
-          </mesh>
-          <mesh position={[2.8, 2.5, 0]} material={titaniumStructuralMaterial} castShadow={shouldCastShadow}>
-            <boxGeometry args={[0.5, 5.0, 0.5]} />
-          </mesh>
-          {/* Overhead Horizontal Beam */}
-          <mesh position={[0, 4.8, 0]} material={brushedAlloyMaterial} castShadow={shouldCastShadow}>
-            <boxGeometry args={[6.1, 0.4, 0.6]} />
-          </mesh>
-          {/* Inset Glowing Gateway Signage Line */}
-          <mesh position={[0, 4.8, 0.32]} material={gateway.color}>
-            <boxGeometry args={[5.2, 0.12, 0.04]} />
-          </mesh>
-        </group>
-      ))}
-
-      {/* ── 7. BATCHED INSTANCED STREETLIGHTS (2 draw calls total) ── */}
+      {/* ── 8. BATCHED INSTANCED STREETLIGHTS (2 draw calls total) ── */}
       <StreetlightsInstanced castShadow={shouldCastShadow} />
-
-      {/* ── 8. ELEVATED SKYBRIDGES WITH STRUCTURAL UNDER-TRUSSES ── */}
-      {[
-        { angle: Math.PI / 4, length: 22, height: 6 }, // AI District
-        { angle: (3 * Math.PI) / 4, length: 22, height: 6 }, // Aerospace District
-        { angle: (5 * Math.PI) / 4, length: 22, height: 6 }, // Cybersecurity District
-        { angle: (7 * Math.PI) / 4, length: 22, height: 6 }, // Robotics District
-      ].map((skybridge, idx) => {
-        const midDist = 14 + skybridge.length / 2;
-        const posX = Math.cos(skybridge.angle) * midDist;
-        const posZ = Math.sin(skybridge.angle) * midDist;
-
-        return (
-          <group
-            key={`refined-skybridge-${idx}`}
-            position={[posX, skybridge.height, posZ]}
-            rotation={[0, -skybridge.angle + Math.PI / 2, 0]}
-          >
-            {/* Skybridge Floor Deck */}
-            <mesh material={titaniumStructuralMaterial} castShadow={shouldCastShadow} receiveShadow={settings.shadows}>
-              <boxGeometry args={[3.4, 0.65, skybridge.length]} />
-            </mesh>
-            {/* Under-Deck Longitudinal Truss Spine */}
-            <mesh position={[0, -0.6, 0]} material={metalExoskeletonMaterial} castShadow={shouldCastShadow}>
-              <boxGeometry args={[1.4, 0.6, skybridge.length]} />
-            </mesh>
-
-            {/* Balustrades with Inset Cyan Handrail Glow */}
-            <mesh position={[-1.6, 0.85, 0]} material={metalExoskeletonMaterial}>
-              <boxGeometry args={[0.1, 0.9, skybridge.length]} />
-            </mesh>
-            <mesh position={[-1.6, 1.32, 0]} material={cyanGlowMaterial}>
-              <boxGeometry args={[0.08, 0.06, skybridge.length]} />
-            </mesh>
-            <mesh position={[1.6, 0.85, 0]} material={metalExoskeletonMaterial}>
-              <boxGeometry args={[0.1, 0.9, skybridge.length]} />
-            </mesh>
-            <mesh position={[1.6, 1.32, 0]} material={cyanGlowMaterial}>
-              <boxGeometry args={[0.08, 0.06, skybridge.length]} />
-            </mesh>
-
-            {/* Center Orange Navigation Ribbon */}
-            <mesh position={[0, 0.38, 0]} material={orangeGlowMaterial}>
-              <boxGeometry args={[0.22, 0.05, skybridge.length - 1]} />
-            </mesh>
-
-            {/* Heavy Structural Support Pylons with Foundation Collars */}
-            {[-skybridge.length / 3, skybridge.length / 3].map((zPos, pIdx) => (
-              <group key={`pylon-${pIdx}`} position={[0, -skybridge.height / 2, zPos]}>
-                <mesh material={titaniumStructuralMaterial} castShadow={shouldCastShadow}>
-                  <cylinderGeometry args={[0.55, 0.75, skybridge.height, 8]} />
-                </mesh>
-                {/* Pylon Illuminated Collar */}
-                <mesh position={[0, 0.5, 0]} material={cyanGlowMaterial}>
-                  <cylinderGeometry args={[0.8, 0.8, 0.15, 8]} />
-                </mesh>
-              </group>
-            ))}
-          </group>
-        );
-      })}
 
       {/* ── 9. INSTANCED MOVING TRANSIT PULSES ── */}
       <instancedMesh

@@ -100,16 +100,16 @@ export function AcademicDistrict({
 
       {/* ══════════════════════════════════════════════════════════════
           1. GRAND ACADEMIC AUDITORIUM & SYMPHONIC HALL (1200 Capacity)
-          Location: [6, 0.9, -7]
+          Location: [6, 0.9, -4] (fits strictly inside academic-platform & Mid Ring)
           Identity: Sandstone shell, terracotta acoustic baffles, warm ivory colonnade
       ══════════════════════════════════════════════════════════════ */}
-      <group position={[6, 0.9, -7]}>
-        {/* Foundation Plinth (Honed Sandstone with Expressed Reveal) */}
+      <group position={[6, 0.9, -4]}>
+        {/* Foundation Plinth (Honed Sandstone with Expressed Reveal below top) */}
         <mesh position={[0, 0.35, 0]} material={sandstoneMaterial} receiveShadow castShadow>
-          <boxGeometry args={[22, 0.7, 26]} />
+          <boxGeometry args={[22, 0.7, 25]} />
         </mesh>
-        <mesh position={[0, 0.75, 0]} material={warmIvoryMaterial}>
-          <boxGeometry args={[22.3, 0.1, 26.3]} />
+        <mesh position={[0, 0.66, 0]} material={warmIvoryMaterial}>
+          <boxGeometry args={[22.3, 0.08, 25.3]} />
         </mesh>
 
         {/* Sculptural Main Auditorium Body (Warm Sandstone Acoustic Envelope with Shadow Reveals) */}
@@ -385,42 +385,43 @@ export function AcademicDistrict({
 
       {/* ══════════════════════════════════════════════════════════════
           4. CENTRAL ACADEMIC QUADRANGLE & STUDY COURTYARD
-          Location: [2, 0.5, 8]
+          Location: [1.5, 0.9, 10] (Flush on Academic Podium top 0.90)
           Identity: Warm sandstone pathways, green lawn, lavender borders
       ══════════════════════════════════════════════════════════════ */}
-      <group position={[2, 0.5, 8]}>
-        {/* Quad Manicured Turf Lawn */}
-        <mesh material={campusLawnMaterial} receiveShadow>
-          <boxGeometry args={[14, 0.12, 12]} />
+      <group position={[1.5, 0.9, 10]}>
+        {/* Travertine Perimeter Curb (strictly lower: Y [0.00..0.06]) */}
+        <mesh position={[0, 0.03, 0]} material={warmIvoryMaterial} receiveShadow>
+          <boxGeometry args={[12.4, 0.06, 11.4]} />
         </mesh>
-        <mesh position={[0, 0.08, 0]} material={warmIvoryMaterial}>
-          <boxGeometry args={[14.4, 0.05, 12.4]} />
+        {/* Quad Manicured Turf Lawn (proud above curb: Y [0.02..0.10]) */}
+        <mesh position={[0, 0.06, 0]} material={campusLawnMaterial} receiveShadow>
+          <boxGeometry args={[12, 0.08, 11]} />
         </mesh>
 
-        {/* Crossway Pedestrian Walkways (Warm Travertine) */}
-        <mesh position={[0, 0.09, 0]} material={warmPlazaPavingMaterial}>
-          <boxGeometry args={[2.4, 0.04, 12]} />
+        {/* Crossway Pedestrian Walkways (Warm Travertine proud above turf: Y [0.09..0.13]) */}
+        <mesh position={[0, 0.11, 0]} material={warmPlazaPavingMaterial}>
+          <boxGeometry args={[2.2, 0.04, 11]} />
         </mesh>
-        <mesh position={[0, 0.09, 0]} material={warmPlazaPavingMaterial}>
-          <boxGeometry args={[14, 0.04, 2.4]} />
+        <mesh position={[0, 0.11, 0]} material={warmPlazaPavingMaterial}>
+          <boxGeometry args={[12, 0.04, 2.2]} />
         </mesh>
 
         {/* Quad Flowering Lavender & Marigold Planters */}
-        <mesh position={[-4, 0.15, -4]} material={floweringLavenderMaterial}>
-          <boxGeometry args={[3.2, 0.14, 1.6]} />
+        <mesh position={[-3.6, 0.16, -3.6]} material={floweringLavenderMaterial}>
+          <boxGeometry args={[2.8, 0.14, 1.5]} />
         </mesh>
-        <mesh position={[4, 0.15, -4]} material={floweringGoldMaterial}>
-          <boxGeometry args={[3.2, 0.14, 1.6]} />
+        <mesh position={[3.6, 0.16, -3.6]} material={floweringGoldMaterial}>
+          <boxGeometry args={[2.8, 0.14, 1.5]} />
         </mesh>
 
         {/* Quad Teak Wood Benches */}
-        {[-3.5, 3.5].map((bx, idx) => (
-          <group key={`quad-bench-set-${idx}`} position={[bx, 0.2, 0]}>
-            <mesh position={[0, 0, -2.8]} material={campusWoodBenchMaterial} castShadow={shouldCastShadow}>
-              <boxGeometry args={[2.2, 0.35, 0.6]} />
+        {[-3.2, 3.2].map((bx, idx) => (
+          <group key={`quad-bench-set-${idx}`} position={[bx, 0.24, 0]}>
+            <mesh position={[0, 0, -2.5]} material={campusWoodBenchMaterial} castShadow={shouldCastShadow}>
+              <boxGeometry args={[2.0, 0.32, 0.55]} />
             </mesh>
-            <mesh position={[0, 0, 2.8]} material={campusWoodBenchMaterial} castShadow={shouldCastShadow}>
-              <boxGeometry args={[2.2, 0.35, 0.6]} />
+            <mesh position={[0, 0, 2.5]} material={campusWoodBenchMaterial} castShadow={shouldCastShadow}>
+              <boxGeometry args={[2.0, 0.32, 0.55]} />
             </mesh>
           </group>
         ))}
@@ -435,69 +436,77 @@ export function AcademicDistrict({
       </group>
 
       {/* ══════════════════════════════════════════════════════════════
-          5. DEPARTMENT OF APPLIED SCIENCES & ENGINEERING QUAD (Facility D Extension)
-          Location: [42, 0.9, -15] (extends campus north-east)
-          4-story faculty complex with terracotta brise-soleil sunshades
+          5. DEPARTMENT OF APPLIED SCIENCES & ENGINEERING QUAD (Facility D)
+          Location: [57, 0, -36] relative -> World [85, 0, -90]
+          Strictly outside Mid Ring (R=96m), clear of all roads & berms
       ══════════════════════════════════════════════════════════════ */}
-      <group position={[42, 0.9, -15]} name="applied-sciences-engineering-quad">
-        {/* Foundation Plinth */}
-        <mesh position={[0, 0.35, 0]} material={sandstoneMaterial} receiveShadow castShadow>
-          <boxGeometry args={[36, 0.7, 28]} />
+      <group position={[57, 0, -36]} name="applied-sciences-engineering-quad">
+        {/* Main Grounded Foundation Podium (Y: 0.00 to 0.90) */}
+        <mesh position={[0, 0.45, 0]} material={sandstoneMaterial} receiveShadow castShadow>
+          <boxGeometry args={[38, 0.9, 30]} />
         </mesh>
-        <mesh position={[0, 0.75, 0]} material={warmIvoryMaterial}>
-          <boxGeometry args={[36.4, 0.1, 28.4]} />
+        <mesh position={[0, 0.84, 0]} material={warmIvoryMaterial}>
+          <boxGeometry args={[38.4, 0.08, 30.4]} />
         </mesh>
 
-        {/* Faculty Wing North (4 Stories) */}
-        <group position={[0, 0, -6]}>
-          <mesh position={[0, 7.5, 0]} material={warmIvoryMaterial} castShadow receiveShadow>
-            <boxGeometry args={[32, 14.5, 12]} />
-          </mesh>
-          {/* Terracotta Brise-Soleil Vertical Louver Fins */}
-          {[-13, -9.5, -6, -2.5, 1, 4.5, 8, 11.5].map((lx, idx) => (
-            <mesh key={`eng-fin-${idx}`} position={[lx, 7.5, 6.2]} material={terracottaMaterial}>
-              <boxGeometry args={[0.25, 13.5, 0.9]} />
+        {/* Elevated Building Group at y = 0.90 */}
+        <group position={[0, 0.9, 0]}>
+          {/* Faculty Wing North (4 Stories) */}
+          <group position={[0, 0, -6]}>
+            <mesh position={[0, 7.5, 0]} material={warmIvoryMaterial} castShadow receiveShadow>
+              <boxGeometry args={[32, 14.5, 12]} />
             </mesh>
-          ))}
-          {/* Continuous Window Bands */}
-          <mesh position={[0, 7.5, 6.05]} material={clearGlassMaterial}>
-            <boxGeometry args={[30, 12.8, 0.2]} />
-          </mesh>
-          {/* Rooftop Solar Pergola */}
-          <mesh position={[0, 15.2, 0]} material={solarPanelMaterial}>
-            <boxGeometry args={[30, 0.2, 10]} />
-          </mesh>
-        </group>
+            {/* Terracotta Brise-Soleil Vertical Louver Fins */}
+            {[-13, -9.5, -6, -2.5, 1, 4.5, 8, 11.5].map((lx, idx) => (
+              <mesh key={`eng-fin-${idx}`} position={[lx, 7.5, 6.2]} material={terracottaMaterial}>
+                <boxGeometry args={[0.25, 13.5, 0.9]} />
+              </mesh>
+            ))}
+            {/* Continuous Window Bands */}
+            <mesh position={[0, 7.5, 6.05]} material={clearGlassMaterial}>
+              <boxGeometry args={[30, 12.8, 0.2]} />
+            </mesh>
+            {/* Rooftop Solar Pergola */}
+            <mesh position={[0, 15.0, 0]} material={solarPanelMaterial}>
+              <boxGeometry args={[30, 0.2, 10]} />
+            </mesh>
+          </group>
 
-        {/* Undergraduate Seminar Hall Pavilion (South flank) */}
-        <group position={[6, 0, 8]}>
-          <mesh position={[0, 3.8, 0]} material={sandstoneMaterial} castShadow receiveShadow>
-            <boxGeometry args={[18, 7.2, 10]} />
-          </mesh>
-          {/* Glazed Entrance Atrium */}
-          <mesh position={[0, 3.5, 5.1]} material={clearLobbyGlassMaterial}>
-            <boxGeometry args={[14, 6.2, 0.4]} />
-          </mesh>
-          {/* Terracotta Overhang Canopy */}
-          <mesh position={[0, 7.6, 1]} material={terracottaMaterial} castShadow>
-            <boxGeometry args={[19, 0.5, 11]} />
-          </mesh>
-        </group>
+          {/* Undergraduate Seminar Hall Pavilion (South flank) */}
+          <group position={[6, 0, 8]}>
+            <mesh position={[0, 3.8, 0]} material={sandstoneMaterial} castShadow receiveShadow>
+              <boxGeometry args={[18, 7.2, 10]} />
+            </mesh>
+            {/* Glazed Entrance Atrium */}
+            <mesh position={[0, 3.5, 5.1]} material={clearLobbyGlassMaterial}>
+              <boxGeometry args={[14, 6.2, 0.4]} />
+            </mesh>
+            {/* Terracotta Overhang Canopy */}
+            <mesh position={[0, 7.6, 1]} material={terracottaMaterial} castShadow>
+              <boxGeometry args={[19, 0.5, 11]} />
+            </mesh>
+          </group>
 
-        {/* Faculty Courtyard Trees & Benches */}
-        <group position={[-10, 0, 8]}>
-          <mesh position={[0, 0.08, 0]} material={campusLawnMaterial} receiveShadow>
-            <cylinderGeometry args={[3.5, 3.8, 0.16, 16]} />
-          </mesh>
-          <mesh position={[0, 1.8, 0]} material={treeBarkMaterial} castShadow={shouldCastShadow}>
-            <cylinderGeometry args={[0.14, 0.22, 3.2, 8]} />
-          </mesh>
-          <mesh position={[0, 4.0, 0]} material={naturalFoliagePrimaryMaterial} castShadow={shouldCastShadow}>
-            <sphereGeometry args={[1.6, 16, 14]} />
-          </mesh>
-          <mesh position={[0, 0.3, 0]} material={campusWoodBenchMaterial}>
-            <ringGeometry args={[2.0, 2.6, 16]} />
-          </mesh>
+          {/* Faculty Courtyard Trees & Horizontal Solid Benches */}
+          <group position={[-10, 0, 8]}>
+            <mesh position={[0, 0.08, 0]} material={campusLawnMaterial} receiveShadow>
+              <cylinderGeometry args={[3.5, 3.8, 0.16, 16]} />
+            </mesh>
+            <mesh position={[0, 1.8, 0]} material={treeBarkMaterial} castShadow={shouldCastShadow}>
+              <cylinderGeometry args={[0.14, 0.22, 3.2, 8]} />
+            </mesh>
+            <mesh position={[0, 4.0, 0]} material={naturalFoliagePrimaryMaterial} castShadow={shouldCastShadow}>
+              <sphereGeometry args={[1.6, 16, 14]} />
+            </mesh>
+            <mesh
+              position={[0, 0.34, 0]}
+              rotation={[Math.PI / 2, 0, 0]}
+              scale={[1, 1, 0.28]}
+              material={campusWoodBenchMaterial}
+            >
+              <torusGeometry args={[2.15, 0.28, 8, 20]} />
+            </mesh>
+          </group>
         </group>
       </group>
     </group>

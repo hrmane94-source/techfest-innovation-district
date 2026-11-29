@@ -5,16 +5,16 @@ import { useGraphicsQuality } from '../../context';
 
 // University student apparel color palette
 const STUDENT_PALETTE = [
-  new THREE.Color('#2563eb'), // Royal Techfest Blue
-  new THREE.Color('#38bdf8'), // Electric Cyan
-  new THREE.Color('#1e293b'), // Dark Slate / Charcoal
-  new THREE.Color('#64748b'), // Heather Grey
-  new THREE.Color('#f8fafc'), // Off-white / Cream Hoodie
-  new THREE.Color('#d97706'), // Warm Amber
-  new THREE.Color('#059669'), // Emerald Green
-  new THREE.Color('#b91c1c'), // Crimson
-  new THREE.Color('#475569'), // Muted Denim
-  new THREE.Color('#7c3aed'), // Violet / Indigo
+  new THREE.Color('#2563eb'),
+  new THREE.Color('#38bdf8'),
+  new THREE.Color('#1e293b'),
+  new THREE.Color('#64748b'),
+  new THREE.Color('#f8fafc'),
+  new THREE.Color('#d97706'),
+  new THREE.Color('#059669'),
+  new THREE.Color('#b91c1c'),
+  new THREE.Color('#475569'),
+  new THREE.Color('#7c3aed'),
 ];
 
 interface PedestrianDef {
@@ -38,106 +38,105 @@ function generateCampusPedestrians(): PedestrianDef[] {
   };
 
   // ─────────────────────────────────────────────────────────────────────────
-  // 1. WALKING STUDENTS ALONG CONCOURSES & AVENUES (52 figures)
+  // 1. WALKING STUDENTS ALONG PLAZA, PODIUMS & BOULEVARDS
+  // Every Y coordinate matches the exact ground/podium height beneath!
   // ─────────────────────────────────────────────────────────────────────────
-  // Main Central Plaza Axial Walkways
-  for (let z = -28; z <= 28; z += 5) {
-    if (Math.abs(z) > 4) {
-      list.push({
-        x: -2.2 + ((z * 13) % 1.2),
-        y: 0.9,
-        z,
-        rotY: z > 0 ? Math.PI : 0,
-        type: 'walking',
-        speed: 1.8 + (Math.abs(z) % 3) * 0.4,
-        pathLength: 8,
-        pathAxis: 'z',
-        colorIdx: nextColor(),
-      });
-      list.push({
-        x: 2.2 - ((z * 17) % 1.2),
-        y: 0.9,
-        z,
-        rotY: z > 0 ? 0 : Math.PI,
-        type: 'walking',
-        speed: 1.7 + (Math.abs(z) % 2) * 0.5,
-        pathLength: 8,
-        pathAxis: 'z',
-        colorIdx: nextColor(),
-      });
-    }
-  }
-
-  // East-West Arterial Walkways
-  for (let x = -36; x <= 36; x += 6) {
-    if (Math.abs(x) > 6) {
-      list.push({
-        x,
-        y: 0.9,
-        z: -2.2 + ((x * 7) % 1.2),
-        rotY: x > 0 ? -Math.PI / 2 : Math.PI / 2,
-        type: 'walking',
-        speed: 1.9 + (Math.abs(x) % 3) * 0.3,
-        pathLength: 9,
-        pathAxis: 'x',
-        colorIdx: nextColor(),
-      });
-      list.push({
-        x,
-        y: 0.9,
-        z: 2.2 - ((x * 11) % 1.2),
-        rotY: x > 0 ? Math.PI / 2 : -Math.PI / 2,
-        type: 'walking',
-        speed: 1.6 + (Math.abs(x) % 2) * 0.4,
-        pathLength: 9,
-        pathAxis: 'x',
-        colorIdx: nextColor(),
-      });
-    }
-  }
-
-  // Academic District Concourse (North-East)
-  for (let step = 0; step < 6; step++) {
+  // Central Plaza Inner Terrace Walkers (radius 17..22m, height = 0.80m on outer podium)
+  [-20, -18, 18, 20].forEach((coord, idx) => {
     list.push({
-      x: 18 + step * 3.5,
-      y: 0.9,
-      z: -38 - step * 3.0,
-      rotY: -0.8,
-      type: 'walking',
-      speed: 1.6,
-      pathLength: 7,
-      pathAxis: 'diag',
-      colorIdx: nextColor(),
-    });
-  }
-
-  // Student Life Concourse (East)
-  for (let step = 0; step < 6; step++) {
-    list.push({
-      x: 32 + step * 3.8,
-      y: 0.9,
-      z: 14 + (step % 2) * 2.5,
-      rotY: Math.PI / 2,
+      x: coord,
+      y: 0.80,
+      z: idx % 2 === 0 ? -5 : 5,
+      rotY: idx % 2 === 0 ? 0 : Math.PI,
       type: 'walking',
       speed: 1.7,
+      pathLength: 6,
+      pathAxis: 'z',
+      colorIdx: nextColor(),
+    });
+    list.push({
+      x: idx % 2 === 0 ? -5 : 5,
+      y: 0.80,
+      z: coord,
+      rotY: idx % 2 === 0 ? Math.PI / 2 : -Math.PI / 2,
+      type: 'walking',
+      speed: 1.6,
+      pathLength: 6,
+      pathAxis: 'x',
+      colorIdx: nextColor(),
+    });
+  });
+
+  // Ground-Level East & West Avenue Sidewalk Walkers (y = 0.00, outside road X > 46 or X < -46)
+  for (let i = 0; i < 6; i++) {
+    const xE = 48 + i * 16;
+    list.push({
+      x: xE,
+      y: 0.0,
+      z: 4.5,
+      rotY: i % 2 === 0 ? Math.PI / 2 : -Math.PI / 2,
+      type: 'walking',
+      speed: 1.8,
+      pathLength: 8,
+      pathAxis: 'x',
+      colorIdx: nextColor(),
+    });
+    const xW = -48 - i * 16;
+    list.push({
+      x: xW,
+      y: 0.0,
+      z: -4.5,
+      rotY: i % 2 === 0 ? -Math.PI / 2 : Math.PI / 2,
+      type: 'walking',
+      speed: 1.8,
       pathLength: 8,
       pathAxis: 'x',
       colorIdx: nextColor(),
     });
   }
 
+  // Academic District Platform Walkers ([28, 0.9, -54])
+  for (let step = 0; step < 5; step++) {
+    list.push({
+      x: 18 + step * 4.5,
+      y: 0.9,
+      z: -39 - (step % 2) * 2.5,
+      rotY: -0.6,
+      type: 'walking',
+      speed: 1.6,
+      pathLength: 6,
+      pathAxis: 'x',
+      colorIdx: nextColor(),
+    });
+  }
+
+  // Student Life Platform Walkers ([58, 0.9, 28])
+  for (let step = 0; step < 5; step++) {
+    list.push({
+      x: 44 + step * 4.2,
+      y: 0.9,
+      z: 27 + (step % 2) * 3.0,
+      rotY: Math.PI / 2,
+      type: 'walking',
+      speed: 1.7,
+      pathLength: 6,
+      pathAxis: 'x',
+      colorIdx: nextColor(),
+    });
+  }
+
   // ─────────────────────────────────────────────────────────────────────────
-  // 2. CONVERSATION GROUPS & STANDING STUDENTS (38 figures)
+  // 2. CONVERSATION GROUPS & STANDING STUDENTS
   // ─────────────────────────────────────────────────────────────────────────
-  // Central Plaza Conversation Hubs
-  const plazaHubs = [
-    [-8, 1.0, -8],
-    [8, 1.0, -8],
-    [-7, 1.0, 8],
-    [0, 1.0, -18],
-    [0, 1.0, 18],
-    [-18, 0.9, 0],
-    [18, 0.9, 0],
+  // Central Plaza Inner Terrace Hubs (r ~ 13..15? Inner terrace top=1.25 around [±10,±10])
+  const plazaHubs: Array<[number, number, number]> = [
+    [-7.5, 1.25, -7.5],
+    [7.5, 1.25, -7.5],
+    [-6.5, 1.25, 7.5],
+    [0, 0.80, -20.5],
+    [0, 0.80, 20.5],
+    [-20.5, 0.80, 0],
+    [20.5, 0.80, 0],
   ];
 
   plazaHubs.forEach(([hx, hy, hz], hIdx) => {
@@ -155,10 +154,10 @@ function generateCampusPedestrians(): PedestrianDef[] {
     }
   });
 
-  // Academic Quadrangle Conversation Clusters
+  // Academic Quadrangle Clusters (clear of buildings, on podium y=0.90)
   [
-    [26, 0.9, -46],
-    [32, 0.9, -48],
+    [28, 1.0, -44],
+    [31, 1.0, -46],
   ].forEach(([qx, qy, qz]) => {
     for (let g = 0; g < 3; g++) {
       const ang = (g * Math.PI * 2) / 3;
@@ -173,10 +172,10 @@ function generateCampusPedestrians(): PedestrianDef[] {
     }
   });
 
-  // Student Life Dining Patio Clusters
+  // Student Life Dining Patio Clusters (centered around [58, 0.9, 28])
   [
-    [48, 0.9, 14],
-    [52, 0.9, 22],
+    [55, 1.0, 20],
+    [58, 1.0, 29],
   ].forEach(([sx, sy, sz]) => {
     for (let g = 0; g < 3; g++) {
       const ang = (g * Math.PI * 2) / 3;
@@ -192,15 +191,15 @@ function generateCampusPedestrians(): PedestrianDef[] {
   });
 
   // ─────────────────────────────────────────────────────────────────────────
-  // 3. SEATED STUDENTS (STUDYING & RELAXING) (42 figures)
+  // 3. SEATED STUDENTS (STUDYING & RELAXING)
   // ─────────────────────────────────────────────────────────────────────────
-  // Reflecting Pool Perimeter Benches
+  // Reflecting Pool Perimeter Benches (Plaza terrace level, r = 16.4, bench top 1.45)
   for (let b = 0; b < 8; b++) {
     const ang = (b * Math.PI * 2) / 8 + Math.PI / 8;
     const rad = 16.4;
     list.push({
       x: Math.cos(ang) * rad,
-      y: 1.45,
+      y: 1.25,
       z: Math.sin(ang) * rad,
       rotY: ang + Math.PI,
       type: 'seated',
@@ -208,22 +207,20 @@ function generateCampusPedestrians(): PedestrianDef[] {
     });
   }
 
-  // Student Amphitheater Tiers
+  // Student Amphitheater Tiers (Plaza SE)
   for (let tier = 0; tier < 3; tier++) {
     const radius = 5.2 + tier * 1.4;
     const count = 4 + tier * 2;
     for (let a = 0; a < count; a++) {
       const angle = (a / (count - 1)) * (Math.PI * 0.7) - Math.PI * 0.35;
-      // Transform into amphitheater local coordinates at [11.5, 1.0, 11.5]
       const lx = Math.cos(angle) * radius;
       const lz = Math.sin(angle) * radius;
-      // Amphitheater rotation is -Math.PI / 4
       const rx = lx * Math.cos(-Math.PI / 4) - lz * Math.sin(-Math.PI / 4);
       const rz = lx * Math.sin(-Math.PI / 4) + lz * Math.cos(-Math.PI / 4);
 
       list.push({
         x: 11.5 + rx,
-        y: 1.15 + tier * 0.28,
+        y: 1.15 + tier * 0.25,
         z: 11.5 + rz,
         rotY: angle + Math.PI / 4,
         type: 'seated',
@@ -232,13 +229,12 @@ function generateCampusPedestrians(): PedestrianDef[] {
     }
   }
 
-  // Central Library Reading Terrace Loungers & Pergola Pods
+  // Central Library Front Benches & Knowledge Learning Pavilion Pods (y = 0.90 / 1.02)
   [
-    [-24, 0.9, 4],
-    [-24, 0.9, -2],
-    [-30, 0.9, 6],
-    [-46, 0.9, 18],
-    [-48, 0.9, 20],
+    [-25, 0.9, 4.9],
+    [-31, 0.9, 4.9],
+    [-51, 1.04, 29],
+    [-49, 1.04, 27],
   ].forEach(([lx, ly, lz], idx) => {
     list.push({
       x: lx,
@@ -250,17 +246,17 @@ function generateCampusPedestrians(): PedestrianDef[] {
     });
   });
 
-  // Lakeside Promenade Benches & Pier
+  // Lakeside Botanical Promenade Benches (South Bank z=76, y=0.12) & Pier ([4, 0.44, 68])
   [
-    [-18, 0.5, 62],
-    [-10, 0.5, 62],
-    [-2, 0.5, 62],
-    [6, 0.5, 62],
-    [-6, 0.5, 72],
+    [-16, 0.12, 76],
+    [-8, 0.12, 76],
+    [0, 0.12, 76],
+    [8, 0.12, 76],
+    [4, 0.44, 68],
   ].forEach(([kx, ky, kz]) => {
     list.push({
       x: kx,
-      y: ky + 0.1,
+      y: ky,
       z: kz,
       rotY: 0,
       type: 'seated',
@@ -269,14 +265,14 @@ function generateCampusPedestrians(): PedestrianDef[] {
   });
 
   // ─────────────────────────────────────────────────────────────────────────
-  // 4. RESEARCHERS & EXHIBIT VISITORS (30 figures)
+  // 4. RESEARCHERS & NASA EXHIBIT VISITORS
   // ─────────────────────────────────────────────────────────────────────────
-  // NASA Mars 2020 Rover Viewing Area
+  // NASA Mars 2020 Perseverance Rover Viewing Arena ([18, 0.9, -10])
   [
-    [21, 0.9, -13],
-    [27, 0.9, -13],
-    [24, 0.9, -5],
-    [28, 0.9, -8],
+    [13.5, 0.9, -6.5],
+    [22.5, 0.9, -6.5],
+    [17.5, 0.9, -5.2],
+    [21.0, 0.9, -14.5],
   ].forEach(([rx, ry, rz], rIdx) => {
     list.push({
       x: rx,
@@ -288,12 +284,12 @@ function generateCampusPedestrians(): PedestrianDef[] {
     });
   });
 
-  // NASA James Webb Space Telescope Viewing Pavilion
+  // NASA James Webb Space Telescope Pavilion ([ -22, 0.9, 27])
   [
-    [-18, 0.9, 11],
-    [-24, 0.9, 11],
-    [-21, 0.9, 17],
-    [-25, 0.9, 15],
+    [-18.5, 0.9, 32],
+    [-25.5, 0.9, 32],
+    [-22.0, 0.9, 32.5],
+    [-22.0, 0.9, 21.5],
   ].forEach(([jx, jy, jz], jIdx) => {
     list.push({
       x: jx,
@@ -305,11 +301,11 @@ function generateCampusPedestrians(): PedestrianDef[] {
     });
   });
 
-  // NASA 70M Deep Space Network Telemetry Station
+  // NASA 70M Deep Space Network Telemetry Station ([-34, 0.9, 30])
   [
-    [-28, 0.9, 24],
-    [-32, 0.9, 22],
-    [-25, 0.9, 28],
+    [-30, 0.9, 34.5],
+    [-38, 0.9, 34.5],
+    [-34, 0.9, 35.5],
   ].forEach(([dx, dy, dz], dIdx) => {
     list.push({
       x: dx,
@@ -323,9 +319,9 @@ function generateCampusPedestrians(): PedestrianDef[] {
 
   // AI & Computational Sciences Lab Entrance
   [
-    [-22, 0.9, -18],
-    [-20, 0.9, -16],
-    [-26, 0.9, -16],
+    [-21, 0.9, -17],
+    [-20, 0.9, -15],
+    [-25, 0.9, -16],
   ].forEach(([ax, ay, az]) => {
     list.push({
       x: ax,
@@ -337,11 +333,11 @@ function generateCampusPedestrians(): PedestrianDef[] {
     });
   });
 
-  // Cybersecurity Defense Matrix Entrance
+  // Cybersecurity Defense Matrix Entrance ([21, 0.9, 22])
   [
-    [22, 0.9, 20],
-    [26, 0.9, 20],
-    [24, 0.9, 26],
+    [20, 0.9, 15],
+    [25, 0.9, 26],
+    [19, 0.9, 27],
   ].forEach(([cx, cy, cz]) => {
     list.push({
       x: cx,
@@ -353,12 +349,12 @@ function generateCampusPedestrians(): PedestrianDef[] {
     });
   });
 
-  // Innovation Exhibition Pavilion Demo Walkers
+  // Innovation Exhibition Pavilion Demo Visitors ([0, 0.9, -32])
   [
-    [-4, 0.9, -29],
-    [-1, 0.9, -29],
-    [2, 0.9, -29],
-    [5, 0.9, -29],
+    [-4, 0.9, -24.5],
+    [-1, 0.9, -24.5],
+    [2, 0.9, -24.5],
+    [5, 0.9, -24.5],
   ].forEach(([ex, ey, ez], eIdx) => {
     list.push({
       x: ex,
@@ -371,18 +367,18 @@ function generateCampusPedestrians(): PedestrianDef[] {
   });
 
   // ─────────────────────────────────────────────────────────────────────────
-  // 5. MILESTONE 8 EXPANDED FACILITIES PEDESTRIAN LIFE (42 figures)
+  // 5. MILESTONE 8 EXPANDED FACILITIES PEDESTRIAN LIFE (Exact Grounding!)
   // ─────────────────────────────────────────────────────────────────────────
-  // A. Techfest Convention & Expo Centre Plaza & Forecourt Delegates
+  // A. Techfest Convention & Expo Centre Forecourt & Plaza ([-10, 0, -152], plaza at z=-116, y=0.06)
   [
-    [-10, 0.9, -118],
-    [-16, 0.9, -125],
-    [-4, 0.9, -125],
-    [8, 0.9, -120],
-    [-12, 0.9, -132],
-    [-2, 0.9, -132],
-    [14, 0.9, -118],
-    [-22, 0.9, -122],
+    [-10, 0.06, -112],
+    [-16, 0.06, -118],
+    [-4, 0.06, -118],
+    [8, 0.06, -114],
+    [-12, 0.06, -124],
+    [-2, 0.06, -124],
+    [12, 0.06, -120],
+    [-20, 0.06, -114],
   ].forEach(([ex, ey, ez], idx) => {
     list.push({
       x: ex,
@@ -397,14 +393,14 @@ function generateCampusPedestrians(): PedestrianDef[] {
     });
   });
 
-  // B. Startup & Entrepreneurship Quarter Discussion Pods & Courtyard
+  // B. Startup & Entrepreneurship Quarter Courtyard ([-136, 0.9, 34])
   [
-    [-135, 0.9, 38],
-    [-130, 0.9, 32],
-    [-140, 0.9, 34],
-    [-132, 0.9, 44],
-    [-138, 0.9, 28],
-    [-126, 0.9, 36],
+    [-136, 0.95, 39],
+    [-131, 0.95, 34],
+    [-141, 0.95, 34],
+    [-133, 0.95, 43],
+    [-139, 0.95, 30],
+    [-128, 0.95, 38],
   ].forEach(([vx, vy, vz], idx) => {
     list.push({
       x: vx,
@@ -416,13 +412,13 @@ function generateCampusPedestrians(): PedestrianDef[] {
     });
   });
 
-  // C. Advanced AI & Computing Research Scientists & Engineers
+  // C. Advanced AI & Computing Research Courtyard ([-126, 0.9, -72])
   [
-    [-132, 0.9, -70],
-    [-138, 0.9, -68],
-    [-128, 0.9, -74],
-    [-135, 0.9, -62],
-    [-142, 0.9, -72],
+    [-120, 0.95, -62],
+    [-125, 0.95, -60],
+    [-116, 0.95, -64],
+    [-123, 0.95, -56],
+    [-128, 0.95, -64],
   ].forEach(([ax, ay, az], idx) => {
     list.push({
       x: ax,
@@ -434,15 +430,14 @@ function generateCampusPedestrians(): PedestrianDef[] {
     });
   });
 
-  // D. Student Residential Village Quadrangle & Dining Deck
+  // D. Student Residential Village Quadrangle ([134, 0.9, 30] -> Quad centered [134, 1.0, 31])
   [
-    [128, 0.9, 14],
-    [134, 0.9, 18],
-    [122, 0.9, 22],
-    [132, 0.9, 6],
-    [138, 0.9, 12],
-    [124, 0.9, 8],
-    [142, 0.9, 16],
+    [131, 1.02, 30],
+    [135, 1.02, 33],
+    [133, 1.02, 27],
+    [136, 1.02, 28],
+    [132, 1.02, 34],
+    [137, 1.02, 31],
   ].forEach(([rx, ry, rz], idx) => {
     list.push({
       x: rx,
@@ -451,21 +446,21 @@ function generateCampusPedestrians(): PedestrianDef[] {
       rotY: (idx * 0.7) % (Math.PI * 2),
       type: idx % 2 === 0 ? 'seated' : 'walking',
       speed: 1.5,
-      pathLength: 7,
+      pathLength: 5,
       pathAxis: 'z',
       colorIdx: nextColor(),
     });
   });
 
-  // E. Sports Complex Spectator Grandstands & Stadium Track
+  // E. Sports Complex Spectator Grandstands & Stadium Track ([48, 0, 124])
   [
-    [45, 1.2, 134],
-    [38, 1.2, 134],
-    [48, 1.2, 134],
-    [42, 0.9, 128],
-    [52, 0.9, 128],
-    [32, 0.9, 115],
-    [58, 0.9, 115],
+    [42, 0.95, 143.5],
+    [48, 0.95, 143.5],
+    [54, 0.95, 143.5],
+    [32, 0.46, 124],
+    [64, 0.46, 124],
+    [48, 0.46, 108],
+    [48, 0.46, 139],
   ].forEach(([sx, sy, sz], idx) => {
     list.push({
       x: sx,
@@ -477,24 +472,24 @@ function generateCampusPedestrians(): PedestrianDef[] {
     });
   });
 
-  // F. Botanical Conservatory & Wetland Boardwalk Strollers
+  // F. Botanical Gardens Boardwalk Strollers ([-28, 0, 120], boardwalk X=-28, Z[104..136], y=0.45)
   [
-    [-28, 0.5, 105],
-    [-22, 0.5, 102],
-    [-18, 0.5, 95],
-    [-32, 0.5, 110],
-    [-24, 0.5, 116],
-    [-14, 0.5, 108],
+    [-28.6, 0.45, 108],
+    [-27.4, 0.45, 114],
+    [-28.2, 0.45, 120],
+    [-27.8, 0.45, 126],
+    [-28.4, 0.45, 132],
+    [-8.0, 0.0, 110],
   ].forEach(([bx, by, bz], idx) => {
     list.push({
       x: bx,
-      y: by + 0.1,
+      y: by,
       z: bz,
-      rotY: idx % 2 === 0 ? 0.4 : -0.4,
+      rotY: idx % 2 === 0 ? 0.1 : -0.1,
       type: idx % 2 === 0 ? 'walking' : 'standing',
       speed: 1.2,
-      pathLength: 6,
-      pathAxis: 'diag',
+      pathLength: 4,
+      pathAxis: 'z',
       colorIdx: nextColor(),
     });
   });
@@ -506,7 +501,7 @@ const CAMPUS_PEDESTRIANS = generateCampusPedestrians();
 
 /**
  * CampusPedestriansInstanced — Ultra-High-Performance Living University Population
- * Batched via 2 InstancedMeshes (Body + Head/Backpack) for 160+ people in 2 draw calls.
+ * Grounded accurately across all podiums, boardwalks, and ground plazas (2 draw calls total).
  */
 export function CampusPedestriansInstanced() {
   const { settings } = useGraphicsQuality();
@@ -514,11 +509,9 @@ export function CampusPedestriansInstanced() {
   const headRef = useRef<THREE.InstancedMesh>(null);
   const dummy = useMemo(() => new THREE.Object3D(), []);
 
-  // Shared geometry instances
   const bodyGeo = useMemo(() => new THREE.BoxGeometry(0.32, 1.15, 0.22), []);
   const headGeo = useMemo(() => new THREE.SphereGeometry(0.14, 8, 8), []);
 
-  // Base materials
   const bodyMaterial = useMemo(
     () =>
       new THREE.MeshStandardMaterial({
@@ -538,14 +531,12 @@ export function CampusPedestriansInstanced() {
     []
   );
 
-  // Initialize instances, positions, and per-person colors
   useEffect(() => {
     if (!bodyRef.current || !headRef.current) return;
 
     CAMPUS_PEDESTRIANS.forEach((person, i) => {
-      // Body setup
-      const bodyY = person.type === 'seated' ? person.y + 0.45 : person.y + 0.65;
-      const bodyScaleY = person.type === 'seated' ? 0.78 : 1.0;
+      const bodyY = person.type === 'seated' ? person.y + 0.42 : person.y + 0.575;
+      const bodyScaleY = person.type === 'seated' ? 0.75 : 1.0;
 
       dummy.position.set(person.x, bodyY, person.z);
       dummy.rotation.set(0, person.rotY, 0);
@@ -556,8 +547,7 @@ export function CampusPedestriansInstanced() {
       const color = STUDENT_PALETTE[person.colorIdx];
       bodyRef.current!.setColorAt(i, color);
 
-      // Head setup
-      const headY = person.type === 'seated' ? person.y + 0.95 : person.y + 1.32;
+      const headY = person.type === 'seated' ? person.y + 0.90 : person.y + 1.24;
       dummy.position.set(person.x, headY, person.z);
       dummy.rotation.set(0, person.rotY, 0);
       dummy.scale.set(1.0, 1.0, 1.0);
@@ -570,7 +560,6 @@ export function CampusPedestriansInstanced() {
     headRef.current.instanceMatrix.needsUpdate = true;
   }, [dummy]);
 
-  // Subtle cyclic walking animation along paths (Zero GPU buffer reallocation)
   useFrame(({ clock }) => {
     if (!bodyRef.current || !headRef.current || !settings.enableSecondaryAnimations) return;
     const time = clock.getElapsedTime();
@@ -597,18 +586,15 @@ export function CampusPedestriansInstanced() {
         curZ = person.z + deltaPos * 0.7;
       }
 
-      // Vertical bobbing for natural gait
       const gaitBob = Math.abs(Math.sin(time * person.speed * 2 + i * 0.7)) * 0.04;
 
-      // Update Body
-      dummy.position.set(curX, person.y + 0.65 + gaitBob, curZ);
+      dummy.position.set(curX, person.y + 0.575 + gaitBob, curZ);
       dummy.rotation.set(0, person.rotY, 0);
       dummy.scale.set(1.0, 1.0, 1.0);
       dummy.updateMatrix();
       bodyRef.current.setMatrixAt(i, dummy.matrix);
 
-      // Update Head
-      dummy.position.set(curX, person.y + 1.32 + gaitBob, curZ);
+      dummy.position.set(curX, person.y + 1.24 + gaitBob, curZ);
       dummy.rotation.set(0, person.rotY, 0);
       dummy.scale.set(1.0, 1.0, 1.0);
       dummy.updateMatrix();

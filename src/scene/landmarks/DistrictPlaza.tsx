@@ -225,13 +225,13 @@ export function DistrictPlaza() {
 
       {/* ── 6. CAMPUS GREEN GARDEN COURTYARD (North-East Quadrant) ── */}
       <group name="campus-garden-courtyard" position={[11.5, 1.0, -11.5]} rotation={[0, -Math.PI / 4, 0]}>
-        {/* Manicured Lawn Grass Pad */}
-        <mesh position={[0, 0.08, 0]} material={campusLawnMaterial} receiveShadow={settings.shadows}>
-          <boxGeometry args={[6.8, 0.15, 6.8]} />
+        {/* Polished Stone Border Curb (strictly lower: top 0.08) */}
+        <mesh position={[0, 0.04, 0]} material={softSilverMaterial} receiveShadow>
+          <boxGeometry args={[7.1, 0.08, 7.1]} />
         </mesh>
-        {/* Polished Stone Border Curb */}
-        <mesh position={[0, 0.12, 0]} material={softSilverMaterial}>
-          <boxGeometry args={[7.1, 0.1, 7.1]} />
+        {/* Manicured Lawn Grass Pad (proud above curb: top 0.14) */}
+        <mesh position={[0, 0.08, 0]} material={campusLawnMaterial} receiveShadow={settings.shadows}>
+          <boxGeometry args={[6.8, 0.12, 6.8]} />
         </mesh>
 
         {/* Circular Flower Planter & Bio Tree in Center */}
@@ -239,7 +239,7 @@ export function DistrictPlaza() {
           <mesh position={[0, 0.3, 0]} material={futuristicPlanterMaterial} receiveShadow castShadow={shouldCastShadow}>
             <cylinderGeometry args={[1.5, 1.8, 0.6, 16]} />
           </mesh>
-          <mesh position={[0, 0.61, 0]} material={cyanGlowMaterial}>
+          <mesh position={[0, 0.61, 0]} rotation={[-Math.PI / 2, 0, 0]} material={cyanGlowMaterial}>
             <ringGeometry args={[1.4, 1.55, 16]} />
           </mesh>
           {/* Central Campus Tree */}

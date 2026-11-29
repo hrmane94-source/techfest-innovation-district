@@ -31,7 +31,7 @@ export interface StudentLifeDistrictProps {
  * 4. Recreation Courtyard with lawn lounge, ping-pong / game tables, and social benches
  */
 export function StudentLifeDistrict({
-  position = [55, 0, 20],
+  position = [58, 0, 28],
   rotation = 0,
 }: StudentLifeDistrictProps) {
   const { selectedDistrict, hoveredDistrict, selectDistrict, setHoveredDistrict } = useDistrict();
@@ -99,13 +99,13 @@ export function StudentLifeDistrict({
 
       {/* ══════════════════════════════════════════════════════════════
           1. STUDENT RESIDENTIAL TOWER A (NORTH DORM, 7 Stories)
-          Location: [8, 0.9, -12]
+          Location: [12, 0.9, -11]
           Warm beige body, sage green spandrels, natural timber balconies
       ══════════════════════════════════════════════════════════════ */}
-      <group position={[8, 0.9, -12]}>
+      <group position={[12, 0.9, -11]}>
         {/* Foundation Plinth */}
         <mesh position={[0, 0.35, 0]} material={warmBeigeMaterial} receiveShadow castShadow>
-          <boxGeometry args={[14, 0.7, 16]} />
+          <boxGeometry args={[12.5, 0.7, 14]} />
         </mesh>
 
         {/* Main Residential Massing with Modular Floor Slab Reveals */}
@@ -201,9 +201,9 @@ export function StudentLifeDistrict({
 
       {/* ══════════════════════════════════════════════════════════════
           2. STUDENT RESIDENTIAL TOWER B (SOUTH DORM, 5 Stories)
-          Location: [12, 0.9, 10]
+          Location: [13, 0.9, 11]
       ══════════════════════════════════════════════════════════════ */}
-      <group position={[12, 0.9, 10]}>
+      <group position={[13, 0.9, 11]}>
         {/* Foundation Plinth */}
         <mesh position={[0, 0.35, 0]} material={warmBeigeMaterial} receiveShadow castShadow>
           <boxGeometry args={[12, 0.7, 14]} />
@@ -243,72 +243,72 @@ export function StudentLifeDistrict({
 
       {/* ══════════════════════════════════════════════════════════════
           3. CAMPUS DINING COMMONS & MULTI-CUISINE FOOD COURT
-          Location: [-10, 0.9, -6]
+          Location: [-12, 0.9, -10] (Clear of Tower A & Courtyard)
           Warm Glazing, Sage Green roof trim, Natural Timber dining deck
       ══════════════════════════════════════════════════════════════ */}
-      <group position={[-10, 0.9, -6]}>
+      <group position={[-12, 0.9, -10]}>
         {/* Dining Hall Foundation */}
         <mesh position={[0, 0.35, 0]} material={warmBeigeMaterial} receiveShadow castShadow>
-          <boxGeometry args={[18, 0.7, 16]} />
+          <boxGeometry args={[14, 0.7, 12]} />
         </mesh>
 
         {/* Main Glazed Dining Pavilion (Double-Height Warm Glazing) */}
         <mesh position={[0, 4.8, 0]} material={warmGlazingMaterial}>
-          <boxGeometry args={[16.5, 8.2, 14.5]} />
+          <boxGeometry args={[13, 8.2, 10.5]} />
         </mesh>
 
         {/* Visible Interior Mezzanine Floor Slab & Dining Seating Through Glass */}
         <mesh position={[0, 4.5, 0]} material={warmBeigeMaterial}>
-          <boxGeometry args={[14.5, 0.22, 12.5]} />
+          <boxGeometry args={[11, 0.22, 9]} />
         </mesh>
         {/* Vertical Timber Curtain Wall Glulam Mullions */}
-        {[-6, -2, 2, 6].map((mx, mIdx) => (
-          <mesh key={`dining-mullion-${mIdx}`} position={[mx, 4.8, 7.3]} material={naturalTimberMaterial}>
+        {[-4.5, -1.5, 1.5, 4.5].map((mx, mIdx) => (
+          <mesh key={`dining-mullion-${mIdx}`} position={[mx, 4.8, 5.3]} material={naturalTimberMaterial}>
             <boxGeometry args={[0.15, 8.2, 0.25]} />
           </mesh>
         ))}
 
         {/* Warm Luminous Dining Core */}
         <mesh position={[0, 4.2, 0]} material={warmGlowMaterial}>
-          <boxGeometry args={[12, 6.5, 10]} />
+          <boxGeometry args={[9, 6.5, 7]} />
         </mesh>
 
         {/* Structural Roof Slab with Sage Green Fascia */}
         <mesh position={[0, 9.2, 0]} material={sageGreenMaterial} castShadow>
-          <boxGeometry args={[18, 0.8, 16]} />
+          <boxGeometry args={[14.2, 0.8, 11.8]} />
         </mesh>
         <mesh position={[0, 9.7, 0]} material={naturalTimberMaterial}>
-          <boxGeometry args={[17.6, 0.2, 15.6]} />
+          <boxGeometry args={[13.8, 0.2, 11.4]} />
         </mesh>
 
-        {/* Outdoor Covered Dining Terrace (East Side facing courtyard) */}
-        <group position={[6.5, 0.4, 0]}>
+        {/* Outdoor Covered Dining Terrace (East Side Flush & Clear of Tower A) */}
+        <group position={[9.8, 0.4, 0]}>
           {/* Natural Timber Deck Platform */}
           <mesh material={naturalTimberMaterial} receiveShadow>
-            <boxGeometry args={[7, 0.2, 13]} />
+            <boxGeometry args={[5.5, 0.2, 11]} />
           </mesh>
           {/* Terrace Botanical Planter Edge with Shrubs */}
-          <mesh position={[3.6, 0.25, 0]} material={sageGreenMaterial}>
-            <boxGeometry args={[0.3, 0.4, 13]} />
+          <mesh position={[2.8, 0.25, 0]} material={sageGreenMaterial}>
+            <boxGeometry args={[0.3, 0.4, 11]} />
           </mesh>
 
           {/* Timber Pergola Roof */}
           <mesh position={[0, 3.4, 0]} material={naturalTimberMaterial}>
-            <boxGeometry args={[6.8, 0.15, 12.8]} />
+            <boxGeometry args={[5.4, 0.15, 10.8]} />
           </mesh>
-          {[-3, 3].map((cx, cIdx) => (
+          {[-2.2, 2.2].map((cx, cIdx) => (
             <mesh
               key={`terrace-col-${cIdx}`}
-              position={[cx, 1.7, 5.8]}
+              position={[cx, 1.7, 5.0]}
               material={naturalTimberMaterial}
             >
               <cylinderGeometry args={[0.1, 0.1, 3.4, 8]} />
             </mesh>
           ))}
-          {[-3, 3].map((cx, cIdx) => (
+          {[-2.2, 2.2].map((cx, cIdx) => (
             <mesh
               key={`terrace-col-back-${cIdx}`}
-              position={[cx, 1.7, -5.8]}
+              position={[cx, 1.7, -5.0]}
               material={naturalTimberMaterial}
             >
               <cylinderGeometry args={[0.1, 0.1, 3.4, 8]} />
@@ -317,7 +317,7 @@ export function StudentLifeDistrict({
 
           {/* Outdoor Cafe Dining Tables */}
           {outdoorDiningTables.map(([tx, tz], tIdx) => (
-            <group key={`cafe-table-${tIdx}`} position={[tx, 0.2, tz]}>
+            <group key={`cafe-table-${tIdx}`} position={[tx + 1.8, 0.2, tz]}>
               {/* Table Top (Natural Wood) */}
               <mesh position={[0, 0.65, 0]} material={naturalTimberMaterial}>
                 <cylinderGeometry args={[0.55, 0.55, 0.05, 12]} />
@@ -339,69 +339,66 @@ export function StudentLifeDistrict({
 
       {/* ══════════════════════════════════════════════════════════════
           4. TECHFEST STUDENT ACTIVITY CENTRE & CLUB HEADQUARTERS
-          Location: [-8, 0.9, 12]
+          Location: [-11, 0.9, 12]
           Warm beige body, Sage green architectural fin, warm glazing
       ══════════════════════════════════════════════════════════════ */}
-      <group position={[-8, 0.9, 12]}>
+      <group position={[-11, 0.9, 12]}>
         {/* Dynamic Angled Volume (3 Stories) in Warm Beige */}
         <mesh position={[0, 6.5, 0]} material={warmBeigeMaterial} receiveShadow castShadow>
-          <boxGeometry args={[14, 11.5, 12]} />
+          <boxGeometry args={[12, 11.5, 11]} />
         </mesh>
-        <mesh position={[0, 6.5, 6.05]} material={warmGlazingMaterial}>
-          <boxGeometry args={[12, 9.5, 0.15]} />
+        <mesh position={[0, 6.5, 5.55]} material={warmGlazingMaterial}>
+          <boxGeometry args={[10.5, 9.5, 0.15]} />
         </mesh>
 
         {/* Angled Architectural Feature Fin in Sage Green */}
-        <mesh position={[6.5, 6.5, 0]} rotation={[0, 0, -0.08]} material={sageGreenMaterial} castShadow>
-          <boxGeometry args={[0.5, 13, 12.5]} />
+        <mesh position={[5.8, 6.5, 0]} rotation={[0, 0, -0.08]} material={sageGreenMaterial} castShadow>
+          <boxGeometry args={[0.5, 13, 11.5]} />
         </mesh>
-        <mesh position={[6.6, 6.5, 0]} material={naturalTimberMaterial}>
+        <mesh position={[5.9, 6.5, 0]} material={naturalTimberMaterial}>
           <boxGeometry args={[0.12, 12.8, 0.4]} />
         </mesh>
 
         {/* Digital Marquee / Event Screen Banner */}
-        <mesh position={[0, 11.2, 6.2]} material={warmBeigeMaterial}>
-          <boxGeometry args={[8.5, 1.2, 0.3]} />
+        <mesh position={[0, 11.2, 5.7]} material={warmBeigeMaterial}>
+          <boxGeometry args={[7.5, 1.2, 0.3]} />
         </mesh>
-        <mesh position={[0, 11.2, 6.38]} material={whiteGlowMaterial}>
-          <boxGeometry args={[8.0, 0.8, 0.05]} />
+        <mesh position={[0, 11.2, 5.88]} material={whiteGlowMaterial}>
+          <boxGeometry args={[7.0, 0.8, 0.05]} />
         </mesh>
       </group>
 
       {/* ══════════════════════════════════════════════════════════════
           5. STUDENT SOCIAL COURTYARD & RECREATION LAWN
-          Location: [0, 0.5, 0]
-          Campus turf, warm stone perimeter, flower beds & timber seating
+          Location: [-1, 0.9, 1.5] (Flush on podium, zero building intersection)
+          Campus turf, warm stone perimeter below turf, flower beds & seating
       ══════════════════════════════════════════════════════════════ */}
-      <group position={[0, 0.5, 0]}>
-        {/* Courtyard Green Turf */}
-        <mesh material={campusTurfMaterial} receiveShadow>
-          <boxGeometry args={[16, 0.12, 14]} />
+      <group position={[-1, 0.9, 1.5]}>
+        {/* Warm Travertine Border Curb (strictly lower: Y [0.00..0.06]) */}
+        <mesh position={[0, 0.03, 0]} material={warmPlazaPavingMaterial}>
+          <boxGeometry args={[10.6, 0.06, 9.6]} />
         </mesh>
-        {/* Warm Travertine Paving Border */}
-        <mesh position={[0, 0.08, 0]} material={warmPlazaPavingMaterial}>
-          <boxGeometry args={[16.6, 0.05, 14.6]} />
+        {/* Courtyard Green Turf (proud above curb: Y [0.02..0.10]) */}
+        <mesh position={[0, 0.06, 0]} material={campusTurfMaterial} receiveShadow>
+          <boxGeometry args={[10, 0.08, 9]} />
         </mesh>
 
         {/* Botanical Flower Borders (Lavender & Gold Marigold) */}
-        <mesh position={[0, 0.22, 6.5]} material={floweringLavenderMaterial}>
-          <boxGeometry args={[14, 0.25, 0.8]} />
+        <mesh position={[0, 0.18, 4.0]} material={floweringLavenderMaterial}>
+          <boxGeometry args={[8.5, 0.2, 0.7]} />
         </mesh>
-        <mesh position={[0, 0.22, -6.5]} material={floweringGoldMaterial}>
-          <boxGeometry args={[14, 0.25, 0.8]} />
+        <mesh position={[0, 0.18, -4.0]} material={floweringGoldMaterial}>
+          <boxGeometry args={[8.5, 0.2, 0.7]} />
         </mesh>
 
         {/* Central Outdoor Ping-Pong / Table Tennis Table */}
-        <group position={[0, 0.15, 0]}>
-          {/* Table Top Surface (Sage Green Championship Table) */}
+        <group position={[0, 0.1, 0]}>
           <mesh position={[0, 0.72, 0]} material={sageGreenMaterial}>
             <boxGeometry args={[2.7, 0.08, 1.5]} />
           </mesh>
-          {/* Net */}
           <mesh position={[0, 0.85, 0]} material={whiteGlowMaterial}>
             <boxGeometry args={[0.04, 0.18, 1.6]} />
           </mesh>
-          {/* Natural Timber Legs */}
           <mesh position={[-1.1, 0.35, 0]} material={naturalTimberMaterial}>
             <boxGeometry args={[0.1, 0.7, 1.3]} />
           </mesh>
@@ -411,13 +408,13 @@ export function StudentLifeDistrict({
         </group>
 
         {/* Courtyard Social Timber Benches */}
-        {[-5.5, 5.5].map((bx, idx) => (
+        {[-3.4, 3.4].map((bx, idx) => (
           <group key={`social-bench-${idx}`} position={[bx, 0.25, 0]}>
-            <mesh position={[0, 0, -3.5]} material={naturalTimberMaterial} castShadow={shouldCastShadow}>
-              <boxGeometry args={[2.4, 0.35, 0.6]} />
+            <mesh position={[0, 0, -2.2]} material={naturalTimberMaterial} castShadow={shouldCastShadow}>
+              <boxGeometry args={[2.0, 0.32, 0.55]} />
             </mesh>
-            <mesh position={[0, 0, 3.5]} material={naturalTimberMaterial} castShadow={shouldCastShadow}>
-              <boxGeometry args={[2.4, 0.35, 0.6]} />
+            <mesh position={[0, 0, 2.2]} material={naturalTimberMaterial} castShadow={shouldCastShadow}>
+              <boxGeometry args={[2.0, 0.32, 0.55]} />
             </mesh>
           </group>
         ))}
