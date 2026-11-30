@@ -1,4 +1,4 @@
-import { useRef, useEffect } from 'react';
+import { useMemo, useRef, useEffect } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import {
@@ -20,6 +20,7 @@ import {
   warmGlowMaterial,
   redBeaconMaterial,
 } from '../materials';
+import { InstancedBoxes, type BoxInstanceItem } from '../utils/InstancedPrimitives';
 import { useDistrict, useGraphicsQuality } from '../../context';
 
 function ColonnadePillarsInstanced({ castShadow }: { castShadow: boolean }) {
@@ -85,10 +86,26 @@ export function CentralLandmark() {
   const elevatorSouthRef = useRef<THREE.Group>(null);
   const apexStrobeRef = useRef<THREE.Mesh>(null);
 
-  const { selectedDistrict, hoveredDistrict, selectDistrict, setHoveredDistrict } = useDistrict();
+  const { selectedDistrict, selectDistrict } = useDistrict();
   const { settings } = useGraphicsQuality();
   const isSelected = selectedDistrict === 'core';
-  const isHovered = hoveredDistrict === 'core';
+  const shouldCastShadow = settings.shadowCasting === 'all';
+  const castGeneralShadow = settings.shadowCasting !== 'none';
+
+  const shaftDivRings = useMemo<BoxInstanceItem[]>(() => {
+    const list: BoxInstanceItem[] = [];
+    [
+      { x: -1.9, z: -1.9 },
+      { x: 1.9, z: -1.9 },
+      { x: 1.9, z: 1.9 },
+      { x: -1.9, z: 1.9 },
+    ].forEach((s) => {
+      [-9, -4.5, 0, 4.5, 9].forEach((fY) => {
+        list.push({ pos: [s.x, 40.5 + fY, s.z], size: [2.55, 0.18, 2.55] });
+      });
+    });
+    return list;
+  }, []);
 
   // Dynamic animations: Breathing crown core, counter-rotating halos, traveling elevators, apex strobe
   useFrame(({ clock }) => {
@@ -134,11 +151,9 @@ export function CentralLandmark() {
       position={[0, 0, 0]}
       onPointerOver={(e) => {
         e.stopPropagation();
-        setHoveredDistrict('core');
         document.body.style.cursor = 'pointer';
       }}
       onPointerOut={() => {
-        setHoveredDistrict(null);
         document.body.style.cursor = 'auto';
       }}
       onClick={(e) => {
@@ -147,7 +162,7 @@ export function CentralLandmark() {
       }}
     >
       {/* Interactive Selection Highlight Aura around Base */}
-      {(isSelected || isHovered) && (
+      {isSelected && (
         <mesh position={[0, 0.45, 0]} rotation={[-Math.PI / 2, 0, 0]}>
           <ringGeometry args={[11.8, 12.4, 32]} />
           <meshBasicMaterial color="#39DDF4" transparent opacity={isSelected ? 0.85 : 0.4} />
@@ -180,7 +195,7 @@ export function CentralLandmark() {
                 position={[8.8, 3.5, 0]}
                 rotation={[0, 0, -Math.PI / 8]}
                 material={pearlWhiteMaterial}
-                castShadow
+                castShadow={shouldCastShadow}
               >
                 <boxGeometry args={[1.8, 7.2, 2.2]} />
               </mesh>
@@ -215,7 +230,7 @@ export function CentralLandmark() {
               <cylinderGeometry args={[0.88, 0.88, 2.1, 12]} />
             </mesh>
             {/* Projecting High-Tech Cantilever Canopy */}
-            <mesh position={[0, 5.2, 9.7]} material={titaniumStructuralMaterial} castShadow>
+            <mesh position={[0, 5.2, 9.7]} material={titaniumStructuralMaterial} castShadow={shouldCastShadow}>
               <boxGeometry args={[5.0, 0.35, 2.4]} />
             </mesh>
             {/* Canopy Structural Stainless Steel Tie-Rods (Anchoring back to tower facade) */}
@@ -249,14 +264,14 @@ export function CentralLandmark() {
       ────────────────────────────────────────────────────────────── */}
       <group name="lower-tower-core">
         {/* Core Structural Mass */}
-        <mesh position={[0, 16.0, 0]} material={darkTitaniumMaterial} castShadow receiveShadow>
+        <mesh position={[0, 16.0, 0]} material={darkTitaniumMaterial} castShadow={castGeneralShadow} receiveShadow={settings.shadows}>
           <boxGeometry args={[7.4, 19.0, 7.4]} />
         </mesh>
 
         {/* Express Horizontal Precast Floor Slabs with Shadow Reveals */}
         {[10.0, 14.0, 18.0, 22.0].map((slabY, sIdx) => (
           <group key={`core-express-slab-${sIdx}`} position={[0, slabY, 0]}>
-            <mesh material={pearlWhiteMaterial} castShadow receiveShadow>
+            <mesh material={pearlWhiteMaterial} castShadow={shouldCastShadow} receiveShadow={settings.shadows}>
               <boxGeometry args={[7.85, 0.28, 7.85]} />
             </mesh>
             <mesh position={[0, -0.16, 0]} material={darkTitaniumMaterial}>
@@ -310,7 +325,7 @@ export function CentralLandmark() {
           [-3.8, -3.8],
         ].map(([cx, cz], idx) => (
           <group key={`tower-corner-pylon-${idx}`} position={[cx, 16.0, cz]}>
-            <mesh material={pearlWhiteMaterial} castShadow>
+            <mesh material={pearlWhiteMaterial} castShadow={shouldCastShadow}>
               <boxGeometry args={[1.6, 19.4, 1.6]} />
             </mesh>
             {/* Corner Chamfer Lighting Slot */}
@@ -381,7 +396,7 @@ export function CentralLandmark() {
       ────────────────────────────────────────────────────────────── */}
       <group name="mid-tower-sky-deck" position={[0, 26.5, 0]}>
         {/* Cantilevered Octagonal Deck Body */}
-        <mesh material={champagneSilverMaterial} castShadow>
+        <mesh material={champagneSilverMaterial} castShadow={shouldCastShadow}>
           <cylinderGeometry args={[6.4, 5.0, 2.2, 8]} />
         </mesh>
         {/* 360-Degree Panoramic Glass Observation Gallery (Cobalt Blue Glass) */}
@@ -439,7 +454,7 @@ export function CentralLandmark() {
           { x: -1.9, z: 1.9 },
         ].map((shaft, idx) => (
           <group key={`upper-quad-shaft-${idx}`} position={[shaft.x, 40.5, shaft.z]}>
-            <mesh material={pearlWhiteMaterial} castShadow>
+            <mesh material={pearlWhiteMaterial} castShadow={castGeneralShadow}>
               <boxGeometry args={[2.4, 25.0, 2.4]} />
             </mesh>
             <mesh
@@ -448,12 +463,6 @@ export function CentralLandmark() {
             >
               <boxGeometry args={[0.9, 24.5, 0.9]} />
             </mesh>
-            {/* Expressed Floor Slab Division Rings every 4.5m along the shaft */}
-            {[-9, -4.5, 0, 4.5, 9].map((fY, fIdx) => (
-              <mesh key={`shaft-slab-${fIdx}`} position={[0, fY, 0]} material={champagneSilverMaterial}>
-                <boxGeometry args={[2.55, 0.18, 2.55]} />
-              </mesh>
-            ))}
             <mesh
               position={[shaft.x > 0 ? 1.25 : -1.25, 0, shaft.z > 0 ? 1.25 : -1.25]}
               material={cyanGlowMaterial}
@@ -462,6 +471,9 @@ export function CentralLandmark() {
             </mesh>
           </group>
         ))}
+
+        {/* Instanced Floor Slab Division Rings (20 -> 1 Draw Call) */}
+        <InstancedBoxes items={shaftDivRings} material={champagneSilverMaterial} />
 
         {/* Central Luminous Energy Core inside the light canyon */}
         <mesh position={[0, 40.5, 0]} material={blueGlowMaterial}>

@@ -2,9 +2,89 @@ import { Suspense, useMemo, useEffect } from 'react';
 import * as THREE from 'three';
 import { useGLTF } from '@react-three/drei';
 import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { useGraphicsQuality } from '../../context';
 import { ModelErrorBoundary } from './ModelErrorBoundary';
 import type { ModelProps } from '../../types/models';
+
+const configuredTextures = new WeakSet<THREE.Texture>();
+
+function enhanceTextureOnce(tex: THREE.Texture | null | undefined) {
+  if (!tex || configuredTextures.has(tex)) return;
+  configuredTextures.add(tex);
+  tex.anisotropy = 8;
+  tex.generateMipmaps = true;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.needsUpdate = true;
+}
+
+/**
+ * Safely merges static non-skinned meshes sharing the exact same material & attribute layout
+ * to cut high-primitive GLB draw calls dramatically (e.g. NASA Perseverance 252 -> ~50).
+ */
+function buildBatchedStaticScene(root: THREE.Object3D): THREE.Object3D {
+  root.updateMatrixWorld(true);
+  const buckets = new Map<string, { material: THREE.Material; geos: THREE.BufferGeometry[] }>();
+  const passthrough: THREE.Mesh[] = [];
+
+  root.traverse((node) => {
+    const mesh = node as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    if (
+      (mesh as THREE.SkinnedMesh).isSkinnedMesh ||
+      mesh.morphTargetInfluences ||
+      Array.isArray(mesh.material) ||
+      !mesh.geometry ||
+      !mesh.material
+    ) {
+      passthrough.push(mesh);
+      return;
+    }
+
+    const attrs = Object.keys(mesh.geometry.attributes).sort().join(',');
+    const indexed = mesh.geometry.index ? 'idx' : 'non';
+    const key = `${mesh.material.uuid}|${attrs}|${indexed}`;
+
+    const cloned = mesh.geometry.clone();
+    cloned.applyMatrix4(mesh.matrixWorld);
+
+    let entry = buckets.get(key);
+    if (!entry) {
+      entry = { material: mesh.material, geos: [] };
+      buckets.set(key, entry);
+    }
+    entry.geos.push(cloned);
+  });
+
+  if (buckets.size === 0) return root;
+
+  const group = new THREE.Group();
+  group.name = `${root.name || 'glb'}-batched`;
+
+  buckets.forEach(({ material, geos }) => {
+    if (geos.length === 1) {
+      const m = new THREE.Mesh(geos[0], material);
+      group.add(m);
+    } else {
+      const merged = mergeGeometries(geos, false);
+      if (merged) {
+        geos.forEach((g) => g.dispose());
+        group.add(new THREE.Mesh(merged, material));
+      } else {
+        geos.forEach((g) => group.add(new THREE.Mesh(g, material)));
+      }
+    }
+  });
+
+  passthrough.forEach((mesh) => {
+    const cloned = mesh.clone();
+    cloned.applyMatrix4(mesh.matrixWorld);
+    group.add(cloned);
+  });
+
+  return group;
+}
 
 /**
  * Inner component that hooks into React Three Fiber's Suspense cache via useGLTF
@@ -17,7 +97,7 @@ function ModelContent({
   visible = true,
   castShadow = false,
   receiveShadow = false,
-  clone = false, // Optimized: avoid wasteful deep cloning for single-instance models
+  clone = false,
   onLoad,
 }: ModelProps) {
   const gltf = useGLTF(url);
@@ -26,13 +106,18 @@ function ModelContent({
   const effectiveCastShadow = castShadow && settings.shadowCasting === 'all';
   const effectiveReceiveShadow = receiveShadow && settings.shadows;
 
-  // Clone only when explicitly requested
   const sceneObject = useMemo(() => {
     if (!gltf.scene) return null;
-    return clone ? (SkeletonUtils.clone(gltf.scene) as THREE.Object3D) : gltf.scene;
-  }, [gltf.scene, clone]);
+    if (clone) {
+      return SkeletonUtils.clone(gltf.scene) as THREE.Object3D;
+    }
+    if (!gltf.animations || gltf.animations.length === 0) {
+      return buildBatchedStaticScene(gltf.scene);
+    }
+    return gltf.scene;
+  }, [gltf.scene, gltf.animations, clone]);
 
-  // Configure shadows and notify parent on load
+  // Configure shadows & one-time anisotropic filtering
   useEffect(() => {
     if (!sceneObject) return;
 
@@ -41,33 +126,14 @@ function ModelContent({
         node.castShadow = effectiveCastShadow;
         node.receiveShadow = effectiveReceiveShadow;
 
-        // Texture clarity & anisotropic filtering enhancement (Milestone 7.3)
         const mesh = node as THREE.Mesh;
         if (mesh.material) {
           const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
           mats.forEach((mat) => {
             const std = mat as THREE.MeshStandardMaterial;
-            if (std.map) {
-              std.map.anisotropy = 8;
-              std.map.generateMipmaps = true;
-              std.map.minFilter = THREE.LinearMipmapLinearFilter;
-              std.map.magFilter = THREE.LinearFilter;
-              std.map.needsUpdate = true;
-            }
-            if (std.normalMap) {
-              std.normalMap.anisotropy = 8;
-              std.normalMap.generateMipmaps = true;
-              std.normalMap.minFilter = THREE.LinearMipmapLinearFilter;
-              std.normalMap.magFilter = THREE.LinearFilter;
-              std.normalMap.needsUpdate = true;
-            }
-            if (std.roughnessMap) {
-              std.roughnessMap.anisotropy = 8;
-              std.roughnessMap.generateMipmaps = true;
-              std.roughnessMap.minFilter = THREE.LinearMipmapLinearFilter;
-              std.roughnessMap.magFilter = THREE.LinearFilter;
-              std.roughnessMap.needsUpdate = true;
-            }
+            enhanceTextureOnce(std.map);
+            enhanceTextureOnce(std.normalMap);
+            enhanceTextureOnce(std.roughnessMap);
           });
         }
       }

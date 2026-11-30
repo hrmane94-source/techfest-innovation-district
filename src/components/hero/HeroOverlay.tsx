@@ -19,7 +19,7 @@ export function HeroOverlay({
 
   return (
     <div
-      className="pointer-events-none absolute inset-0 z-20 flex flex-col justify-between px-4 sm:px-6 lg:px-8 pt-20 sm:pt-24 pb-6 sm:pb-8 w-full h-full transition-opacity duration-700 font-sans"
+      className="pointer-events-none relative min-h-screen z-20 flex flex-col justify-between gap-4 px-4 sm:px-6 lg:px-8 pt-20 sm:pt-24 pb-6 sm:pb-8 w-full transition-opacity duration-700 font-sans"
     >
       {/* ── 1. CINEMATIC HERO EDITORIAL HUD PANEL (Top-Left Architectural Card) ── */}
       <div className="max-w-md lg:max-w-lg p-5 sm:p-6 rounded-2xl bg-[#081325]/85 backdrop-blur-md border border-white/12 shadow-[0_12px_40px_rgba(0,0,0,0.5)] pointer-events-auto space-y-4 animate-in fade-in slide-in-from-left-4 duration-700">

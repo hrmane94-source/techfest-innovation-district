@@ -14,6 +14,7 @@ import {
   solarPanelMaterial,
 } from '../materials';
 import { useDistrict, useGraphicsQuality } from '../../context';
+import { StaticMergeGroup } from '../utils/StaticMergeGroup';
 
 export interface KnowledgeDistrictProps {
   position?: [number, number, number];
@@ -33,11 +34,11 @@ export function KnowledgeDistrict({
   position = [-60, 0, 27],
   rotation = 0,
 }: KnowledgeDistrictProps) {
-  const { selectedDistrict, hoveredDistrict, selectDistrict, setHoveredDistrict } = useDistrict();
+  const { selectedDistrict, selectDistrict } = useDistrict();
   const { settings } = useGraphicsQuality();
   const shouldCastShadow = settings.shadowCasting === 'all';
+  const castGeneralShadow = settings.shadowCasting !== 'none';
   const isSelected = selectedDistrict === 'knowledge';
-  const isHovered = hoveredDistrict === 'knowledge';
 
   // Louver sunshades for Incubation Centre
   const verticalLouvers = useMemo(
@@ -52,11 +53,9 @@ export function KnowledgeDistrict({
       rotation={[0, rotation, 0]}
       onPointerOver={(e) => {
         e.stopPropagation();
-        setHoveredDistrict('knowledge');
         document.body.style.cursor = 'pointer';
       }}
       onPointerOut={() => {
-        setHoveredDistrict(null);
         document.body.style.cursor = 'auto';
       }}
       onClick={(e) => {
@@ -65,7 +64,7 @@ export function KnowledgeDistrict({
       }}
     >
       {/* ── SELECTION HOLOGRAPHIC RING ── */}
-      {(isSelected || isHovered) && (
+      {isSelected && (
         <group position={[0, 0.98, 0]}>
           <mesh rotation={[-Math.PI / 2, 0, 0]}>
             <ringGeometry args={[26.5, 27.5, 48]} />
@@ -86,6 +85,8 @@ export function KnowledgeDistrict({
         </group>
       )}
 
+      <StaticMergeGroup rebuildKey={`${settings.shadowCasting}-${settings.shadows}`}>
+
       {/* ══════════════════════════════════════════════════════════════
           1. STARTUP INCUBATION CENTRE & VENTURE STUDIO
           Location: [-10, 0.9, -9]
@@ -93,12 +94,12 @@ export function KnowledgeDistrict({
       ══════════════════════════════════════════════════════════════ */}
       <group position={[-10, 0.9, -9]}>
         {/* Foundation Plinth */}
-        <mesh position={[0, 0.35, 0]} material={creamStoneMaterial} receiveShadow castShadow>
+        <mesh position={[0, 0.35, 0]} material={creamStoneMaterial} receiveShadow={settings.shadows}>
           <boxGeometry args={[14, 0.7, 14]} />
         </mesh>
 
         {/* Main 3-Story Glass Incubator Body in Cream Stone */}
-        <mesh position={[0, 7.5, 0]} material={creamStoneMaterial} receiveShadow castShadow>
+        <mesh position={[0, 7.5, 0]} material={creamStoneMaterial} receiveShadow={settings.shadows} castShadow={castGeneralShadow}>
           <boxGeometry args={[12.8, 13.5, 12.8]} />
         </mesh>
         <mesh position={[0, 7.5, 6.45]} material={clearGlassMaterial}>
@@ -107,7 +108,7 @@ export function KnowledgeDistrict({
 
         {/* Dramatic Cantilevered Glazed Pitch Cube with Teal Accent Bands */}
         <group position={[2.2, 10.5, 7.9]}>
-          <mesh material={clearGlassMaterial} castShadow>
+          <mesh material={clearGlassMaterial} castShadow={shouldCastShadow}>
             <boxGeometry args={[6.2, 4.2, 4.2]} />
           </mesh>
           <mesh material={tealAccentMaterial}>
@@ -152,12 +153,12 @@ export function KnowledgeDistrict({
       ══════════════════════════════════════════════════════════════ */}
       <group position={[-9, 0.9, 11]}>
         {/* Foundation Plinth */}
-        <mesh position={[0, 0.35, 0]} material={creamStoneMaterial} receiveShadow castShadow>
+        <mesh position={[0, 0.35, 0]} material={creamStoneMaterial} receiveShadow={settings.shadows}>
           <boxGeometry args={[15, 0.7, 12]} />
         </mesh>
 
         {/* Prototyping Hall (2 Stories, High-Bay) in Cream Stone */}
-        <mesh position={[0, 6, 0]} material={creamStoneMaterial} receiveShadow castShadow>
+        <mesh position={[0, 6, 0]} material={creamStoneMaterial} receiveShadow={settings.shadows} castShadow={castGeneralShadow}>
           <boxGeometry args={[14, 10.5, 11]} />
         </mesh>
 
@@ -295,6 +296,7 @@ export function KnowledgeDistrict({
           </mesh>
         ))}
       </group>
+      </StaticMergeGroup>
     </group>
   );
 }

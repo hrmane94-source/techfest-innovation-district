@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { useGraphicsQuality } from '../../context';
+import { StaticMergeGroup } from '../utils/StaticMergeGroup';
 import {
   warmPlazaPavingMaterial,
   plazaAccentMaterial,
@@ -57,6 +58,7 @@ export function DistrictPlaza() {
 
   return (
     <group name="central-district-plaza" position={[0, 0, 0]}>
+      <StaticMergeGroup rebuildKey={`${settings.shadowCasting}-${settings.shadows}`}>
       {/* ── 1. BASE STEPPED OCTAGONAL PODIUM DECK ── */}
       <mesh position={[0, 0.4, 0]} material={warmPlazaPavingMaterial} receiveShadow={settings.shadows}>
         <cylinderGeometry args={[23.5, 25.0, 0.8, 8]} />
@@ -389,6 +391,7 @@ export function DistrictPlaza() {
           </mesh>
         </group>
       ))}
+      </StaticMergeGroup>
     </group>
   );
 }

@@ -21,6 +21,7 @@ import {
   campusWoodBenchMaterial,
 } from '../materials';
 import { useGraphicsQuality, useDistrict } from '../../context';
+import { StaticMergeGroup } from '../utils/StaticMergeGroup';
 
 export interface AdvancedAIResearchCentreProps {
   position?: [number, number, number];
@@ -45,6 +46,7 @@ export function AdvancedAIResearchCentre({
   const { settings } = useGraphicsQuality();
   const { selectedDistrict, selectDistrict } = useDistrict();
   const shouldCastShadow = settings.shadowCasting === 'all';
+  const castGeneralShadow = settings.shadowCasting !== 'none';
   const isSelected = selectedDistrict === 'ai-center';
 
   // External aerodynamic vertical structural fins (spaced every 2.8m across 28m)
@@ -80,11 +82,13 @@ export function AdvancedAIResearchCentre({
         </group>
       )}
 
+      <StaticMergeGroup rebuildKey={`${settings.shadowCasting}-${settings.shadows}`}>
+
       {/* ══════════════════════════════════════════════════════════════
           1. FOUNDATION PODIUM & SUNKEN COURTYARD LEVEL
       ══════════════════════════════════════════════════════════════ */}
       {/* Raised Perimeter Foundation Plinth */}
-      <mesh position={[0, 0.45, 0]} material={darkTitaniumMaterial} receiveShadow castShadow>
+      <mesh position={[0, 0.45, 0]} material={darkTitaniumMaterial} receiveShadow={settings.shadows}>
         <boxGeometry args={[52, 0.9, 44]} />
       </mesh>
       {/* Brushed Platinum Coping (Strictly below podium top at 0.88) */}
@@ -97,7 +101,7 @@ export function AdvancedAIResearchCentre({
       ══════════════════════════════════════════════════════════════ */}
       <group position={[0, 0.9, -12]}>
         {/* Main 4-Story Structural Body (Cool White PBR) */}
-        <mesh position={[0, 8, 0]} material={coolWhiteMaterial} castShadow receiveShadow>
+        <mesh position={[0, 8, 0]} material={coolWhiteMaterial} castShadow={castGeneralShadow} receiveShadow={settings.shadows}>
           <boxGeometry args={[32, 15, 12]} />
         </mesh>
 
@@ -130,7 +134,7 @@ export function AdvancedAIResearchCentre({
         ))}
 
         {/* Rooftop Cantilever Cornice with Cyan Light Ribbon */}
-        <mesh position={[0, 15.8, 0]} material={titaniumStructuralMaterial} castShadow>
+        <mesh position={[0, 15.8, 0]} material={titaniumStructuralMaterial} castShadow={shouldCastShadow}>
           <boxGeometry args={[33.5, 0.8, 13.5]} />
         </mesh>
         <mesh position={[0, 16.0, 6.6]} material={cyanGlowMaterial}>
@@ -154,7 +158,7 @@ export function AdvancedAIResearchCentre({
       ══════════════════════════════════════════════════════════════ */}
       <group position={[-14, 0.9, 10]}>
         {/* 3-Story Structural Body */}
-        <mesh position={[0, 6.5, 0]} material={coolWhiteMaterial} castShadow receiveShadow>
+        <mesh position={[0, 6.5, 0]} material={coolWhiteMaterial} castShadow={castGeneralShadow} receiveShadow={settings.shadows}>
           <boxGeometry args={[12, 12, 22]} />
         </mesh>
         {/* Recessed Glazing */}
@@ -253,6 +257,7 @@ export function AdvancedAIResearchCentre({
           <boxGeometry args={[0.6, 4.5, 0.04]} />
         </mesh>
       </group>
+      </StaticMergeGroup>
     </group>
   );
 }

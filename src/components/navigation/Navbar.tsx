@@ -88,11 +88,11 @@ export function Navbar({ onExploreClick, isExploreMode = false }: NavbarProps) {
         </button>
 
         {/* ── 2. DESKTOP NAVIGATION LINKS ── */}
-        <div className="hidden lg:flex items-center gap-1 bg-[#081120]/70 border border-white/10 rounded-full px-4 py-1.5 backdrop-blur-md shadow-[0_4px_24px_rgba(0,0,0,0.4)]">
+        <div className="hidden xl:flex items-center gap-0.5 xl:gap-1 bg-[#081120]/70 border border-white/10 rounded-full px-2.5 xl:px-4 py-1.5 backdrop-blur-md shadow-[0_4px_24px_rgba(0,0,0,0.4)] shrink-0">
           <button
             type="button"
             onClick={resetToOverview}
-            className={`px-3.5 py-1 rounded-full text-xs font-medium transition-all cursor-pointer ${
+            className={`px-2.5 xl:px-3.5 py-1 rounded-full text-xs font-medium transition-all cursor-pointer whitespace-nowrap ${
               selectedDistrict === 'overview'
                 ? 'bg-white/15 text-white shadow-sm'
                 : 'text-[#94A3B8] hover:text-white'
@@ -106,7 +106,7 @@ export function Navbar({ onExploreClick, isExploreMode = false }: NavbarProps) {
             <button
               type="button"
               onClick={() => setDistrictsDropdownOpen((prev) => !prev)}
-              className={`flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-medium transition-all cursor-pointer ${
+              className={`flex items-center gap-1.5 px-2.5 xl:px-3.5 py-1 rounded-full text-xs font-medium transition-all cursor-pointer whitespace-nowrap ${
                 selectedDistrict !== 'overview' && selectedDistrict !== 'core'
                   ? 'bg-cyan-500/15 text-[#00E5FF] border border-cyan-500/30'
                   : 'text-[#94A3B8] hover:text-white'
@@ -215,7 +215,7 @@ export function Navbar({ onExploreClick, isExploreMode = false }: NavbarProps) {
           <button
             type="button"
             onClick={() => handleDistrictSelect('core')}
-            className={`px-3.5 py-1 rounded-full text-xs font-medium transition-all cursor-pointer ${
+            className={`px-2.5 xl:px-3.5 py-1 rounded-full text-xs font-medium transition-all cursor-pointer whitespace-nowrap ${
               selectedDistrict === 'core'
                 ? 'bg-cyan-500/15 text-[#00E5FF] border border-cyan-500/30'
                 : 'text-[#94A3B8] hover:text-white'
@@ -226,13 +226,13 @@ export function Navbar({ onExploreClick, isExploreMode = false }: NavbarProps) {
         </div>
 
         {/* ── 3. PRIMARY CTA ACTION BUTTONS ── */}
-        <div className="hidden sm:flex items-center gap-3">
+        <div className="hidden sm:flex items-center gap-2 xl:gap-3 shrink-0">
           <GraphicsQualityPill />
 
           <button
             type="button"
             onClick={() => toggleTour()}
-            className={`px-3.5 py-1.5 rounded-lg font-mono text-xs font-medium border transition-all cursor-pointer flex items-center gap-2 ${
+            className={`px-2.5 xl:px-3.5 py-1.5 rounded-lg font-mono text-[11px] xl:text-xs font-medium border transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${
               isTourActive
                 ? 'border-cyan-400 bg-cyan-500/20 text-[#00E5FF] shadow-[0_0_16px_rgba(0,229,255,0.3)]'
                 : 'border-white/15 bg-white/5 text-[#E2E8F0] hover:border-cyan-400/50 hover:text-white'
@@ -249,7 +249,7 @@ export function Navbar({ onExploreClick, isExploreMode = false }: NavbarProps) {
           <button
             type="button"
             onClick={onExploreClick}
-            className="relative group overflow-hidden px-4 py-1.5 rounded-lg bg-gradient-to-r from-blue-600 via-cyan-500 to-blue-500 font-sans text-xs font-bold text-white tracking-wider uppercase shadow-[0_0_24px_rgba(0,229,255,0.35)] transition-all duration-300 hover:shadow-[0_0_32px_rgba(0,229,255,0.6)] hover:scale-[1.02] cursor-pointer"
+            className="relative group overflow-hidden px-3 xl:px-4 py-1.5 rounded-lg bg-gradient-to-r from-blue-600 via-cyan-500 to-blue-500 font-sans text-[11px] xl:text-xs font-bold text-white tracking-wider uppercase shadow-[0_0_24px_rgba(0,229,255,0.35)] transition-all duration-300 hover:shadow-[0_0_32px_rgba(0,229,255,0.6)] hover:scale-[1.02] cursor-pointer whitespace-nowrap"
           >
             <span className="relative z-10 flex items-center gap-1.5">
               <span>EXPLORE DISTRICT</span>
@@ -261,7 +261,7 @@ export function Navbar({ onExploreClick, isExploreMode = false }: NavbarProps) {
         </div>
 
         {/* ── 4. MOBILE HAMBURGER TOGGLE ── */}
-        <div className="lg:hidden flex items-center gap-2">
+        <div className="xl:hidden flex items-center gap-2">
           <button
             type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
@@ -281,7 +281,7 @@ export function Navbar({ onExploreClick, isExploreMode = false }: NavbarProps) {
 
       {/* ── 5. MOBILE ACCORDION / DRAWER ── */}
       {mobileMenuOpen && (
-        <div className="lg:hidden mt-3 mx-4 p-4 rounded-2xl border border-white/15 bg-[#050A14]/95 backdrop-blur-2xl shadow-2xl space-y-3 animate-in fade-in slide-in-from-top-4 duration-300">
+        <div className="xl:hidden mt-3 mx-4 p-4 rounded-2xl border border-white/15 bg-[#050A14]/95 backdrop-blur-2xl shadow-2xl space-y-3 animate-in fade-in slide-in-from-top-4 duration-300">
           <div className="flex items-center justify-between pb-2 border-b border-white/10">
             <span className="font-mono text-xs font-bold text-cyan-400">NAVIGATION</span>
             <div className="flex items-center gap-2">

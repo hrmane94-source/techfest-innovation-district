@@ -24,7 +24,6 @@ import {
   hazardStripeMaterial,
   cyanGlowMaterial,
   orangeGlowMaterial,
-  CITY_COLORS,
 } from '../materials';
 import { ModelLoader } from '../models';
 import { useDistrict, useGraphicsQuality } from '../../context';
@@ -38,7 +37,7 @@ import { useDistrict, useGraphicsQuality } from '../../context';
  * DISTRICT 04: Cybersecurity Fortified Matrix (South-East) - Data Bastions & Optical Conduits
  */
 export function InnovationDistrict() {
-  const { selectedDistrict, hoveredDistrict, selectDistrict, setHoveredDistrict } = useDistrict();
+  const { selectedDistrict, selectDistrict } = useDistrict();
   const { settings } = useGraphicsQuality();
   const shouldCastShadow = settings.shadowCasting === 'all';
 
@@ -52,11 +51,9 @@ export function InnovationDistrict() {
         name="district-01-ai"
         onPointerOver={(e) => {
           e.stopPropagation();
-          setHoveredDistrict('ai');
           document.body.style.cursor = 'pointer';
         }}
         onPointerOut={() => {
-          setHoveredDistrict(null);
           document.body.style.cursor = 'auto';
         }}
         onClick={(e) => {
@@ -65,7 +62,7 @@ export function InnovationDistrict() {
         }}
       >
         {/* Interactive Holographic District Selection Ring */}
-        {(selectedDistrict === 'ai' || hoveredDistrict === 'ai') && (
+        {selectedDistrict === 'ai' && (
           <group position={[-24, 0.98, -20]}>
             <mesh rotation={[-Math.PI / 2, 0, 0]}>
               <ringGeometry args={[16.5, 17.5, 48]} />
@@ -112,7 +109,7 @@ export function InnovationDistrict() {
 
         {/* Academic Shaded Skybridge connecting AI Wings */}
         <group position={[-21.2, 11, -17.8]} rotation={[0, 0.65, 0]}>
-          <mesh material={titaniumStructuralMaterial} castShadow>
+          <mesh material={titaniumStructuralMaterial} castShadow={shouldCastShadow}>
             <boxGeometry args={[1.8, 1.6, 11]} />
           </mesh>
           <mesh position={[0, 0, 0]} material={reflectiveGlassMaterial}>
@@ -144,11 +141,9 @@ export function InnovationDistrict() {
         name="district-02-robotics"
         onPointerOver={(e) => {
           e.stopPropagation();
-          setHoveredDistrict('robotics');
           document.body.style.cursor = 'pointer';
         }}
         onPointerOut={() => {
-          setHoveredDistrict(null);
           document.body.style.cursor = 'auto';
         }}
         onClick={(e) => {
@@ -157,7 +152,7 @@ export function InnovationDistrict() {
         }}
       >
         {/* Interactive Holographic District Selection Ring */}
-        {(selectedDistrict === 'robotics' || hoveredDistrict === 'robotics') && (
+        {selectedDistrict === 'robotics' && (
           <group position={[24, 0.98, -20]}>
             <mesh rotation={[-Math.PI / 2, 0, 0]}>
               <ringGeometry args={[16.5, 17.5, 48]} />
@@ -275,22 +270,13 @@ export function InnovationDistrict() {
             <cylinderGeometry args={[0.2, 0.2, 0.1, 8]} />
           </mesh>
 
-          {/* Dedicated Rover Spot Illumination */}
-          <pointLight
-            position={[0, 3.5, 0]}
-            color={CITY_COLORS.accentOrange}
-            distance={16}
-            decay={2}
-            intensity={1.2}
-          />
-
           {/* NASA Mars 2020 Perseverance Autonomous Exploration Rover (Real-scale display, wheels flush on 0.625 plinth) */}
           <ModelLoader
             url="/models/robotics/perseverance_rover.glb"
             position={[0, 0.625, 0]}
             rotation={[0, 0.2, 0]}
             scale={1.35}
-            castShadow
+            castShadow={false}
             receiveShadow
           />
         </group>
@@ -317,7 +303,7 @@ export function InnovationDistrict() {
 
         {/* Shaded Engineering Skyway (Connects Industrial Core to Prototyping Lab) */}
         <group position={[30.5, 9.5, -15.5]} rotation={[0, -0.35, 0]}>
-          <mesh material={titaniumStructuralMaterial} castShadow>
+          <mesh material={titaniumStructuralMaterial} castShadow={shouldCastShadow}>
             <boxGeometry args={[1.9, 1.3, 9]} />
           </mesh>
           <mesh position={[0, 0.7, 0]} material={orangeGlowMaterial}>
@@ -334,11 +320,9 @@ export function InnovationDistrict() {
         name="district-03-aerospace"
         onPointerOver={(e) => {
           e.stopPropagation();
-          setHoveredDistrict('aerospace');
           document.body.style.cursor = 'pointer';
         }}
         onPointerOut={() => {
-          setHoveredDistrict(null);
           document.body.style.cursor = 'auto';
         }}
         onClick={(e) => {
@@ -347,7 +331,7 @@ export function InnovationDistrict() {
         }}
       >
         {/* Interactive Holographic District Selection Ring */}
-        {(selectedDistrict === 'aerospace' || hoveredDistrict === 'aerospace') && (
+        {selectedDistrict === 'aerospace' && (
           <group position={[-24, 0.98, 22]}>
             <mesh rotation={[-Math.PI / 2, 0, 0]}>
               <ringGeometry args={[16.5, 17.5, 48]} />
@@ -386,7 +370,7 @@ export function InnovationDistrict() {
             selectDistrict('nasa-jwst');
           }}
         >
-          <mesh position={[0, 0.4, 0]} material={darkTitaniumMaterial} receiveShadow castShadow>
+          <mesh position={[0, 0.4, 0]} material={darkTitaniumMaterial} receiveShadow={settings.shadows}>
             <cylinderGeometry args={[4.4, 5.0, 0.8, 8]} />
           </mesh>
           <mesh position={[0, 0.82, 0]} material={brushedAlloyMaterial}>
@@ -399,7 +383,7 @@ export function InnovationDistrict() {
           {/* 4 Quantum Levitation Emitter Pylons */}
           {[0, Math.PI / 2, Math.PI, (3 * Math.PI) / 2].map((ang, idx) => (
             <group key={`jwst-emitter-${idx}`} rotation={[0, ang, 0]}>
-              <mesh position={[3.3, 1.8, 0]} rotation={[0, 0, -0.25]} material={metalExoskeletonMaterial} castShadow>
+              <mesh position={[3.3, 1.8, 0]} rotation={[0, 0, -0.25]} material={metalExoskeletonMaterial} castShadow={shouldCastShadow}>
                 <boxGeometry args={[0.3, 2.2, 0.5]} />
               </mesh>
               <mesh position={[3.0, 2.8, 0]} material={cyanGlowMaterial}>
@@ -424,15 +408,6 @@ export function InnovationDistrict() {
             </mesh>
           </group>
 
-          {/* Dedicated Exhibition Spot Lighting */}
-          <pointLight
-            position={[0, 7.5, 0]}
-            color={CITY_COLORS.electricCyan}
-            distance={20}
-            decay={2}
-            intensity={1.4}
-          />
-
           {/* NASA James Webb Space Telescope Model Floating in Levitation Field */}
           <group position={[0, 4.2, 0]} rotation={[0.2, -0.65, 0.1]}>
             <ModelLoader
@@ -440,7 +415,7 @@ export function InnovationDistrict() {
               position={[0, 0, 0]}
               rotation={[0, 0, 0]}
               scale={0.28}
-              castShadow
+              castShadow={false}
               receiveShadow
             />
           </group>
@@ -475,11 +450,9 @@ export function InnovationDistrict() {
         name="district-04-cybersecurity"
         onPointerOver={(e) => {
           e.stopPropagation();
-          setHoveredDistrict('cyber');
           document.body.style.cursor = 'pointer';
         }}
         onPointerOut={() => {
-          setHoveredDistrict(null);
           document.body.style.cursor = 'auto';
         }}
         onClick={(e) => {
@@ -488,7 +461,7 @@ export function InnovationDistrict() {
         }}
       >
         {/* Interactive Holographic District Selection Ring */}
-        {(selectedDistrict === 'cyber' || hoveredDistrict === 'cyber') && (
+        {selectedDistrict === 'cyber' && (
           <group position={[24, 0.98, 22]}>
             <mesh rotation={[-Math.PI / 2, 0, 0]}>
               <ringGeometry args={[16.5, 17.5, 48]} />

@@ -44,7 +44,7 @@ export function DistrictInfoDrawer() {
   return (
     <aside
       aria-label={`${selectedDetails.title} Information Drawer`}
-      className="pointer-events-auto absolute right-3 sm:right-8 top-20 sm:top-24 bottom-20 sm:bottom-24 z-30 flex w-[calc(100vw-24px)] sm:w-[420px] flex-col overflow-hidden rounded-3xl border border-white/20 bg-[#081120]/95 p-5 sm:p-6 shadow-[0_16px_48px_rgba(0,0,0,0.7)] backdrop-blur-2xl transition-all duration-300 font-sans animate-in fade-in slide-in-from-right-6"
+      className="pointer-events-auto absolute right-3 sm:right-6 xl:right-8 top-20 xl:top-24 bottom-20 sm:bottom-24 z-30 flex w-[calc(100vw-24px)] sm:w-[340px] md:w-[360px] lg:w-[380px] xl:w-[420px] flex-col overflow-hidden rounded-3xl border border-white/20 bg-[#081120]/95 p-4 sm:p-5 xl:p-6 shadow-[0_16px_48px_rgba(0,0,0,0.7)] backdrop-blur-2xl transition-all duration-300 font-sans animate-in fade-in slide-in-from-right-6"
     >
       {/* ── 1. HEADER: BADGE, TITLE & DISMISS ── */}
       <div className="flex items-start justify-between border-b border-white/10 pb-3">

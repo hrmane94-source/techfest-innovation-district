@@ -23,7 +23,7 @@ export interface AppShellProps {
 export function AppShell({ children, canvasSlot }: AppShellProps) {
   const [isExploreMode, setIsExploreMode] = useState(false);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
-  const { resetToOverview } = useDistrict();
+  const { selectedDistrict, resetToOverview } = useDistrict();
 
   const handleEnterExplore = () => {
     setIsExploreMode(true);
@@ -103,17 +103,19 @@ export function AppShell({ children, canvasSlot }: AppShellProps) {
           {/* Spatial Campus Orientation Minimap */}
           <CampusMinimap />
 
-          {/* Return to Story Quick Switcher (Top Right floating pill) */}
-          <div className="pointer-events-auto absolute top-20 sm:top-24 right-4 sm:right-8 z-20 hidden md:block">
-            <button
-              type="button"
-              onClick={handleReturnToHero}
-              className="px-3.5 py-1.5 rounded-full border border-white/15 bg-[#081120]/85 backdrop-blur-md text-xs font-mono text-[#94A3B8] hover:text-white hover:border-cyan-400/50 transition-all cursor-pointer flex items-center gap-2 shadow-lg"
-            >
-              <span className="h-1.5 w-1.5 rounded-full bg-cyan-400" />
-              <span>RETURN TO STORY</span>
-            </button>
-          </div>
+          {/* Return to Story Quick Switcher (Top Right floating pill — hidden while Info Drawer is open) */}
+          {selectedDistrict === 'overview' && (
+            <div className="pointer-events-auto absolute top-20 xl:top-24 right-4 sm:right-6 xl:right-8 z-20 hidden md:block">
+              <button
+                type="button"
+                onClick={handleReturnToHero}
+                className="px-3.5 py-1.5 rounded-full border border-white/15 bg-[#081120]/85 backdrop-blur-md text-xs font-mono text-[#94A3B8] hover:text-white hover:border-cyan-400/50 transition-all cursor-pointer flex items-center gap-2 shadow-lg"
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-cyan-400" />
+                <span>RETURN TO STORY</span>
+              </button>
+            </div>
+          )}
         </>
       )}
 

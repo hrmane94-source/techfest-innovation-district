@@ -21,6 +21,7 @@ import {
 } from '../materials';
 import { ModelLoader } from '../models';
 import { useDistrict, useGraphicsQuality } from '../../context';
+import { StaticMergeGroup } from '../utils/StaticMergeGroup';
 
 /* =========================================================================
    1. AI DISTRICT: AI & COMPUTATIONAL SCIENCES CENTRE (CONTEMPORARY RESEARCH ACADEMY)
@@ -51,6 +52,7 @@ export function SteppedTower({
 
   return (
     <group position={position} rotation={[0, rotation, 0]}>
+      <StaticMergeGroup rebuildKey={`${settings.shadowCasting}-${settings.shadows}`}>
       {/* ── TIER 1: GROUND ATRIUM & COMPUTATIONAL RESEARCH WING ── */}
       <group position={[0, 0, 0]}>
         {/* Core Structural Mass with Cool White Architectural Cladding */}
@@ -195,6 +197,7 @@ export function SteppedTower({
           </mesh>
         </group>
       </group>
+      </StaticMergeGroup>
     </group>
   );
 }
@@ -214,6 +217,7 @@ export function IndustrialComplex({ position, rotation = 0 }: IndustrialComplexP
 
   return (
     <group position={position} rotation={[0, rotation, 0]}>
+      <StaticMergeGroup rebuildKey={`${settings.shadowCasting}-${settings.shadows}`}>
       {/* ── 1. ROBOTIC PROTOTYPING & MECHATRONICS CORE (CYLINDRICAL TANK WITH EXOSKELETON) ── */}
       <group position={[-5.5, 0, -2.5]}>
         {/* Core Cylinder Body in Cool White Architectural Cladding */}
@@ -324,11 +328,11 @@ export function IndustrialComplex({ position, rotation = 0 }: IndustrialComplexP
 
       {/* ── 3. OVERHEAD GANTRY CRANE RUNWAY & HOIST TROLLEY ── */}
       <group position={[0, 12.0, 0]}>
-        {/* Main Double Crane Rails */}
-        <mesh position={[0, 0, -1.0]} material={blueSteelMaterial} castShadow>
+        {/* Main double crane rails */}
+        <mesh position={[0, 0, -1.0]} material={blueSteelMaterial} castShadow={shouldCastShadow}>
           <boxGeometry args={[18, 0.7, 0.4]} />
         </mesh>
-        <mesh position={[0, 0, 1.0]} material={blueSteelMaterial} castShadow>
+        <mesh position={[0, 0, 1.0]} material={blueSteelMaterial} castShadow={shouldCastShadow}>
           <boxGeometry args={[18, 0.7, 0.4]} />
         </mesh>
         {/* Orange Warning Safety Rail */}
@@ -336,7 +340,7 @@ export function IndustrialComplex({ position, rotation = 0 }: IndustrialComplexP
           <boxGeometry args={[17.5, 0.1, 2.1]} />
         </mesh>
         {/* Mobile Hoist Trolley Unit */}
-        <mesh position={[2.0, -0.4, 0]} material={metalExoskeletonMaterial} castShadow>
+        <mesh position={[2.0, -0.4, 0]} material={metalExoskeletonMaterial} castShadow={shouldCastShadow}>
           <boxGeometry args={[2.2, 1.2, 2.2]} />
         </mesh>
         {/* Trolley Task Floodlights */}
@@ -344,10 +348,11 @@ export function IndustrialComplex({ position, rotation = 0 }: IndustrialComplexP
           <boxGeometry args={[1.6, 0.08, 1.6]} />
         </mesh>
         {/* Heavy Gantry Structural A-Frame Pillar */}
-        <mesh position={[8.5, -5.8, 0]} material={titaniumStructuralMaterial} castShadow>
+        <mesh position={[8.5, -5.8, 0]} material={titaniumStructuralMaterial} castShadow={shouldCastShadow}>
           <boxGeometry args={[1.2, 12.0, 1.2]} />
         </mesh>
       </group>
+      </StaticMergeGroup>
     </group>
   );
 }
@@ -368,6 +373,7 @@ export function AerospaceComplex({ position, rotation = 0 }: AerospaceComplexPro
 
   return (
     <group position={position} rotation={[0, rotation, 0]}>
+      <StaticMergeGroup rebuildKey={`${settings.shadowCasting}-${settings.shadows}`}>
       {/* ── 1. AERODYNAMIC TESTING HANGAR WITH ARCHED VAULTED ROOF ── */}
       <group position={[-2, 0, -9]}>
         {/* Main Hangar Fuselage Body in Cool White */}
@@ -405,7 +411,7 @@ export function AerospaceComplex({ position, rotation = 0 }: AerospaceComplexPro
         </mesh>
 
         {/* Giant Segmented Sliding Hangar Portal */}
-        <mesh position={[9.9, 5.0, 0]} material={coolWhiteMaterial} castShadow>
+        <mesh position={[9.9, 5.0, 0]} material={coolWhiteMaterial} castShadow={shouldCastShadow}>
           <boxGeometry args={[0.35, 8.5, 6.5]} />
         </mesh>
         <mesh position={[10.15, 9.4, 0]} material={architecturalCyanMaterial}>
@@ -415,9 +421,9 @@ export function AerospaceComplex({ position, rotation = 0 }: AerospaceComplexPro
 
       {/* ── 2. FLIGHT OPERATIONS OBSERVATION TOWER (CANTED GLASS CAB - ACADEMIC 24M) ── */}
       <group position={[12.0, 0, -8.5]}>
-        {/* Tapered Slender Mast in Cool White (Smooth 24-segment curvature) */}
-        <mesh position={[0, 11.5, 0]} material={coolWhiteMaterial} castShadow>
-          <cylinderGeometry args={[1.0, 2.0, 23, 24]} />
+        {/* Tapered Slender Mast in Cool White */}
+        <mesh position={[0, 11.5, 0]} material={coolWhiteMaterial} castShadow={castGeneralShadow}>
+          <cylinderGeometry args={[1.0, 2.0, 23, 16]} />
         </mesh>
         {/* Vertical Navigational Lighting Conduits */}
         <mesh position={[0, 11.5, 1.1]} material={architecturalCyanMaterial}>
@@ -446,6 +452,7 @@ export function AerospaceComplex({ position, rotation = 0 }: AerospaceComplexPro
           <sphereGeometry args={[0.25, 8, 8]} />
         </mesh>
       </group>
+      </StaticMergeGroup>
 
       {/* ── 3. STEERABLE DEEP-SPACE GROUND STATION (NASA 70-Meter DSN Dish) ── */}
       <group
@@ -463,8 +470,8 @@ export function AerospaceComplex({ position, rotation = 0 }: AerospaceComplexPro
         }}
       >
         {/* Concrete Public Observation Terrace */}
-        <mesh position={[0, 0.15, 0]} material={precastConcreteMaterial} castShadow receiveShadow>
-          <cylinderGeometry args={[4.4, 4.6, 0.3, 24]} />
+        <mesh position={[0, 0.15, 0]} material={precastConcreteMaterial} receiveShadow={settings.shadows}>
+          <cylinderGeometry args={[4.4, 4.6, 0.3, 18]} />
         </mesh>
         {/* Terrace Perimeter Safety Railing (Horizontal) */}
         <mesh position={[0, 0.34, 0]} rotation={[-Math.PI / 2, 0, 0]} material={metalExoskeletonMaterial}>
@@ -489,7 +496,7 @@ export function AerospaceComplex({ position, rotation = 0 }: AerospaceComplexPro
         </group>
 
         {/* Heavy Reinforced Architectural Pedestal Base */}
-        <mesh position={[0, 2.0, 0]} material={precastConcreteMaterial} castShadow receiveShadow>
+        <mesh position={[0, 2.0, 0]} material={precastConcreteMaterial} castShadow={castGeneralShadow} receiveShadow={settings.shadows}>
           <cylinderGeometry args={[2.4, 3.0, 4.0, 16]} />
         </mesh>
         {/* Azimuth Rotation Turntable Ring */}
@@ -510,8 +517,8 @@ export function AerospaceComplex({ position, rotation = 0 }: AerospaceComplexPro
           position={[0, 4.4, 0]}
           rotation={[-0.25, 0.35, 0]}
           scale={0.07}
-          castShadow
-          receiveShadow
+          castShadow={shouldCastShadow}
+          receiveShadow={settings.shadows}
           fallback={
             <group position={[0, 7.5, 0]} rotation={[0.5, -0.4, 0]}>
               <mesh material={metalExoskeletonMaterial}>
@@ -549,6 +556,7 @@ export function CybersecurityComplex({
 
   return (
     <group position={position} rotation={[0, rotation, 0]}>
+      <StaticMergeGroup rebuildKey={`${settings.shadowCasting}-${settings.shadows}`}>
       {/* ── 1. DIGITAL INFRASTRUCTURE RESEARCH PAVILION (3-STORY ACADEMIC WING) ── */}
       <group position={[-2.5, 0, 0]}>
         {/* Level 1-2 Base Academic Block with Architectural Cool White */}
@@ -564,7 +572,7 @@ export function CybersecurityComplex({
         </mesh>
 
         {/* Level 3 Cryptographic Research Upper Floor */}
-        <mesh position={[0, 12.5, 0]} rotation={[0, Math.PI / 4, 0]} material={coolWhiteMaterial} castShadow>
+        <mesh position={[0, 12.5, 0]} rotation={[0, Math.PI / 4, 0]} material={coolWhiteMaterial} castShadow={castGeneralShadow}>
           <boxGeometry args={[9.0, 7.0, 9.0]} />
         </mesh>
 
@@ -584,14 +592,14 @@ export function CybersecurityComplex({
         ))}
 
         {/* Angular Geometric Penthouse Cap */}
-        <mesh position={[0, 16.5, 0]} rotation={[0, Math.PI / 4, 0]} material={darkTitaniumMaterial} castShadow>
+        <mesh position={[0, 16.5, 0]} rotation={[0, Math.PI / 4, 0]} material={darkTitaniumMaterial} castShadow={shouldCastShadow}>
           <cylinderGeometry args={[2.0, 5.0, 1.8, 4]} />
         </mesh>
       </group>
 
       {/* ── 2. DATA SCIENCE & NETWORKS WING ── */}
       <group position={[7.5, 0, -4.0]}>
-        <mesh position={[0, 7.0, 0]} material={coolWhiteMaterial} castShadow receiveShadow>
+        <mesh position={[0, 7.0, 0]} material={coolWhiteMaterial} castShadow={castGeneralShadow} receiveShadow={settings.shadows}>
           <boxGeometry args={[5.2, 14, 6.0]} />
         </mesh>
         {/* Recessed Deep Blue Window Inset */}
@@ -599,7 +607,7 @@ export function CybersecurityComplex({
           <boxGeometry args={[4.4, 12.0, 0.08]} />
         </mesh>
         {/* Angular Solar Slanted Roof */}
-        <mesh position={[0, 14.5, 0]} rotation={[0.35, 0, 0]} material={darkTitaniumMaterial} castShadow>
+        <mesh position={[0, 14.5, 0]} rotation={[0.35, 0, 0]} material={darkTitaniumMaterial} castShadow={shouldCastShadow}>
           <boxGeometry args={[5.4, 1.6, 6.2]} />
         </mesh>
         {/* Vertical High-Speed Optical Bus Channel */}
@@ -614,7 +622,7 @@ export function CybersecurityComplex({
 
       {/* ── 3. CAMPUS OPTICAL COMMUNICATIONS NODE ── */}
       <group position={[7.0, 0, 6.0]}>
-        <mesh position={[0, 3.8, 0]} material={titaniumStructuralMaterial} castShadow>
+        <mesh position={[0, 3.8, 0]} material={titaniumStructuralMaterial} castShadow={shouldCastShadow}>
           <boxGeometry args={[1.4, 7.6, 1.4]} />
         </mesh>
         <mesh position={[0, 7.9, 0]} material={cyanGlowMaterial}>
@@ -625,6 +633,7 @@ export function CybersecurityComplex({
           <boxGeometry args={[0.08, 0.08, 10.6]} />
         </mesh>
       </group>
+      </StaticMergeGroup>
     </group>
   );
 }

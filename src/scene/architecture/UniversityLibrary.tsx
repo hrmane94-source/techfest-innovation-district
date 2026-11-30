@@ -13,6 +13,7 @@ import {
   warmGlowMaterial,
 } from '../materials';
 import { useGraphicsQuality } from '../../context';
+import { StaticMergeGroup } from '../utils/StaticMergeGroup';
 
 export interface UniversityLibraryProps {
   position?: [number, number, number];
@@ -43,6 +44,7 @@ export function UniversityLibrary({
 
   return (
     <group name="university-central-library" position={position} rotation={[0, rotation, 0]}>
+      <StaticMergeGroup rebuildKey={`${settings.shadowCasting}-${settings.shadows}`}>
       {/* ── 1. GROUND FLOOR: TRANSPARENT READING ATRIUM & STUDY COMMONS ── */}
       <group name="library-ground-atrium">
         {/* Continuous Double-Height Glass Curtain Wall with Vertical Mullions */}
@@ -202,6 +204,7 @@ export function UniversityLibrary({
           <boxGeometry args={[width * 0.32, 1.5, depth * 0.45]} />
         </mesh>
       </group>
+      </StaticMergeGroup>
     </group>
   );
 }

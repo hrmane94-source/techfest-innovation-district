@@ -22,7 +22,16 @@ import {
   treeBarkMaterial,
   floweringLavenderMaterial,
 } from '../materials';
+import {
+  InstancedBoxes,
+  InstancedCylinders,
+  InstancedSpheres,
+  type BoxInstanceItem,
+  type CylinderInstanceItem,
+  type SphereInstanceItem,
+} from '../utils/InstancedPrimitives';
 import { useGraphicsQuality, useDistrict } from '../../context';
+import { StaticMergeGroup } from '../utils/StaticMergeGroup';
 
 export interface TechfestConventionCentreProps {
   position?: [number, number, number];
@@ -48,19 +57,50 @@ export function TechfestConventionCentre({
   const { settings } = useGraphicsQuality();
   const { selectedDistrict, selectDistrict } = useDistrict();
   const shouldCastShadow = settings.shadowCasting === 'all';
+  const castGeneralShadow = settings.shadowCasting !== 'none';
   const isSelected = selectedDistrict === 'convention';
 
-  // Exhibition entrance structural mullions (aligned cleanly across 40m glass atrium)
-  const facadeMullions = useMemo(
-    () => [-18, -12, -6, 0, 6, 12, 18],
-    []
-  );
+  const batchedExpo = useMemo(() => {
+    const mullions: BoxInstanceItem[] = [];
+    const cyanStrips: BoxInstanceItem[] = [];
+    const poleMasts: CylinderInstanceItem[] = [];
+    const foliagePrimary: SphereInstanceItem[] = [];
+    const foliageSecondary: SphereInstanceItem[] = [];
+    const treeTrunks: CylinderInstanceItem[] = [];
 
-  // Plaza ceremonial flagpoles
-  const flagpoles = useMemo(
-    () => [-20, -12, -4, 4, 12, 20],
-    []
-  );
+    [-18, -12, -6, 0, 6, 12, 18].forEach((mx) => {
+      mullions.push({ pos: [mx, 7.8, 9.8], size: [0.35, 14.2, 0.9] });
+      cyanStrips.push({ pos: [mx, 7.8, 10.28], size: [0.08, 14.0, 0.04] });
+    });
+
+    [-20, -12, -4, 4, 12, 20].forEach((fx) => {
+      poleMasts.push({ pos: [fx, 5.05, 51], radius: 0.075, height: 10 });
+      cyanStrips.push({ pos: [fx + 0.7, 9.25, 51], size: [1.4, 0.8, 0.02] });
+    });
+
+    [
+      [-18, 16],
+      [-6, 16],
+      [6, 16],
+      [18, 16],
+    ].forEach(([ex, ez]) => {
+      [-1.9, 1.9].forEach((bx) => {
+        [-1.9, 1.9].forEach((bz) => {
+          cyanStrips.push({ pos: [ex + bx, 0.81, 30 + ez + bz], size: [0.2, 0.06, 0.2] });
+        });
+      });
+    });
+
+    [-34, 34].forEach((gx) => {
+      [-16, -6, 6, 16].forEach((tz) => {
+        treeTrunks.push({ pos: [gx, 2.1, 10 + tz], radius: 0.21, height: 3.2 });
+        foliagePrimary.push({ pos: [gx, 4.3, 10 + tz], radius: 1.6 });
+        foliageSecondary.push({ pos: [gx + 0.4, 3.7, 10 + tz + 0.3], radius: 1.2 });
+      });
+    });
+
+    return { mullions, cyanStrips, poleMasts, treeTrunks, foliagePrimary, foliageSecondary };
+  }, []);
 
   // Outdoor technology exhibition display plinths
   const expoPlinths = useMemo(
@@ -100,11 +140,13 @@ export function TechfestConventionCentre({
         </group>
       )}
 
+      <StaticMergeGroup rebuildKey={`${settings.shadowCasting}-${settings.shadows}`}>
+
       {/* ══════════════════════════════════════════════════════════════
           1. FOUNDATION PODIUM & MULTI-TIER ARRIVAL FORECOURT
       ══════════════════════════════════════════════════════════════ */}
       {/* Heavy Architectural Podium Foundation */}
-      <mesh position={[0, 0.45, 0]} material={darkTitaniumMaterial} receiveShadow castShadow>
+      <mesh position={[0, 0.45, 0]} material={darkTitaniumMaterial} receiveShadow={settings.shadows}>
         <boxGeometry args={[72, 0.9, 38]} />
       </mesh>
       {/* Brushed Platinum Coping Trim (Strictly below top at 0.88) */}
@@ -113,18 +155,18 @@ export function TechfestConventionCentre({
       </mesh>
 
       {/* Grand Entrance Arrival Steps (South Elevation) */}
-      <mesh position={[0, 0.45, 20.2]} material={sandstoneMaterial} receiveShadow>
+      <mesh position={[0, 0.45, 20.2]} material={sandstoneMaterial} receiveShadow={settings.shadows}>
         <boxGeometry args={[36, 0.88, 3.2]} />
       </mesh>
-      <mesh position={[0, 0.22, 22.4]} material={warmPlazaPavingMaterial} receiveShadow>
+      <mesh position={[0, 0.22, 22.4]} material={warmPlazaPavingMaterial} receiveShadow={settings.shadows}>
         <boxGeometry args={[42, 0.44, 2.0]} />
       </mesh>
 
       {/* ══════════════════════════════════════════════════════════════
           2. GRAND EXHIBITION HALL CORE & ATRIUM
       ══════════════════════════════════════════════════════════════ */}
-      {/* Main Structural Enclosure (Pearl White Concrete, 42m width abuts wings flush at ±21) */}
-      <mesh position={[0, 8.5, -4]} material={pearlWhiteConcreteMaterial} castShadow receiveShadow>
+      {/* Main Structural Enclosure */}
+      <mesh position={[0, 8.5, -4]} material={pearlWhiteConcreteMaterial} castShadow={castGeneralShadow} receiveShadow={settings.shadows}>
         <boxGeometry args={[42, 15.2, 26]} />
       </mesh>
 
@@ -141,17 +183,13 @@ export function TechfestConventionCentre({
         <boxGeometry args={[42, 0.5, 8]} />
       </mesh>
 
-      {/* Expressed Structural Titanium Mullions (Vertical Facade Fins) */}
-      {facadeMullions.map((mx, idx) => (
-        <group key={`mullion-${idx}`} position={[mx, 7.8, 9.8]}>
-          <mesh material={satinTitaniumMaterial} castShadow={shouldCastShadow}>
-            <boxGeometry args={[0.35, 14.2, 0.9]} />
-          </mesh>
-          <mesh position={[0, 0, 0.48]} material={cyanGlowMaterial}>
-            <boxGeometry args={[0.08, 14.0, 0.04]} />
-          </mesh>
-        </group>
-      ))}
+      {/* Instanced Mullions, Cyan Strips, Flagpoles & Perimeter Trees */}
+      <InstancedBoxes items={batchedExpo.mullions} material={satinTitaniumMaterial} castShadow={shouldCastShadow} />
+      <InstancedBoxes items={batchedExpo.cyanStrips} material={cyanGlowMaterial} />
+      <InstancedCylinders items={batchedExpo.poleMasts} material={brushedAlloyMaterial} segments={8} castShadow={shouldCastShadow} />
+      <InstancedCylinders items={batchedExpo.treeTrunks} material={treeBarkMaterial} segments={8} castShadow={shouldCastShadow} />
+      <InstancedSpheres items={batchedExpo.foliagePrimary} material={naturalFoliagePrimaryMaterial} castShadow={shouldCastShadow} />
+      <InstancedSpheres items={batchedExpo.foliageSecondary} material={naturalFoliageSecondaryMaterial} castShadow={shouldCastShadow} />
 
       {/* Heavy Fluted Portico Entrance Columns */}
       {[-16, -8, 8, 16].map((cx, idx) => (
@@ -161,19 +199,16 @@ export function TechfestConventionCentre({
           material={brushedAlloyMaterial}
           castShadow={shouldCastShadow}
         >
-          <cylinderGeometry args={[0.45, 0.55, 13.0, 16]} />
+          <cylinderGeometry args={[0.45, 0.55, 13.0, 12]} />
         </mesh>
       ))}
 
-      {/* ══════════════════════════════════════════════════════════════
-          3. DISTINCTIVE SWEEPING AERODYNAMIC ROOF & CANOPY
-      ══════════════════════════════════════════════════════════════ */}
       {/* Primary Sweeping Cantilever Roof Space-Frame */}
-      <mesh position={[0, 16.8, 1.5]} material={titaniumStructuralMaterial} castShadow>
+      <mesh position={[0, 16.8, 1.5]} material={titaniumStructuralMaterial} castShadow={castGeneralShadow}>
         <boxGeometry args={[52, 1.4, 34]} />
       </mesh>
-      {/* Roof Front Cantilever Extension (Projects 6m over forecourt) */}
-      <mesh position={[0, 16.5, 19.5]} material={satinTitaniumMaterial} castShadow>
+      {/* Roof Front Cantilever Extension */}
+      <mesh position={[0, 16.5, 19.5]} material={satinTitaniumMaterial} castShadow={shouldCastShadow}>
         <boxGeometry args={[46, 0.9, 5]} />
       </mesh>
       {/* Under-Canopy Warm Luminescent Soffit Inset */}
@@ -204,10 +239,9 @@ export function TechfestConventionCentre({
       ══════════════════════════════════════════════════════════════ */}
       {/* West Keynote Auditorium Wing */}
       <group position={[-28, 0.9, -4]}>
-        <mesh position={[0, 4.5, 0]} material={pearlWhiteConcreteMaterial} castShadow receiveShadow>
+        <mesh position={[0, 4.5, 0]} material={pearlWhiteConcreteMaterial} castShadow={castGeneralShadow} receiveShadow={settings.shadows}>
           <boxGeometry args={[14, 8.2, 18]} />
         </mesh>
-        {/* Louver Screens */}
         <mesh position={[-7.1, 4.5, 0]} material={louverAlloyMaterial}>
           <boxGeometry args={[0.3, 7.8, 16]} />
         </mesh>
@@ -216,9 +250,9 @@ export function TechfestConventionCentre({
         </mesh>
       </group>
 
-      {/* East Technology Demo Wing (Flush abutting Main Hall at x=21) */}
+      {/* East Technology Demo Wing */}
       <group position={[28, 0.9, -4]}>
-        <mesh position={[0, 4.5, 0]} material={pearlWhiteConcreteMaterial} castShadow receiveShadow>
+        <mesh position={[0, 4.5, 0]} material={pearlWhiteConcreteMaterial} castShadow={castGeneralShadow} receiveShadow={settings.shadows}>
           <boxGeometry args={[14, 8.2, 18]} />
         </mesh>
         {/* Glazed Corner Showroom Projecting Cleanly South-East */}
@@ -262,75 +296,36 @@ export function TechfestConventionCentre({
         </group>
       ))}
 
-      {/* Ceremonial Flagpoles with Techfest Pennants */}
-      {flagpoles.map((fx, idx) => (
-        <group key={`flagpole-${idx}`} position={[fx, 0.05, 51]}>
-          {/* Stainless Pole Mast */}
-          <mesh position={[0, 5, 0]} material={brushedAlloyMaterial} castShadow={shouldCastShadow}>
-            <cylinderGeometry args={[0.06, 0.09, 10, 8]} />
-          </mesh>
-          {/* Techfest Cyan Pennant */}
-          <mesh position={[0.7, 9.2, 0]} material={cyanGlowMaterial}>
-            <boxGeometry args={[1.4, 0.8, 0.02]} />
-          </mesh>
-        </group>
-      ))}
-
       {/* Outdoor Large-Scale Tech Expo Plinths */}
       {expoPlinths.map(([ex, ez], idx) => (
         <group key={`expo-plinth-${idx}`} position={[ex, 0.05, 30 + ez]}>
-          {/* Raised Plinth Bed */}
-          <mesh position={[0, 0.35, 0]} material={darkTitaniumMaterial} receiveShadow castShadow>
+          <mesh position={[0, 0.35, 0]} material={darkTitaniumMaterial} receiveShadow={settings.shadows}>
             <boxGeometry args={[4.2, 0.65, 4.2]} />
           </mesh>
           <mesh position={[0, 0.7, 0]} material={softSilverMaterial}>
             <boxGeometry args={[4.4, 0.08, 4.4]} />
           </mesh>
-          {/* Cyan Corner Light Beads */}
-          {[-1.9, 1.9].map((bx) =>
-            [-1.9, 1.9].map((bz) => (
-              <mesh key={`bead-${bx}-${bz}`} position={[bx, 0.76, bz]} material={cyanGlowMaterial}>
-                <boxGeometry args={[0.2, 0.06, 0.2]} />
-              </mesh>
-            ))
-          )}
-          {/* Interactive Technology Prototype Sculpture */}
           <mesh position={[0, 1.6, 0]} material={satinTitaniumMaterial} castShadow={shouldCastShadow}>
             <octahedronGeometry args={[0.75, 0]} />
           </mesh>
         </group>
       ))}
 
-      {/* Landscaped Green Perimeter & Tree Clusters */}
+      {/* Landscaped Green Perimeter Bases */}
       {[-34, 34].map((gx, idx) => (
         <group key={`green-perimeter-${idx}`} position={[gx, 0.1, 10]}>
-          <mesh material={campusLawnMaterial} receiveShadow>
+          <mesh material={campusLawnMaterial} receiveShadow={settings.shadows}>
             <boxGeometry args={[8, 0.2, 44]} />
           </mesh>
-          {/* Precast Planter Border */}
           <mesh position={[0, 0.15, 0]} material={softSilverMaterial}>
             <boxGeometry args={[8.4, 0.12, 44.4]} />
           </mesh>
-          {/* Perimeter Trees */}
-          {[-16, -6, 6, 16].map((tz, tIdx) => (
-            <group key={`tree-${tIdx}`} position={[0, 0.2, tz]}>
-              <mesh position={[0, 1.8, 0]} material={treeBarkMaterial} castShadow={shouldCastShadow}>
-                <cylinderGeometry args={[0.15, 0.28, 3.2, 8]} />
-              </mesh>
-              <mesh position={[0, 4.0, 0]} material={naturalFoliagePrimaryMaterial} castShadow={shouldCastShadow}>
-                <sphereGeometry args={[1.6, 16, 14]} />
-              </mesh>
-              <mesh position={[0.4, 3.4, 0.3]} material={naturalFoliageSecondaryMaterial} castShadow={shouldCastShadow}>
-                <sphereGeometry args={[1.2, 14, 12]} />
-              </mesh>
-            </group>
-          ))}
-          {/* Lavender Floral Strips */}
           <mesh position={[0, 0.25, 0]} material={floweringLavenderMaterial}>
             <boxGeometry args={[2.5, 0.15, 38]} />
           </mesh>
         </group>
       ))}
+      </StaticMergeGroup>
     </group>
   );
 }

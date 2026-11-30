@@ -24,6 +24,26 @@ export interface CitySceneProps {
   className?: string;
 }
 
+const INITIAL_CAMERA = {
+  position: [142, 168, 162] as [number, number, number],
+  fov: 50,
+  near: 0.5,
+  far: 1200,
+};
+
+const GL_CONFIG = {
+  antialias: true,
+  alpha: false,
+  powerPreference: 'high-performance' as const,
+  stencil: false,
+  depth: true,
+  toneMapping: THREE.ACESFilmicToneMapping,
+  toneMappingExposure: 1.40,
+};
+
+const SHADOW_MAP_CONFIG = { type: THREE.PCFSoftShadowMap };
+const DEFAULT_CAMERA_TARGET: [number, number, number] = [0, 20, 0];
+
 /**
  * CityScene — Master React Three Fiber 3D Canvas with Adaptive Graphics Tiers
  */
@@ -33,22 +53,9 @@ export function CityScene({ className }: CitySceneProps) {
   return (
     <div className={`relative w-full h-full overflow-hidden ${className ?? ''}`}>
       <Canvas
-        shadows={settings.shadows ? { type: THREE.PCFSoftShadowMap } : false}
-        camera={{
-          position: [142, 168, 162],
-          fov: 50,
-          near: 0.5,
-          far: 1200,
-        }}
-        gl={{
-          antialias: true,
-          alpha: false,
-          powerPreference: 'high-performance',
-          stencil: false,
-          depth: true,
-          toneMapping: THREE.ACESFilmicToneMapping,
-          toneMappingExposure: 1.40,
-        }}
+        shadows={settings.shadows ? SHADOW_MAP_CONFIG : false}
+        camera={INITIAL_CAMERA}
+        gl={GL_CONFIG}
         dpr={settings.dpr}
         onCreated={({ gl }) => {
           gl.toneMapping = THREE.ACESFilmicToneMapping;
@@ -69,7 +76,7 @@ export function CityScene({ className }: CitySceneProps) {
           <CityLighting />
 
           {/* Wide-Angle Aerial/Isometric Camera Rig */}
-          <CityCamera target={[0, 20, 0]} />
+          <CityCamera target={DEFAULT_CAMERA_TARGET} />
 
           {/* City Foundations & Ground Podiums */}
           <CityGround />

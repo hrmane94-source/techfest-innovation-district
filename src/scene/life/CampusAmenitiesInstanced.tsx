@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import { useGraphicsQuality } from '../../context';
@@ -11,6 +11,14 @@ import {
   whiteGlowMaterial,
   clearGlassMaterial,
 } from '../materials';
+import {
+  InstancedBoxes,
+  InstancedCylinders,
+  type BoxInstanceItem,
+  type CylinderInstanceItem,
+} from '../utils/InstancedPrimitives';
+
+const monumentStripMaterial = new THREE.MeshBasicMaterial({ color: '#ffffff' });
 
 // District entrance monuments: position [x, y, z], rotation, color, grounded on exact terrain/podium height
 const DISTRICT_MONUMENTS: Array<{ pos: [number, number, number]; rotY: number; color: string; label: string }> = [
@@ -75,6 +83,68 @@ export function CampusAmenitiesInstanced() {
     });
   });
 
+  const batchedAmenities = useMemo(() => {
+    const darkBoxes: BoxInstanceItem[] = [];
+    const titaniumBoxes: BoxInstanceItem[] = [];
+    const glowStrips: BoxInstanceItem[] = [];
+    const whiteBeacons: BoxInstanceItem[] = [];
+    const cyanStrips: BoxInstanceItem[] = [];
+    const alloyRacks: BoxInstanceItem[] = [];
+    const exoFrames: BoxInstanceItem[] = [];
+    const bikeWheels: CylinderInstanceItem[] = [];
+
+    DISTRICT_MONUMENTS.forEach((mon) => {
+      const [mx, my, mz] = mon.pos;
+      const rot: [number, number, number] = [0, mon.rotY, 0];
+      const cosR = Math.cos(mon.rotY);
+      const sinR = Math.sin(mon.rotY);
+      darkBoxes.push({ pos: [mx, my + 0.25, mz], size: [1.4, 0.5, 0.8], rot });
+      titaniumBoxes.push({ pos: [mx, my + 1.6, mz], size: [0.9, 2.2, 0.35], rot });
+      glowStrips.push({
+        pos: [mx + sinR * 0.19, my + 1.6, mz + cosR * 0.19],
+        size: [0.8, 1.9, 0.02],
+        rot,
+        color: mon.color,
+      });
+      whiteBeacons.push({ pos: [mx, my + 2.8, mz], size: [0.92, 0.08, 0.38], rot });
+    });
+
+    BICYCLE_STATIONS.forEach((station) => {
+      const [sx, sy, sz] = station.pos;
+      const rot: [number, number, number] = [0, station.rotY, 0];
+      const cosR = Math.cos(station.rotY);
+      const sinR = Math.sin(station.rotY);
+      darkBoxes.push({ pos: [sx, sy + 0.05, sz], size: [station.count * 0.9 + 0.8, 0.1, 2.2], rot });
+      cyanStrips.push({ pos: [sx, sy + 0.11, sz], size: [station.count * 0.9 + 0.6, 0.01, 0.06], rot });
+
+      for (let bIdx = 0; bIdx < station.count; bIdx++) {
+        const rx = (bIdx - (station.count - 1) / 2) * 0.9;
+        const wx = sx + cosR * rx;
+        const wz = sz - sinR * rx;
+        alloyRacks.push({ pos: [wx, sy + 0.55, wz], size: [0.06, 0.8, 0.9], rot });
+        exoFrames.push({
+          pos: [wx + cosR * 0.12, sy + 0.45, wz - sinR * 0.12],
+          size: [0.04, 0.45, 1.4],
+          rot,
+        });
+        bikeWheels.push({
+          pos: [wx + cosR * 0.12 - sinR * 0.55, sy + 0.32, wz - sinR * 0.12 - cosR * 0.55],
+          radius: 0.22,
+          height: 0.04,
+          rot,
+        });
+        bikeWheels.push({
+          pos: [wx + cosR * 0.12 + sinR * 0.55, sy + 0.32, wz - sinR * 0.12 + cosR * 0.55],
+          radius: 0.22,
+          height: 0.04,
+          rot,
+        });
+      }
+    });
+
+    return { darkBoxes, titaniumBoxes, glowStrips, whiteBeacons, cyanStrips, alloyRacks, exoFrames, bikeWheels };
+  }, []);
+
   return (
     <group name="campus-amenities-infrastructure">
       {/* ══════════════════════════════════════════════════════════════
@@ -83,26 +153,21 @@ export function CampusAmenitiesInstanced() {
       <group ref={shuttlesRef} name="autonomous-campus-shuttles">
         {Array.from({ length: SHUTTLE_COUNT }).map((_, idx) => (
           <group key={`shuttle-pod-${idx}`}>
-            {/* Aerodynamic Pod Chassis */}
             <mesh position={[0, 0.45, 0]} material={pearlWhiteMaterialFallback} castShadow={shouldCastShadow}>
               <boxGeometry args={[1.8, 0.9, 3.6]} />
             </mesh>
-            {/* Panoramic Wrap-Around Glass Cockpit */}
             <mesh position={[0, 0.65, 0]} material={clearGlassMaterial}>
               <boxGeometry args={[1.75, 0.6, 3.2]} />
             </mesh>
-            {/* Lower Chassis / Battery Tray (bottom sits cleanly on asphalt) */}
             <mesh position={[0, 0.125, 0]} material={darkTitaniumMaterial}>
               <boxGeometry args={[1.85, 0.25, 3.7]} />
             </mesh>
-            {/* Cyan Luminous Autonomous Sensor Stripe */}
             <mesh position={[0, 0.5, 1.82]} material={cyanGlowMaterial}>
               <boxGeometry args={[1.4, 0.08, 0.05]} />
             </mesh>
             <mesh position={[0, 0.5, -1.82]} material={cyanGlowMaterial}>
               <boxGeometry args={[1.4, 0.08, 0.05]} />
             </mesh>
-            {/* Rooftop Autonomous LiDAR Puck */}
             <mesh position={[0, 1.05, 0.8]} material={darkTitaniumMaterial}>
               <cylinderGeometry args={[0.15, 0.15, 0.18, 12]} />
             </mesh>
@@ -114,77 +179,16 @@ export function CampusAmenitiesInstanced() {
       </group>
 
       {/* ══════════════════════════════════════════════════════════════
-          2. DISTRICT IDENTITY MONUMENTS & TOTEMS (Flush Grounding)
+          2 & 3. INSTANCED MONUMENTS & BICYCLE STATIONS (276 -> 8 Draw Calls)
       ══════════════════════════════════════════════════════════════ */}
-      <group name="district-identity-monuments">
-        {DISTRICT_MONUMENTS.map((mon, idx) => (
-          <group
-            key={`district-monument-${idx}`}
-            position={mon.pos}
-            rotation={[0, mon.rotY, 0]}
-          >
-            {/* Heavy Base Plinth seated flush on terrain/podium */}
-            <mesh position={[0, 0.25, 0]} material={darkTitaniumMaterial} receiveShadow>
-              <boxGeometry args={[1.4, 0.5, 0.8]} />
-            </mesh>
-            {/* Obelisk Body */}
-            <mesh position={[0, 1.6, 0]} material={titaniumStructuralMaterial} castShadow={shouldCastShadow}>
-              <boxGeometry args={[0.9, 2.2, 0.35]} />
-            </mesh>
-            {/* Illuminated District Color Edge Strip */}
-            <mesh position={[0, 1.6, 0.19]}>
-              <boxGeometry args={[0.8, 1.9, 0.02]} />
-              <meshBasicMaterial color={mon.color} />
-            </mesh>
-            {/* Status Beacon Top */}
-            <mesh position={[0, 2.8, 0]} material={whiteGlowMaterial}>
-              <boxGeometry args={[0.92, 0.08, 0.38]} />
-            </mesh>
-          </group>
-        ))}
-      </group>
-
-      {/* ══════════════════════════════════════════════════════════════
-          3. BICYCLE PARKING STATIONS WITH PARKED BIKES (Flush Grounding)
-      ══════════════════════════════════════════════════════════════ */}
-      <group name="bicycle-parking-stations">
-        {BICYCLE_STATIONS.map((station, sIdx) => (
-          <group
-            key={`bike-station-${sIdx}`}
-            position={station.pos}
-            rotation={[0, station.rotY, 0]}
-          >
-            {/* Station Concrete Pad */}
-            <mesh position={[0, 0.05, 0]} material={darkTitaniumMaterial} receiveShadow>
-              <boxGeometry args={[station.count * 0.9 + 0.8, 0.1, 2.2]} />
-            </mesh>
-            <mesh position={[0, 0.11, 0]} material={cyanGlowMaterial}>
-              <boxGeometry args={[station.count * 0.9 + 0.6, 0.01, 0.06]} />
-            </mesh>
-
-            {/* Inverted-U Bicycle Racks & Bikes */}
-            {Array.from({ length: station.count }).map((_, bIdx) => {
-              const rx = (bIdx - (station.count - 1) / 2) * 0.9;
-              return (
-                <group key={`bike-rack-${sIdx}-${bIdx}`} position={[rx, 0.1, 0]}>
-                  <mesh position={[0, 0.45, 0]} material={brushedAlloyMaterial}>
-                    <boxGeometry args={[0.06, 0.8, 0.9]} />
-                  </mesh>
-                  <mesh position={[0.12, 0.35, 0]} material={metalExoskeletonMaterial}>
-                    <boxGeometry args={[0.04, 0.45, 1.4]} />
-                  </mesh>
-                  <mesh position={[0.12, 0.22, -0.55]} material={darkTitaniumMaterial}>
-                    <cylinderGeometry args={[0.22, 0.22, 0.04, 12]} />
-                  </mesh>
-                  <mesh position={[0.12, 0.22, 0.55]} material={darkTitaniumMaterial}>
-                    <cylinderGeometry args={[0.22, 0.22, 0.04, 12]} />
-                  </mesh>
-                </group>
-              );
-            })}
-          </group>
-        ))}
-      </group>
+      <InstancedBoxes items={batchedAmenities.darkBoxes} material={darkTitaniumMaterial} receiveShadow={settings.shadows} />
+      <InstancedBoxes items={batchedAmenities.titaniumBoxes} material={titaniumStructuralMaterial} castShadow={shouldCastShadow} />
+      <InstancedBoxes items={batchedAmenities.glowStrips} material={monumentStripMaterial} />
+      <InstancedBoxes items={batchedAmenities.whiteBeacons} material={whiteGlowMaterial} />
+      <InstancedBoxes items={batchedAmenities.cyanStrips} material={cyanGlowMaterial} />
+      <InstancedBoxes items={batchedAmenities.alloyRacks} material={brushedAlloyMaterial} />
+      <InstancedBoxes items={batchedAmenities.exoFrames} material={metalExoskeletonMaterial} />
+      <InstancedCylinders items={batchedAmenities.bikeWheels} material={darkTitaniumMaterial} segments={8} />
     </group>
   );
 }

@@ -8,22 +8,22 @@ const DEPT_CYCLE: DistrictId[] = ['ai', 'robotics', 'aerospace', 'cyber', 'libra
 
 export function DistrictProvider({ children }: { children: ReactNode }) {
   const [selectedDistrict, setSelectedDistrict] = useState<DistrictId>('overview');
-  const [hoveredDistrict, setHoveredDistrict] = useState<DistrictId | null>(null);
   const [isTourActive, setIsTourActive] = useState(false);
-  const [isTransitioning, setIsTransitioning] = useState(false);
 
   const selectedDetails = useMemo(() => DISTRICT_DATA[selectedDistrict], [selectedDistrict]);
 
   const selectDistrict = useCallback((id: DistrictId) => {
     setSelectedDistrict(id);
-    setIsTransitioning(true);
   }, []);
 
   const resetToOverview = useCallback(() => {
     setSelectedDistrict('overview');
     setIsTourActive(false);
-    setIsTransitioning(true);
   }, []);
+
+  // Hover & transition setters kept no-op for context stability so 15+ 3D districts never re-render on pointer hover
+  const setHoveredDistrict = useCallback(() => {}, []);
+  const setTransitioning = useCallback(() => {}, []);
 
   const tourStep = useMemo(
     () => DISTRICT_ORDER.indexOf(selectedDistrict),
@@ -35,22 +35,18 @@ export function DistrictProvider({ children }: { children: ReactNode }) {
       const nasaIdx = NASA_CYCLE.indexOf(selectedDistrict);
       if (nasaIdx !== -1) {
         setSelectedDistrict(NASA_CYCLE[(nasaIdx + 1) % NASA_CYCLE.length]);
-        setIsTransitioning(true);
         return;
       }
       const deptIdx = DEPT_CYCLE.indexOf(selectedDistrict);
       if (deptIdx !== -1) {
         setSelectedDistrict(DEPT_CYCLE[(deptIdx + 1) % DEPT_CYCLE.length]);
-        setIsTransitioning(true);
         return;
       }
       setSelectedDistrict(DISTRICT_ORDER[1]);
-      setIsTransitioning(true);
       return;
     }
     const nextIdx = (tourStep + 1) % DISTRICT_ORDER.length;
     setSelectedDistrict(DISTRICT_ORDER[nextIdx]);
-    setIsTransitioning(true);
   }, [tourStep, selectedDistrict]);
 
   const prevDistrict = useCallback(() => {
@@ -58,22 +54,18 @@ export function DistrictProvider({ children }: { children: ReactNode }) {
       const nasaIdx = NASA_CYCLE.indexOf(selectedDistrict);
       if (nasaIdx !== -1) {
         setSelectedDistrict(NASA_CYCLE[(nasaIdx - 1 + NASA_CYCLE.length) % NASA_CYCLE.length]);
-        setIsTransitioning(true);
         return;
       }
       const deptIdx = DEPT_CYCLE.indexOf(selectedDistrict);
       if (deptIdx !== -1) {
         setSelectedDistrict(DEPT_CYCLE[(deptIdx - 1 + DEPT_CYCLE.length) % DEPT_CYCLE.length]);
-        setIsTransitioning(true);
         return;
       }
       setSelectedDistrict(DISTRICT_ORDER[DISTRICT_ORDER.length - 1]);
-      setIsTransitioning(true);
       return;
     }
     const prevIdx = (tourStep - 1 + DISTRICT_ORDER.length) % DISTRICT_ORDER.length;
     setSelectedDistrict(DISTRICT_ORDER[prevIdx]);
-    setIsTransitioning(true);
   }, [tourStep, selectedDistrict]);
 
   const toggleTour = useCallback((active?: boolean) => {
@@ -81,17 +73,16 @@ export function DistrictProvider({ children }: { children: ReactNode }) {
     setIsTourActive(nextVal);
     if (nextVal && selectedDistrict === 'overview') {
       setSelectedDistrict('core');
-      setIsTransitioning(true);
     }
   }, [isTourActive, selectedDistrict]);
 
   const value = useMemo(
     () => ({
       selectedDistrict,
-      hoveredDistrict,
+      hoveredDistrict: null,
       selectedDetails,
       isTourActive,
-      isTransitioning,
+      isTransitioning: false,
       tourStep,
       selectDistrict,
       setHoveredDistrict,
@@ -99,20 +90,20 @@ export function DistrictProvider({ children }: { children: ReactNode }) {
       nextDistrict,
       prevDistrict,
       toggleTour,
-      setTransitioning: setIsTransitioning,
+      setTransitioning,
     }),
     [
       selectedDistrict,
-      hoveredDistrict,
       selectedDetails,
       isTourActive,
-      isTransitioning,
       tourStep,
       selectDistrict,
+      setHoveredDistrict,
       resetToOverview,
       nextDistrict,
       prevDistrict,
       toggleTour,
+      setTransitioning,
     ]
   );
 

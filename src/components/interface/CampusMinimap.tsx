@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useDistrict } from '../../context';
 import type { DistrictId } from '../../types/district';
 
@@ -32,8 +32,20 @@ const MINIMAP_NODES: MinimapNode[] = [
  * Accurately represents the 460m x 460m campus footprint, ring roads, and master plan nodes.
  */
 export function CampusMinimap() {
-  const [isExpanded, setIsExpanded] = useState(true);
+  const [isExpanded, setIsExpanded] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 640 : true
+  );
   const { selectedDistrict, selectDistrict, resetToOverview } = useDistrict();
+
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth < 640) {
+        setIsExpanded(false);
+      }
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   // Map 3D coordinates [-230..230] to SVG viewBox [0..180]
   // Center is (90, 90). North (-Z) is UP (smaller V).
@@ -50,7 +62,7 @@ export function CampusMinimap() {
       className={`pointer-events-auto fixed z-30 font-sans transition-all duration-300 ${
         isDrawerOpen
           ? 'bottom-5 right-8 hidden xl:block'
-          : 'bottom-20 sm:bottom-8 right-3 sm:right-8'
+          : 'bottom-24 sm:bottom-7 right-3 sm:right-6 xl:right-8'
       }`}
     >
       <div className="rounded-2xl border border-white/15 bg-[#050A14]/92 backdrop-blur-2xl p-2.5 sm:p-3 shadow-[0_8px_32px_rgba(0,0,0,0.65)]">

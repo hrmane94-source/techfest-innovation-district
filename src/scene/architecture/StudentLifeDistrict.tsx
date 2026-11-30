@@ -15,6 +15,7 @@ import {
   solarPanelMaterial,
 } from '../materials';
 import { useDistrict, useGraphicsQuality } from '../../context';
+import { StaticMergeGroup } from '../utils/StaticMergeGroup';
 
 export interface StudentLifeDistrictProps {
   position?: [number, number, number];
@@ -34,11 +35,11 @@ export function StudentLifeDistrict({
   position = [58, 0, 28],
   rotation = 0,
 }: StudentLifeDistrictProps) {
-  const { selectedDistrict, hoveredDistrict, selectDistrict, setHoveredDistrict } = useDistrict();
+  const { selectedDistrict, selectDistrict } = useDistrict();
   const { settings } = useGraphicsQuality();
   const shouldCastShadow = settings.shadowCasting === 'all';
+  const castGeneralShadow = settings.shadowCasting !== 'none';
   const isSelected = selectedDistrict === 'student-life';
-  const isHovered = hoveredDistrict === 'student-life';
 
   // Modular student balcony floors for Residential Towers
   const balconyFloors = useMemo(() => [4, 7.5, 11, 14.5, 18], []);
@@ -63,11 +64,9 @@ export function StudentLifeDistrict({
       rotation={[0, rotation, 0]}
       onPointerOver={(e) => {
         e.stopPropagation();
-        setHoveredDistrict('student-life');
         document.body.style.cursor = 'pointer';
       }}
       onPointerOut={() => {
-        setHoveredDistrict(null);
         document.body.style.cursor = 'auto';
       }}
       onClick={(e) => {
@@ -76,7 +75,7 @@ export function StudentLifeDistrict({
       }}
     >
       {/* ── SELECTION HOLOGRAPHIC RING ── */}
-      {(isSelected || isHovered) && (
+      {isSelected && (
         <group position={[0, 0.98, 0]}>
           <mesh rotation={[-Math.PI / 2, 0, 0]}>
             <ringGeometry args={[26.5, 27.5, 48]} />
@@ -97,6 +96,8 @@ export function StudentLifeDistrict({
         </group>
       )}
 
+      <StaticMergeGroup rebuildKey={`${settings.shadowCasting}-${settings.shadows}`}>
+
       {/* ══════════════════════════════════════════════════════════════
           1. STUDENT RESIDENTIAL TOWER A (NORTH DORM, 7 Stories)
           Location: [12, 0.9, -11]
@@ -104,12 +105,12 @@ export function StudentLifeDistrict({
       ══════════════════════════════════════════════════════════════ */}
       <group position={[12, 0.9, -11]}>
         {/* Foundation Plinth */}
-        <mesh position={[0, 0.35, 0]} material={warmBeigeMaterial} receiveShadow castShadow>
+        <mesh position={[0, 0.35, 0]} material={warmBeigeMaterial} receiveShadow={settings.shadows}>
           <boxGeometry args={[12.5, 0.7, 14]} />
         </mesh>
 
         {/* Main Residential Massing with Modular Floor Slab Reveals */}
-        <mesh position={[0, 11, 0]} material={warmBeigeMaterial} receiveShadow castShadow>
+        <mesh position={[0, 11, 0]} material={warmBeigeMaterial} receiveShadow={settings.shadows} castShadow={castGeneralShadow}>
           <boxGeometry args={[12.5, 20.5, 14.5]} />
         </mesh>
         {/* Expressed Horizontal Floor Slab Shadow Bands on Tower A */}
@@ -205,12 +206,12 @@ export function StudentLifeDistrict({
       ══════════════════════════════════════════════════════════════ */}
       <group position={[13, 0.9, 11]}>
         {/* Foundation Plinth */}
-        <mesh position={[0, 0.35, 0]} material={warmBeigeMaterial} receiveShadow castShadow>
+        <mesh position={[0, 0.35, 0]} material={warmBeigeMaterial} receiveShadow={settings.shadows}>
           <boxGeometry args={[12, 0.7, 14]} />
         </mesh>
 
         {/* Main Residential Massing */}
-        <mesh position={[0, 8.5, 0]} material={warmBeigeMaterial} receiveShadow castShadow>
+        <mesh position={[0, 8.5, 0]} material={warmBeigeMaterial} receiveShadow={settings.shadows} castShadow={castGeneralShadow}>
           <boxGeometry args={[10.5, 15.5, 12.5]} />
         </mesh>
 
@@ -248,7 +249,7 @@ export function StudentLifeDistrict({
       ══════════════════════════════════════════════════════════════ */}
       <group position={[-12, 0.9, -10]}>
         {/* Dining Hall Foundation */}
-        <mesh position={[0, 0.35, 0]} material={warmBeigeMaterial} receiveShadow castShadow>
+        <mesh position={[0, 0.35, 0]} material={warmBeigeMaterial} receiveShadow={settings.shadows}>
           <boxGeometry args={[14, 0.7, 12]} />
         </mesh>
 
@@ -274,7 +275,7 @@ export function StudentLifeDistrict({
         </mesh>
 
         {/* Structural Roof Slab with Sage Green Fascia */}
-        <mesh position={[0, 9.2, 0]} material={sageGreenMaterial} castShadow>
+        <mesh position={[0, 9.2, 0]} material={sageGreenMaterial} castShadow={castGeneralShadow}>
           <boxGeometry args={[14.2, 0.8, 11.8]} />
         </mesh>
         <mesh position={[0, 9.7, 0]} material={naturalTimberMaterial}>
@@ -344,7 +345,7 @@ export function StudentLifeDistrict({
       ══════════════════════════════════════════════════════════════ */}
       <group position={[-11, 0.9, 12]}>
         {/* Dynamic Angled Volume (3 Stories) in Warm Beige */}
-        <mesh position={[0, 6.5, 0]} material={warmBeigeMaterial} receiveShadow castShadow>
+        <mesh position={[0, 6.5, 0]} material={warmBeigeMaterial} receiveShadow={settings.shadows} castShadow={castGeneralShadow}>
           <boxGeometry args={[12, 11.5, 11]} />
         </mesh>
         <mesh position={[0, 6.5, 5.55]} material={warmGlazingMaterial}>
@@ -352,7 +353,7 @@ export function StudentLifeDistrict({
         </mesh>
 
         {/* Angled Architectural Feature Fin in Sage Green */}
-        <mesh position={[5.8, 6.5, 0]} rotation={[0, 0, -0.08]} material={sageGreenMaterial} castShadow>
+        <mesh position={[5.8, 6.5, 0]} rotation={[0, 0, -0.08]} material={sageGreenMaterial} castShadow={shouldCastShadow}>
           <boxGeometry args={[0.5, 13, 11.5]} />
         </mesh>
         <mesh position={[5.9, 6.5, 0]} material={naturalTimberMaterial}>
@@ -419,6 +420,7 @@ export function StudentLifeDistrict({
           </group>
         ))}
       </group>
+      </StaticMergeGroup>
     </group>
   );
 }

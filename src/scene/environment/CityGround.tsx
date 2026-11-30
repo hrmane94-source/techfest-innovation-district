@@ -24,11 +24,27 @@ import {
   floweringGoldMaterial,
   warmPlazaPavingMaterial,
 } from '../materials';
+import {
+  InstancedBoxes,
+  InstancedCylinders,
+  InstancedSpheres,
+  type BoxInstanceItem,
+  type CylinderInstanceItem,
+  type SphereInstanceItem,
+} from '../utils/InstancedPrimitives';
+import { UNIT_CONE_GEO_10, UNIT_DODECA_GEO_1 } from '../utils/unitGeometries';
 import { useDistrict, useGraphicsQuality } from '../../context';
 import type { DistrictId } from '../../types/district';
 
+const BERM_HEMISPHERE_GEO = new THREE.SphereGeometry(1, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2);
+const PLANTER_CYL_GEO = new THREE.CylinderGeometry(1.65, 1.85, 0.56, 12);
+const BENCH_TORUS_GEO = new THREE.TorusGeometry(2.15, 0.28, 7, 16);
+const BENCH_PEDESTAL_GEO = new THREE.CylinderGeometry(1.95, 1.95, 0.32, 12, 1, true);
+const PLANTER_RING_GEO = new THREE.RingGeometry(1.75, 1.85, 14);
+const PARK_MOUND_GEO = new THREE.CylinderGeometry(0.8, 1.15, 0.16, 8);
+
 /**
- * CityGround — Interconnected Futuristic University Campus Grounds (M9 Structural Integrity)
+ * CityGround — Interconnected Futuristic University Campus Grounds (M10 Instanced & Leak-Free)
  *
  * Strict Physical Elevation Hierarchy:
  * - Layer 0: Panoramic Horizon Apron (y_top = -0.04) & 460m Master Terrain Bed (y_top = 0.00)
@@ -38,7 +54,7 @@ import type { DistrictId } from '../../types/district';
  * - Layer 4: District & Research Podiums (y = 0.00..0.90, perimeter coping strictly below top at 0.86)
  */
 export function CityGround() {
-  const { selectedDistrict, hoveredDistrict } = useDistrict();
+  const { selectedDistrict } = useDistrict();
   const { settings } = useGraphicsQuality();
   const shouldCastShadow = settings.shadowCasting === 'all';
 
@@ -235,304 +251,223 @@ export function CityGround() {
     []
   );
 
+  // Precomputed batched instancing arrays (replaces 420+ individual meshes with ~18 InstancedMesh draw calls)
+  const batchedGround = useMemo(() => {
+    const boundaryCurbs: BoxInstanceItem[] = [
+      { pos: [0, -0.02, 230.2], size: [461.2, 0.18, 0.6] },
+      { pos: [0, -0.02, -230.2], size: [461.2, 0.18, 0.6] },
+      { pos: [230.2, -0.02, 0], size: [0.6, 0.18, 461.2] },
+      { pos: [-230.2, -0.02, 0], size: [0.6, 0.18, 461.2] },
+    ];
+
+    const berms: SphereInstanceItem[] = campusEarthBerms.map((b) => ({
+      pos: b.pos,
+      radius: 1,
+      scale: b.scale,
+    }));
+
+    const paverBoxes: BoxInstanceItem[] = [
+      ...secondaryGardenPaths.map((p) => ({ pos: p.pos, size: p.size, rot: [0, p.rot, 0] as const })),
+      ...campusConcourses.map((c) => ({ pos: c.pos, size: c.size, rot: [0, c.rot, 0] as const })),
+      ...campusFlowerBeds.map((f) => ({
+        pos: [f.pos[0], f.pos[1] - 0.03, f.pos[2]] as const,
+        size: [f.size[0] + 0.28, 0.12, f.size[2] + 0.28] as const,
+      })),
+    ];
+
+    const silverCurbs: BoxInstanceItem[] = [
+      ...boundaryCurbs,
+      ...campusConcourses.map((c) => ({
+        pos: [c.pos[0], c.pos[1] + c.size[1] / 2 - 0.03, c.pos[2]] as const,
+        size: [c.size[0] + 0.2, 0.04, c.size[2] + 0.2] as const,
+        rot: [0, c.rot, 0] as const,
+      })),
+      ...campusGreenLawns.map((l) => ({
+        pos: [l.pos[0], l.pos[1] - 0.02, l.pos[2]] as const,
+        size: [l.size[0] + 0.35, 0.1, l.size[2] + 0.35] as const,
+      })),
+    ];
+
+    const sandstoneRunners: BoxInstanceItem[] = campusConcourses.map((c) => ({
+      pos: [c.pos[0], c.pos[1] + c.size[1] / 2 + 0.01, c.pos[2]] as const,
+      size: [Math.max(0.25, c.size[0] - 0.8), 0.02, Math.max(0.25, Math.min(0.45, c.size[2] - 0.8))] as const,
+      rot: [0, c.rot, 0] as const,
+    }));
+
+    const greenLawns: BoxInstanceItem[] = campusGreenLawns.map((l) => ({
+      pos: l.pos,
+      size: l.size,
+    }));
+
+    const planterBases: SphereInstanceItem[] = [];
+    const soilDisks: CylinderInstanceItem[] = [];
+    const benches: SphereInstanceItem[] = [];
+    const benchPedestals: SphereInstanceItem[] = [];
+    const accentRings: SphereInstanceItem[] = [];
+    const treeTrunks: CylinderInstanceItem[] = [];
+    const foliagePrimary: SphereInstanceItem[] = [];
+    const foliageSecondary: SphereInstanceItem[] = [];
+    const foliageAccent: SphereInstanceItem[] = [];
+    const parkMounds: SphereInstanceItem[] = [];
+    const woodlandConesPrimary: SphereInstanceItem[] = [];
+    const woodlandConesSecondary: SphereInstanceItem[] = [];
+    const woodlandDodecaSecondary: SphereInstanceItem[] = [];
+    const woodlandDodecaAccent: SphereInstanceItem[] = [];
+
+    campusTreesWithBenches.forEach((pos, idx) => {
+      const s = 0.9 + ((idx * 7) % 5) * 0.06;
+      const [px, py, pz] = pos;
+      planterBases.push({ pos: [px, py + 0.28 * s, pz], radius: 1, scale: [s, s, s] });
+      soilDisks.push({ pos: [px, py + 0.54 * s, pz], radius: 1.5 * s, height: 0.08 * s });
+      benches.push({ pos: [px, py + 0.34 * s, pz], radius: 1, scale: [s, 0.28 * s, s] });
+      benchPedestals.push({ pos: [px, py + 0.16 * s, pz], radius: 1, scale: [s, s, s] });
+      accentRings.push({ pos: [px, py + 0.02 * s, pz], radius: 1, scale: [s, s, s] });
+      treeTrunks.push({ pos: [px, py + 1.5 * s, pz], radius: 0.19 * s, height: 2.6 * s });
+
+      const cy = py + 3.2 * s;
+      foliagePrimary.push({ pos: [px, cy, pz], radius: 1.35 * s });
+      foliageSecondary.push({ pos: [px + 0.55 * s, cy - 0.35 * s, pz + 0.45 * s], radius: 1.05 * s });
+      foliageSecondary.push({ pos: [px - 0.45 * s, cy + 0.45 * s, pz + 0.35 * s], radius: 0.85 * s });
+      foliageAccent.push({ pos: [px - 0.5 * s, cy - 0.25 * s, pz - 0.45 * s], radius: 0.95 * s });
+      foliageAccent.push({ pos: [px + 0.15 * s, cy + 0.95 * s, pz - 0.1 * s], radius: 0.75 * s });
+
+      [-0.85, 0, 0.85].forEach((sx, sIdx) => {
+        foliageSecondary.push({
+          pos: [px + sx * 0.9 * s, py + 0.62 * s, pz + ((sIdx % 2) - 0.5) * 0.9 * s],
+          radius: 0.26 * s,
+        });
+      });
+    });
+
+    naturalParkTrees.forEach((pos, idx) => {
+      const s = 0.95 + ((idx * 3) % 4) * 0.12;
+      const [px, py, pz] = pos;
+      parkMounds.push({ pos: [px, py + 0.08 * s, pz], radius: 1, scale: [s, s, s] });
+      treeTrunks.push({ pos: [px, py + 1.6 * s, pz], radius: 0.21 * s, height: 3.0 * s });
+      const cy = py + 3.4 * s;
+      foliagePrimary.push({ pos: [px, cy, pz], radius: 1.5 * s });
+      foliageSecondary.push({ pos: [px + 0.7 * s, cy - 0.4 * s, pz + 0.4 * s], radius: 1.15 * s });
+      foliageAccent.push({ pos: [px - 0.6 * s, cy - 0.3 * s, pz - 0.5 * s], radius: 1.05 * s });
+      foliageAccent.push({ pos: [px + 0.2 * s, cy + 0.85 * s, pz + 0.2 * s], radius: 0.85 * s });
+    });
+
+    perimeterWoodlandTrees.forEach((pos, idx) => {
+      const s = 1.25 + ((idx * 5) % 4) * 0.18;
+      const [px, py, pz] = pos;
+      parkMounds.push({ pos: [px, py + 0.1 * s, pz], radius: 1.25 * s, scale: [1, 1.25, 1] });
+      treeTrunks.push({ pos: [px, py + 2.2 * s, pz], radius: 0.26 * s, height: 4.2 * s });
+      if (idx % 2 === 0) {
+        woodlandConesPrimary.push({ pos: [px, py + 5.0 * s, pz], radius: 1, scale: [1.2 * s, 5.5 * s, 1.2 * s] });
+        woodlandConesSecondary.push({ pos: [px, py + 4.2 * s, pz], radius: 1, scale: [1.4 * s, 4.5 * s, 1.4 * s] });
+      } else {
+        woodlandDodecaSecondary.push({ pos: [px, py + 4.6 * s, pz], radius: 2.0 * s });
+        woodlandDodecaAccent.push({ pos: [px + 0.6 * s, py + 5.4 * s, pz + 0.4 * s], radius: 1.4 * s });
+      }
+    });
+
+    return {
+      berms,
+      paverBoxes,
+      silverCurbs,
+      sandstoneRunners,
+      greenLawns,
+      planterBases,
+      soilDisks,
+      benches,
+      benchPedestals,
+      accentRings,
+      treeTrunks,
+      foliagePrimary,
+      foliageSecondary,
+      foliageAccent,
+      parkMounds,
+      woodlandConesPrimary,
+      woodlandConesSecondary,
+      woodlandDodecaSecondary,
+      woodlandDodecaAccent,
+    };
+  }, [
+    campusEarthBerms,
+    secondaryGardenPaths,
+    campusConcourses,
+    campusFlowerBeds,
+    campusGreenLawns,
+    campusTreesWithBenches,
+    naturalParkTrees,
+    perimeterWoodlandTrees,
+  ]);
+
   return (
     <group name="city-ground">
       {/* ── 1. UNIFIED CAMPUS GROUND HIERARCHY (ZERO DUPLICATE/COPLANAR PLANES) ── */}
-      {/* Master 460m x 460m Campus Terrain Bed (top = 0.00, bottom = -1.20) */}
-      <mesh position={[0, -0.6, 0]} material={groundBaseMaterial} receiveShadow>
+      <mesh position={[0, -0.6, 0]} material={groundBaseMaterial} receiveShadow={settings.shadows}>
         <boxGeometry args={[460, 1.2, 460]} />
       </mesh>
 
-      {/* Subtle Campus Architectural Boundary Curb Framing the 460m Square */}
-      <mesh position={[0, -0.02, 230.2]} material={softSilverMaterial} receiveShadow>
-        <boxGeometry args={[461.2, 0.18, 0.6]} />
-      </mesh>
-      <mesh position={[0, -0.02, -230.2]} material={softSilverMaterial} receiveShadow>
-        <boxGeometry args={[461.2, 0.18, 0.6]} />
-      </mesh>
-      <mesh position={[230.2, -0.02, 0]} material={softSilverMaterial} receiveShadow>
-        <boxGeometry args={[0.6, 0.18, 461.2]} />
-      </mesh>
-      <mesh position={[-230.2, -0.02, 0]} material={softSilverMaterial} receiveShadow>
-        <boxGeometry args={[0.6, 0.18, 461.2]} />
+      {/* Vast Panoramic Outer Landscape Horizon Disk */}
+      <mesh position={[0, -0.64, 0]} material={campusLawnMaterial} receiveShadow={settings.shadows}>
+        <cylinderGeometry args={[520, 560, 1.2, 48]} />
       </mesh>
 
-      {/* Vast Panoramic Outer Landscape Horizon Disk (top = -0.04, smoothly below campus bed) */}
-      <mesh position={[0, -0.64, 0]} material={campusLawnMaterial} receiveShadow>
-        <cylinderGeometry args={[520, 560, 1.2, 64]} />
-      </mesh>
+      {/* Batched Berms, Concourses, Curbs, Paths, Runners, Lawns */}
+      <InstancedSpheres items={batchedGround.berms} material={campusLawnMaterial} geometry={BERM_HEMISPHERE_GEO} receiveShadow={settings.shadows} />
+      <InstancedBoxes items={batchedGround.paverBoxes} material={warmPlazaPavingMaterial} receiveShadow={settings.shadows} />
+      <InstancedBoxes items={batchedGround.silverCurbs} material={softSilverMaterial} receiveShadow={settings.shadows} />
+      <InstancedBoxes items={batchedGround.sandstoneRunners} material={sandstoneMaterial} receiveShadow={settings.shadows} />
+      <InstancedBoxes items={batchedGround.greenLawns} material={campusLawnMaterial} receiveShadow={settings.shadows} />
 
-      {/* ── 1B. NATURAL SCULPTED EARTH BERMS IN OPEN PARKLAND POCKETS ── */}
-      <group name="campus-earth-berms">
-        {campusEarthBerms.map((berm, bIdx) => (
-          <mesh
-            key={`earth-berm-${bIdx}`}
-            position={[berm.pos[0], berm.pos[1], berm.pos[2]]}
-            scale={[berm.scale[0], berm.scale[1], berm.scale[2]]}
-            rotation={[0, berm.rot, 0]}
-            material={campusLawnMaterial}
-            receiveShadow
-          >
-            <sphereGeometry args={[1, 20, 14, 0, Math.PI * 2, 0, Math.PI / 2]} />
-          </mesh>
-        ))}
-      </group>
-
-      {/* ── 1C. SECONDARY CURVED GARDEN PATHWAYS ── */}
-      <group name="secondary-garden-paths">
-        {secondaryGardenPaths.map((path, pIdx) => (
-          <mesh
-            key={`garden-path-${pIdx}`}
-            position={[path.pos[0], path.pos[1], path.pos[2]]}
-            rotation={[0, path.rot, 0]}
-            material={warmPlazaPavingMaterial}
-            receiveShadow
-          >
-            <boxGeometry args={[path.size[0], path.size[1], path.size[2]]} />
-          </mesh>
-        ))}
-      </group>
-
-      {/* ── 2. NON-OVERLAPPING DISTRICT PODIUMS WITH STEPPED COPING BELOW DECK TOP ── */}
+      {/* ── 2. NON-OVERLAPPING DISTRICT PODIUMS (Leak-free borders) ── */}
       {districtPlatforms.map((plat) => {
         const isActive = selectedDistrict === plat.districtId;
-        const isHovered = hoveredDistrict === plat.districtId;
-
         return (
           <group key={plat.id} position={[plat.pos[0], plat.pos[1], plat.pos[2]]}>
-            {/* Main platform slab (top at +0.45 -> world Y = 0.90) */}
-            <mesh material={plat.mat} receiveShadow castShadow>
+            <mesh material={plat.mat} receiveShadow={settings.shadows}>
               <boxGeometry args={[plat.size[0], plat.size[1], plat.size[2]]} />
             </mesh>
-
-            {/* Lower Stepped Plinth Skirt & Reveal (strictly below deck top: top = +0.42 < +0.45) */}
-            <mesh
-              position={[0, plat.size[1] / 2 - 0.08, 0]}
-              material={plat.borderMat}
-              receiveShadow
-            >
+            <mesh position={[0, plat.size[1] / 2 - 0.08, 0]} material={plat.borderMat} receiveShadow={settings.shadows}>
               <boxGeometry args={[plat.size[0] + 0.35, 0.1, plat.size[2] + 0.35]} />
             </mesh>
-            <mesh
-              position={[0, -plat.size[1] / 2 + 0.04, 0]}
-              material={softSilverMaterial}
-            >
+            <mesh position={[0, -plat.size[1] / 2 + 0.04, 0]} material={softSilverMaterial}>
               <boxGeometry args={[plat.size[0] + 0.25, 0.08, plat.size[2] + 0.25]} />
             </mesh>
-
-            {/* Perimeter edge highlight */}
-            <lineSegments position={[0, plat.size[1] / 2 + 0.01, 0]}>
-              <edgesGeometry
-                args={[new THREE.BoxGeometry(plat.size[0] + 0.04, 0.02, plat.size[2] + 0.04)]}
-              />
-              <lineBasicMaterial
-                color={isActive ? plat.color : '#60A5FA'}
-                transparent
-                opacity={isActive ? 0.95 : isHovered ? 0.75 : 0.22}
-              />
-            </lineSegments>
+            {isActive && (
+              <mesh position={[0, plat.size[1] / 2 + 0.02, 0]} material={warmGlowMaterial}>
+                <boxGeometry args={[plat.size[0] + 0.08, 0.03, plat.size[2] + 0.08]} />
+              </mesh>
+            )}
           </group>
         );
       })}
 
-      {/* ── 3. CONTINUOUS PEDESTRIAN CONCOURSES (PAVERS ON TOP, CURB REVEAL BELOW) ── */}
-      {campusConcourses.map((concourse, idx) => (
-        <group
-          key={`campus-concourse-${idx}`}
-          position={[concourse.pos[0], concourse.pos[1], concourse.pos[2]]}
-          rotation={[0, concourse.rot, 0]}
-        >
-          {/* Main Paver Surface */}
-          <mesh material={warmPlazaPavingMaterial} receiveShadow>
-            <boxGeometry args={[concourse.size[0], concourse.size[1], concourse.size[2]]} />
-          </mesh>
-          {/* Outer Curb Reveal (positioned STRICTLY BELOW top surface so pavers remain exposed) */}
-          <mesh position={[0, concourse.size[1] / 2 - 0.03, 0]} material={softSilverMaterial}>
-            <boxGeometry args={[concourse.size[0] + 0.2, 0.04, concourse.size[2] + 0.2]} />
-          </mesh>
-          {/* Sandstone Center Runner slightly proud on top */}
-          <mesh position={[0, concourse.size[1] / 2 + 0.01, 0]} material={sandstoneMaterial} receiveShadow>
-            <boxGeometry args={[Math.max(0.25, concourse.size[0] - 0.8), 0.02, Math.max(0.25, Math.min(0.45, concourse.size[2] - 0.8))]} />
-          </mesh>
-        </group>
-      ))}
-
-      {/* ── 4. COLORFUL BOTANICAL FLOWER BEDS (CURB BELOW SOIL/BLOOM TOP) ── */}
+      {/* ── 4. COLORFUL BOTANICAL FLOWER BEDS ── */}
       <group name="campus-flower-beds">
         {campusFlowerBeds.map((bed, idx) => (
-          <group key={`flower-bed-${idx}`} position={[bed.pos[0], bed.pos[1], bed.pos[2]]}>
-            {/* Retaining Stone Curb (strictly lower: Y [-0.09..+0.03]) */}
-            <mesh position={[0, -0.03, 0]} material={warmPlazaPavingMaterial} receiveShadow>
-              <boxGeometry args={[bed.size[0] + 0.28, 0.12, bed.size[2] + 0.28]} />
-            </mesh>
-            {/* Bloom Mass Proud Above Curb (Y [-0.07..+0.11]) */}
-            <mesh position={[0, 0.02, 0]} material={bed.mat} receiveShadow castShadow={shouldCastShadow}>
-              <boxGeometry args={[bed.size[0], bed.size[1], bed.size[2]]} />
-            </mesh>
-          </group>
+          <mesh
+            key={`flower-bed-${idx}`}
+            position={[bed.pos[0], bed.pos[1] + 0.02, bed.pos[2]]}
+            material={bed.mat}
+            receiveShadow={settings.shadows}
+          >
+            <boxGeometry args={[bed.size[0], bed.size[1], bed.size[2]]} />
+          </mesh>
         ))}
       </group>
 
-      {/* ── 5. CAMPUS GREEN LAWNS & COURTYARDS (CURB STRICTLY BELOW TURF TOP) ── */}
-      <group name="campus-green-lawns">
-        {campusGreenLawns.map((lawn, idx) => (
-          <group key={`campus-lawn-${idx}`} position={[lawn.pos[0], lawn.pos[1], lawn.pos[2]]}>
-            {/* Precast Border Curb (strictly lower: top is +0.03 while turf top is +0.07) */}
-            <mesh position={[0, -0.02, 0]} material={softSilverMaterial} receiveShadow>
-              <boxGeometry args={[lawn.size[0] + 0.35, 0.1, lawn.size[2] + 0.35]} />
-            </mesh>
-            {/* Green Turf Pad Proud Above Curb */}
-            <mesh material={campusLawnMaterial} receiveShadow={settings.shadows}>
-              <boxGeometry args={[lawn.size[0], lawn.size[1], lawn.size[2]]} />
-            </mesh>
-          </group>
-        ))}
-      </group>
-
-      {/* ── 6. ARCHITECTURAL PLAZA TREES, PLANTERS & SOLID HORIZONTAL BENCHES ── */}
-      <group name="campus-trees-and-commons">
-        {campusTreesWithBenches.map((pos, idx) => {
-          const treeScale = 0.9 + ((idx * 7) % 5) * 0.06;
-          return (
-            <group key={`campus-tree-node-${idx}`} position={[pos[0], pos[1], pos[2]]} scale={[treeScale, treeScale, treeScale]}>
-              {/* Precast Concrete Circular Planter Base */}
-              <mesh material={pearlWhiteMaterial} position={[0, 0.28, 0]} receiveShadow castShadow={shouldCastShadow}>
-                <cylinderGeometry args={[1.65, 1.85, 0.56, 16]} />
-              </mesh>
-              {/* Rich Potting Soil Bed */}
-              <mesh material={soilBedMaterial} position={[0, 0.54, 0]}>
-                <cylinderGeometry args={[1.5, 1.5, 0.08, 16]} />
-              </mesh>
-
-              {/* Solid 3D Circular Teak Wood Bench Seat (Horizontal Torus Ring!) */}
-              <mesh
-                material={campusWoodBenchMaterial}
-                position={[0, 0.34, 0]}
-                rotation={[Math.PI / 2, 0, 0]}
-                scale={[1, 1, 0.28]}
-                castShadow={shouldCastShadow}
-                receiveShadow
-              >
-                <torusGeometry args={[2.15, 0.28, 8, 20]} />
-              </mesh>
-              {/* Bench Support Pedestal Ring */}
-              <mesh material={softSilverMaterial} position={[0, 0.16, 0]}>
-                <cylinderGeometry args={[1.95, 1.95, 0.32, 16, 1, true]} />
-              </mesh>
-
-              {/* Natural Tree Trunk with Bark Texture */}
-              <mesh position={[0, 1.5, 0]} material={treeBarkMaterial} castShadow={shouldCastShadow}>
-                <cylinderGeometry args={[0.14, 0.24, 2.6, 8]} />
-              </mesh>
-
-              {/* Multi-Lobed Natural Botanical Canopy */}
-              <group position={[0, 3.2, 0]}>
-                <mesh material={naturalFoliagePrimaryMaterial} castShadow={shouldCastShadow}>
-                  <sphereGeometry args={[1.35, 16, 14]} />
-                </mesh>
-                <mesh position={[0.55, -0.35, 0.45]} material={naturalFoliageSecondaryMaterial} castShadow={shouldCastShadow}>
-                  <sphereGeometry args={[1.05, 14, 12]} />
-                </mesh>
-                <mesh position={[-0.5, -0.25, -0.45]} material={naturalFoliageAccentMaterial} castShadow={shouldCastShadow}>
-                  <sphereGeometry args={[0.95, 14, 12]} />
-                </mesh>
-                <mesh position={[-0.45, 0.45, 0.35]} material={naturalFoliageSecondaryMaterial} castShadow={shouldCastShadow}>
-                  <sphereGeometry args={[0.85, 12, 10]} />
-                </mesh>
-                <mesh position={[0.15, 0.95, -0.1]} material={naturalFoliageAccentMaterial} castShadow={shouldCastShadow}>
-                  <sphereGeometry args={[0.75, 12, 10]} />
-                </mesh>
-              </group>
-
-              {/* Low Evergreen Shrubs in Soil Bed */}
-              {[-0.85, 0, 0.85].map((sx, sIdx) => (
-                <mesh key={`shrub-${sIdx}`} position={[sx * 0.9, 0.62, ((sIdx % 2) - 0.5) * 0.9]} material={naturalFoliageSecondaryMaterial}>
-                  <sphereGeometry args={[0.26, 10, 8]} />
-                </mesh>
-              ))}
-
-              {/* Subtle Ground Accent Strip (Properly Oriented Horizontal) */}
-              <mesh material={warmGlowMaterial} position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-                <ringGeometry args={[1.75, 1.85, 16]} />
-              </mesh>
-            </group>
-          );
-        })}
-      </group>
-
-      {/* ── 7. NATURAL PARK & LAKESIDE FREE-STANDING TREE GROVES ── */}
-      <group name="natural-campus-park-trees">
-        {naturalParkTrees.map((pos, idx) => {
-          const pScale = 0.95 + ((idx * 3) % 4) * 0.12;
-          return (
-            <group key={`park-tree-${idx}`} position={[pos[0], pos[1], pos[2]]} scale={[pScale, pScale, pScale]}>
-              {/* Root Mound seated cleanly on ground y=0 */}
-              <mesh position={[0, 0.08, 0]} material={soilBedMaterial}>
-                <cylinderGeometry args={[0.8, 1.15, 0.16, 10]} />
-              </mesh>
-              {/* Natural Organic Trunk */}
-              <mesh position={[0, 1.6, 0]} material={treeBarkMaterial} castShadow={shouldCastShadow}>
-                <cylinderGeometry args={[0.15, 0.28, 3.0, 8]} />
-              </mesh>
-              {/* Lush Multi-Tiered Foliage Canopy */}
-              <group position={[0, 3.4, 0]}>
-                <mesh material={naturalFoliagePrimaryMaterial} castShadow={shouldCastShadow}>
-                  <sphereGeometry args={[1.5, 16, 14]} />
-                </mesh>
-                <mesh position={[0.7, -0.4, 0.4]} material={naturalFoliageSecondaryMaterial} castShadow={shouldCastShadow}>
-                  <sphereGeometry args={[1.15, 14, 12]} />
-                </mesh>
-                <mesh position={[-0.6, -0.3, -0.5]} material={naturalFoliageAccentMaterial} castShadow={shouldCastShadow}>
-                  <sphereGeometry args={[1.05, 14, 12]} />
-                </mesh>
-                <mesh position={[0.2, 0.85, 0.2]} material={naturalFoliageAccentMaterial} castShadow={shouldCastShadow}>
-                  <sphereGeometry args={[0.85, 12, 10]} />
-                </mesh>
-              </group>
-            </group>
-          );
-        })}
-      </group>
-
-      {/* ── 8. PERIMETER WOODLAND BELT & TALL SENTINEL TREES ── */}
-      <group name="perimeter-woodland-trees">
-        {perimeterWoodlandTrees.map((pos, idx) => {
-          const wScale = 1.25 + ((idx * 5) % 4) * 0.18;
-          const isColumnar = idx % 2 === 0;
-
-          return (
-            <group key={`woodland-tree-${idx}`} position={[pos[0], pos[1], pos[2]]} scale={[wScale, wScale, wScale]}>
-              {/* Root Mound seated cleanly on ground */}
-              <mesh position={[0, 0.1, 0]} material={soilBedMaterial}>
-                <cylinderGeometry args={[1.0, 1.5, 0.2, 12]} />
-              </mesh>
-              {/* Sturdy Trunk */}
-              <mesh position={[0, 2.2, 0]} material={treeBarkMaterial} castShadow={shouldCastShadow}>
-                <cylinderGeometry args={[0.18, 0.36, 4.2, 10]} />
-              </mesh>
-              {isColumnar ? (
-                <group position={[0, 5.0, 0]}>
-                  <mesh material={naturalFoliagePrimaryMaterial} castShadow={shouldCastShadow}>
-                    <coneGeometry args={[1.2, 5.5, 16]} />
-                  </mesh>
-                  <mesh position={[0, -0.8, 0]} material={naturalFoliageSecondaryMaterial} castShadow={shouldCastShadow}>
-                    <coneGeometry args={[1.4, 4.5, 16]} />
-                  </mesh>
-                </group>
-              ) : (
-                <group position={[0, 4.6, 0]}>
-                  <mesh material={naturalFoliageSecondaryMaterial} castShadow={shouldCastShadow}>
-                    <dodecahedronGeometry args={[2.0, 1]} />
-                  </mesh>
-                  <mesh position={[0.6, 0.8, 0.4]} material={naturalFoliageAccentMaterial} castShadow={shouldCastShadow}>
-                    <dodecahedronGeometry args={[1.4, 1]} />
-                  </mesh>
-                </group>
-              )}
-            </group>
-          );
-        })}
-      </group>
+      {/* ── 6–8. INSTANCED TREES, PLANTERS, BENCH RINGS & FOLIAGE (43 Trees -> 13 Draw Calls) ── */}
+      <InstancedSpheres items={batchedGround.planterBases} material={pearlWhiteMaterial} geometry={PLANTER_CYL_GEO} castShadow={shouldCastShadow} receiveShadow={settings.shadows} />
+      <InstancedCylinders items={batchedGround.soilDisks} material={soilBedMaterial} segments={12} />
+      <InstancedSpheres items={batchedGround.benches} material={campusWoodBenchMaterial} geometry={BENCH_TORUS_GEO} castShadow={shouldCastShadow} receiveShadow={settings.shadows} />
+      <InstancedSpheres items={batchedGround.benchPedestals} material={softSilverMaterial} geometry={BENCH_PEDESTAL_GEO} />
+      <InstancedSpheres items={batchedGround.accentRings} material={warmGlowMaterial} geometry={PLANTER_RING_GEO} />
+      <InstancedSpheres items={batchedGround.parkMounds} material={soilBedMaterial} geometry={PARK_MOUND_GEO} />
+      <InstancedCylinders items={batchedGround.treeTrunks} material={treeBarkMaterial} segments={8} castShadow={shouldCastShadow} />
+      <InstancedSpheres items={batchedGround.foliagePrimary} material={naturalFoliagePrimaryMaterial} castShadow={shouldCastShadow} />
+      <InstancedSpheres items={batchedGround.foliageSecondary} material={naturalFoliageSecondaryMaterial} castShadow={shouldCastShadow} />
+      <InstancedSpheres items={batchedGround.foliageAccent} material={naturalFoliageAccentMaterial} castShadow={shouldCastShadow} />
+      <InstancedSpheres items={batchedGround.woodlandConesPrimary} material={naturalFoliagePrimaryMaterial} geometry={UNIT_CONE_GEO_10} castShadow={shouldCastShadow} />
+      <InstancedSpheres items={batchedGround.woodlandConesSecondary} material={naturalFoliageSecondaryMaterial} geometry={UNIT_CONE_GEO_10} castShadow={shouldCastShadow} />
+      <InstancedSpheres items={batchedGround.woodlandDodecaSecondary} material={naturalFoliageSecondaryMaterial} geometry={UNIT_DODECA_GEO_1} castShadow={shouldCastShadow} />
+      <InstancedSpheres items={batchedGround.woodlandDodecaAccent} material={naturalFoliageAccentMaterial} geometry={UNIT_DODECA_GEO_1} castShadow={shouldCastShadow} />
     </group>
   );
 }

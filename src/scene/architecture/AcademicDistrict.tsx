@@ -18,7 +18,14 @@ import {
   treeBarkMaterial,
   naturalFoliagePrimaryMaterial,
 } from '../materials';
+import {
+  InstancedBoxes,
+  InstancedCylinders,
+  type BoxInstanceItem,
+  type CylinderInstanceItem,
+} from '../utils/InstancedPrimitives';
 import { useDistrict, useGraphicsQuality } from '../../context';
+import { StaticMergeGroup } from '../utils/StaticMergeGroup';
 
 export interface AcademicDistrictProps {
   position?: [number, number, number];
@@ -39,21 +46,44 @@ export function AcademicDistrict({
   position = [28, 0, -55],
   rotation = 0,
 }: AcademicDistrictProps) {
-  const { selectedDistrict, hoveredDistrict, selectDistrict, setHoveredDistrict } = useDistrict();
+  const { selectedDistrict, selectDistrict } = useDistrict();
   const { settings } = useGraphicsQuality();
   const shouldCastShadow = settings.shadowCasting === 'all';
+  const castGeneralShadow = settings.shadowCasting !== 'none';
   const isSelected = selectedDistrict === 'academic';
-  const isHovered = hoveredDistrict === 'academic';
 
-  // Fluted portico columns for Grand Auditorium
-  const porticoColumns = useMemo(
-    () => [-6.5, -3.9, -1.3, 1.3, 3.9, 6.5],
+  const auditoriumButtresses = useMemo<BoxInstanceItem[]>(() => {
+    const list: BoxInstanceItem[] = [];
+    [-9.2, 9.2].forEach((bx) => {
+      [-6, -2, 2, 6].forEach((bz) => {
+        list.push({ pos: [bx, 7.5, bz - 2], size: [0.7, 13.0, 1.2] });
+      });
+    });
+    return list;
+  }, []);
+
+  const foyerMullions = useMemo<BoxInstanceItem[]>(
+    () => [-6, -3, 0, 3, 6].map((mx) => ({ pos: [mx, 4.5, 9.92], size: [0.12, 7.5, 0.1] })),
     []
   );
 
-  // Exterior vertical louvers for Lecture Hall Complex
-  const louverOffsets = useMemo(
-    () => [-5.5, -4.0, -2.5, -1.0, 0.5, 2.0, 3.5, 5.0],
+  const porticoColItems = useMemo<CylinderInstanceItem[]>(
+    () => [-6.5, -3.9, -1.3, 1.3, 3.9, 6.5].map((colX) => ({ pos: [colX, 4.2, 11.5], radius: 0.27, height: 7.8 })),
+    []
+  );
+
+  const lectureLouvers = useMemo<BoxInstanceItem[]>(() => {
+    const list: BoxInstanceItem[] = [];
+    [3.5, 6.8, 10.2].forEach((yLvl) => {
+      [-5.5, -4.0, -2.5, -1.0, 0.5, 2.0, 3.5, 5.0].forEach((lvX) => {
+        list.push({ pos: [lvX, yLvl, 8.5], size: [0.10, 1.6, 0.40] });
+      });
+    });
+    return list;
+  }, []);
+
+  const engLouvers = useMemo<BoxInstanceItem[]>(
+    () => [-13, -9.5, -6, -2.5, 1, 4.5, 8, 11.5].map((lx) => ({ pos: [lx, 7.5, 6.2], size: [0.25, 13.5, 0.9] })),
     []
   );
 
@@ -64,11 +94,9 @@ export function AcademicDistrict({
       rotation={[0, rotation, 0]}
       onPointerOver={(e) => {
         e.stopPropagation();
-        setHoveredDistrict('academic');
         document.body.style.cursor = 'pointer';
       }}
       onPointerOut={() => {
-        setHoveredDistrict(null);
         document.body.style.cursor = 'auto';
       }}
       onClick={(e) => {
@@ -77,7 +105,7 @@ export function AcademicDistrict({
       }}
     >
       {/* ── SELECTION HOLOGRAPHIC RING ── */}
-      {(isSelected || isHovered) && (
+      {isSelected && (
         <group position={[0, 0.98, 0]}>
           <mesh rotation={[-Math.PI / 2, 0, 0]}>
             <ringGeometry args={[26.5, 27.5, 48]} />
@@ -98,6 +126,8 @@ export function AcademicDistrict({
         </group>
       )}
 
+      <StaticMergeGroup rebuildKey={`${settings.shadowCasting}-${settings.shadows}`}>
+
       {/* ══════════════════════════════════════════════════════════════
           1. GRAND ACADEMIC AUDITORIUM & SYMPHONIC HALL (1200 Capacity)
           Location: [6, 0.9, -4] (fits strictly inside academic-platform & Mid Ring)
@@ -105,7 +135,7 @@ export function AcademicDistrict({
       ══════════════════════════════════════════════════════════════ */}
       <group position={[6, 0.9, -4]}>
         {/* Foundation Plinth (Honed Sandstone with Expressed Reveal below top) */}
-        <mesh position={[0, 0.35, 0]} material={sandstoneMaterial} receiveShadow castShadow>
+        <mesh position={[0, 0.35, 0]} material={sandstoneMaterial} receiveShadow={settings.shadows}>
           <boxGeometry args={[22, 0.7, 25]} />
         </mesh>
         <mesh position={[0, 0.66, 0]} material={warmIvoryMaterial}>
@@ -113,7 +143,7 @@ export function AcademicDistrict({
         </mesh>
 
         {/* Sculptural Main Auditorium Body (Warm Sandstone Acoustic Envelope with Shadow Reveals) */}
-        <mesh position={[0, 7.5, -2]} material={sandstoneMaterial} receiveShadow castShadow>
+        <mesh position={[0, 7.5, -2]} material={sandstoneMaterial} receiveShadow={settings.shadows} castShadow={castGeneralShadow}>
           <boxGeometry args={[18, 13.5, 18]} />
         </mesh>
         {/* Horizontal Shadow Reveal Band dividing auditorium levels */}
@@ -121,19 +151,11 @@ export function AcademicDistrict({
           <boxGeometry args={[18.25, 0.15, 18.25]} />
         </mesh>
 
-        {/* Lateral Structural Acoustic Buttress Pylons (East & West Flanks) */}
-        {[-9.2, 9.2].map((bx, bIdx) => (
-          <group key={`aud-buttress-flank-${bIdx}`} position={[bx, 7.5, -2]}>
-            {[-6, -2, 2, 6].map((bz, zIdx) => (
-              <mesh key={`buttress-pylon-${zIdx}`} position={[0, 0, bz]} material={sandstoneMaterial} castShadow={shouldCastShadow}>
-                <boxGeometry args={[0.7, 13.0, 1.2]} />
-              </mesh>
-            ))}
-          </group>
-        ))}
+        {/* Instanced Lateral Structural Acoustic Buttress Pylons */}
+        <InstancedBoxes items={auditoriumButtresses} material={sandstoneMaterial} castShadow={shouldCastShadow} />
 
         {/* Sloped Roof Envelope with Muted Terracotta Acoustic Baffles */}
-        <mesh position={[0, 14.8, -2]} rotation={[-0.08, 0, 0]} material={terracottaMaterial} castShadow>
+        <mesh position={[0, 14.8, -2]} rotation={[-0.08, 0, 0]} material={terracottaMaterial} castShadow={shouldCastShadow}>
           <boxGeometry args={[18.6, 1.2, 18.8]} />
         </mesh>
         <mesh position={[0, 15.5, -2]} material={terracottaAccentMaterial}>
@@ -141,7 +163,7 @@ export function AcademicDistrict({
         </mesh>
 
         {/* Flytower / Stage Loft Volume (Terracotta & Sandstone Rear) */}
-        <mesh position={[0, 9.5, -9.5]} material={terracottaMaterial} receiveShadow castShadow>
+        <mesh position={[0, 9.5, -9.5]} material={terracottaMaterial} receiveShadow={settings.shadows} castShadow={castGeneralShadow}>
           <boxGeometry args={[12, 17.5, 6.5]} />
         </mesh>
         <mesh position={[0, 18.3, -9.5]} material={warmIvoryMaterial}>
@@ -156,12 +178,8 @@ export function AcademicDistrict({
         <mesh position={[0, 4.5, 8]} material={clearLobbyGlassMaterial}>
           <boxGeometry args={[16, 7.6, 3.8]} />
         </mesh>
-        {/* Foyer Vertical Mullion Frames */}
-        {[-6, -3, 0, 3, 6].map((mx, mIdx) => (
-          <mesh key={`foyer-mullion-${mIdx}`} position={[mx, 4.5, 9.92]} material={warmIvoryMaterial}>
-            <boxGeometry args={[0.12, 7.5, 0.1]} />
-          </mesh>
-        ))}
+        {/* Instanced Foyer Vertical Mullion Frames */}
+        <InstancedBoxes items={foyerMullions} material={warmIvoryMaterial} />
 
         {/* Interior Tiered Amphitheater Seating Profile (Visible through glazed foyer) */}
         <group position={[0, 3.2, 6.5]}>
@@ -177,24 +195,15 @@ export function AcademicDistrict({
         </mesh>
 
         {/* Monumental Cantilever Entrance Canopy (Terracotta with Warm Ivory Soffit) */}
-        <mesh position={[0, 8.4, 9.2]} material={terracottaMaterial} castShadow>
+        <mesh position={[0, 8.4, 9.2]} material={terracottaMaterial} castShadow={shouldCastShadow}>
           <boxGeometry args={[17.5, 0.6, 6.5]} />
         </mesh>
         <mesh position={[0, 8.1, 9.2]} material={warmIvoryMaterial}>
           <boxGeometry args={[17.2, 0.08, 6.2]} />
         </mesh>
 
-        {/* Fluted Portico Columns (Warm Ivory) */}
-        {porticoColumns.map((colX, idx) => (
-          <mesh
-            key={`auditorium-col-${idx}`}
-            position={[colX, 4.2, 11.5]}
-            material={warmIvoryMaterial}
-            castShadow={shouldCastShadow}
-          >
-            <cylinderGeometry args={[0.24, 0.30, 7.8, 12]} />
-          </mesh>
-        ))}
+        {/* Instanced Fluted Portico Columns (Warm Ivory) */}
+        <InstancedCylinders items={porticoColItems} material={warmIvoryMaterial} segments={12} castShadow={shouldCastShadow} />
 
         {/* Grand Entrance Steps (Warm Travertine Stone) */}
         <mesh position={[0, 0.35, 12.8]} material={warmPlazaPavingMaterial} receiveShadow>
@@ -230,45 +239,34 @@ export function AcademicDistrict({
       ══════════════════════════════════════════════════════════════ */}
       <group position={[-14, 0.9, 5]}>
         {/* Base Podium (Sandstone) */}
-        <mesh position={[0, 0.35, 0]} material={sandstoneMaterial} receiveShadow castShadow>
+        <mesh position={[0, 0.35, 0]} material={sandstoneMaterial} receiveShadow={settings.shadows}>
           <boxGeometry args={[16, 0.7, 18]} />
         </mesh>
 
         {/* Primary Lecture Block (3 Stories - Warm Ivory) */}
-        <mesh position={[0, 6.5, 0]} material={warmIvoryMaterial} receiveShadow castShadow>
+        <mesh position={[0, 6.5, 0]} material={warmIvoryMaterial} receiveShadow={settings.shadows} castShadow={castGeneralShadow}>
           <boxGeometry args={[14.5, 11.5, 16.5]} />
         </mesh>
 
         {/* Expressed Horizontal Floor Slabs with Shadow Reveals on all 3 levels */}
         {[4.3, 7.6, 11.0].map((sY, sIdx) => (
-          <mesh key={`slab-reveal-${sIdx}`} position={[0, sY, 0]} material={terracottaMaterial} castShadow={shouldCastShadow}>
+          <mesh key={`slab-reveal-${sIdx}`} position={[0, sY, 0]} material={terracottaMaterial}>
             <boxGeometry args={[14.9, 0.22, 16.9]} />
           </mesh>
         ))}
 
-        {/* Tiered Glazed Ribbon Windows with Terracotta Louver Sunshades */}
+        {/* Tiered Glazed Ribbon Windows + Instanced Terracotta Louver Sunshades */}
         {[3.5, 6.8, 10.2].map((yLvl, idx) => (
           <group key={`lecture-ribbon-${idx}`} position={[0, yLvl, 0]}>
-            {/* South Glazed Ribbon */}
             <mesh position={[0, 0, 8.3]} material={glassCurtainMaterial}>
               <boxGeometry args={[13.5, 1.5, 0.15]} />
             </mesh>
-            {/* North Glazed Ribbon */}
             <mesh position={[0, 0, -8.3]} material={glassCurtainMaterial}>
               <boxGeometry args={[13.5, 1.5, 0.15]} />
             </mesh>
-            {/* Terracotta Louver Sunshades on South Ribbon */}
-            {louverOffsets.map((lvX, lIdx) => (
-              <mesh
-                key={`lv-south-${idx}-${lIdx}`}
-                position={[lvX, 0, 8.5]}
-                material={terracottaAccentMaterial}
-              >
-                <boxGeometry args={[0.10, 1.6, 0.40]} />
-              </mesh>
-            ))}
           </group>
         ))}
+        <InstancedBoxes items={lectureLouvers} material={terracottaAccentMaterial} />
 
         {/* Ground Floor Entrance Colonnade & Vestibule */}
         <group position={[0, 1.8, 8.6]}>
@@ -317,49 +315,45 @@ export function AcademicDistrict({
           Identity: Warm Ivory facades, Terracotta framing, connecting Skybridge
       ══════════════════════════════════════════════════════════════ */}
       <group position={[18, 0.9, 12]}>
-        {/* Department Block A (East Wing - Warm Ivory with Terracotta cornice & pilasters) */}
+        {/* Department Block A (East Wing) */}
         <group position={[6, 8.5, 0]}>
-          <mesh material={warmIvoryMaterial} receiveShadow castShadow>
+          <mesh material={warmIvoryMaterial} receiveShadow={settings.shadows} castShadow={castGeneralShadow}>
             <boxGeometry args={[8.5, 16, 12]} />
           </mesh>
           <mesh position={[0, 0, 6.05]} material={glassCurtainMaterial}>
             <boxGeometry args={[7.2, 14, 0.15]} />
           </mesh>
-          {/* Vertical Architectural Corner Pilasters */}
           {[-4.1, 4.1].map((px, pIdx) => (
-            <mesh key={`pilaster-a-${pIdx}`} position={[px, 0, 6.08]} material={sandstoneMaterial} castShadow={shouldCastShadow}>
+            <mesh key={`pilaster-a-${pIdx}`} position={[px, 0, 6.08]} material={sandstoneMaterial}>
               <boxGeometry args={[0.4, 16, 0.25]} />
             </mesh>
           ))}
-          {/* Horizontal Terracotta Cornice & Parapet Upstand */}
           <mesh position={[0, 8.2, 0]} material={terracottaMaterial}>
             <boxGeometry args={[8.8, 0.4, 12.4]} />
           </mesh>
         </group>
 
-        {/* Department Block B (West Wing - Warm Ivory with Terracotta cornice & pilasters) */}
+        {/* Department Block B (West Wing) */}
         <group position={[-6, 8.5, 0]}>
-          <mesh material={warmIvoryMaterial} receiveShadow castShadow>
+          <mesh material={warmIvoryMaterial} receiveShadow={settings.shadows} castShadow={castGeneralShadow}>
             <boxGeometry args={[8.5, 16, 12]} />
           </mesh>
           <mesh position={[0, 0, 6.05]} material={glassCurtainMaterial}>
             <boxGeometry args={[7.2, 14, 0.15]} />
           </mesh>
-          {/* Vertical Architectural Corner Pilasters */}
           {[-4.1, 4.1].map((px, pIdx) => (
-            <mesh key={`pilaster-b-${pIdx}`} position={[px, 0, 6.08]} material={sandstoneMaterial} castShadow={shouldCastShadow}>
+            <mesh key={`pilaster-b-${pIdx}`} position={[px, 0, 6.08]} material={sandstoneMaterial}>
               <boxGeometry args={[0.4, 16, 0.25]} />
             </mesh>
           ))}
-          {/* Horizontal Terracotta Cornice & Parapet Upstand */}
           <mesh position={[0, 8.2, 0]} material={terracottaMaterial}>
             <boxGeometry args={[8.8, 0.4, 12.4]} />
           </mesh>
         </group>
 
-        {/* High-Level Glazed Academic Skybridge (Terracotta Structural Truss) */}
+        {/* High-Level Glazed Academic Skybridge */}
         <group position={[0, 11.5, 0]}>
-          <mesh material={terracottaMaterial} castShadow>
+          <mesh material={terracottaMaterial} castShadow={shouldCastShadow}>
             <boxGeometry args={[5, 3.2, 3.2]} />
           </mesh>
           <mesh position={[0, 0, 1.62]} material={clearGlassMaterial}>
@@ -427,7 +421,7 @@ export function AcademicDistrict({
         ))}
 
         {/* Central Academic Monument Totem (Terracotta & Sandstone) */}
-        <mesh position={[0, 1.8, 0]} material={terracottaMaterial} castShadow>
+        <mesh position={[0, 1.8, 0]} material={terracottaMaterial} castShadow={shouldCastShadow}>
           <cylinderGeometry args={[0.22, 0.32, 3.4, 8]} />
         </mesh>
         <mesh position={[0, 3.6, 0]} material={sandstoneMaterial}>
@@ -437,12 +431,10 @@ export function AcademicDistrict({
 
       {/* ══════════════════════════════════════════════════════════════
           5. DEPARTMENT OF APPLIED SCIENCES & ENGINEERING QUAD (Facility D)
-          Location: [57, 0, -36] relative -> World [85, 0, -90]
-          Strictly outside Mid Ring (R=96m), clear of all roads & berms
       ══════════════════════════════════════════════════════════════ */}
       <group position={[57, 0, -36]} name="applied-sciences-engineering-quad">
         {/* Main Grounded Foundation Podium (Y: 0.00 to 0.90) */}
-        <mesh position={[0, 0.45, 0]} material={sandstoneMaterial} receiveShadow castShadow>
+        <mesh position={[0, 0.45, 0]} material={sandstoneMaterial} receiveShadow={settings.shadows}>
           <boxGeometry args={[38, 0.9, 30]} />
         </mesh>
         <mesh position={[0, 0.84, 0]} material={warmIvoryMaterial}>
@@ -453,15 +445,11 @@ export function AcademicDistrict({
         <group position={[0, 0.9, 0]}>
           {/* Faculty Wing North (4 Stories) */}
           <group position={[0, 0, -6]}>
-            <mesh position={[0, 7.5, 0]} material={warmIvoryMaterial} castShadow receiveShadow>
+            <mesh position={[0, 7.5, 0]} material={warmIvoryMaterial} castShadow={castGeneralShadow} receiveShadow={settings.shadows}>
               <boxGeometry args={[32, 14.5, 12]} />
             </mesh>
-            {/* Terracotta Brise-Soleil Vertical Louver Fins */}
-            {[-13, -9.5, -6, -2.5, 1, 4.5, 8, 11.5].map((lx, idx) => (
-              <mesh key={`eng-fin-${idx}`} position={[lx, 7.5, 6.2]} material={terracottaMaterial}>
-                <boxGeometry args={[0.25, 13.5, 0.9]} />
-              </mesh>
-            ))}
+            {/* Instanced Terracotta Brise-Soleil Vertical Louver Fins */}
+            <InstancedBoxes items={engLouvers} material={terracottaMaterial} />
             {/* Continuous Window Bands */}
             <mesh position={[0, 7.5, 6.05]} material={clearGlassMaterial}>
               <boxGeometry args={[30, 12.8, 0.2]} />
@@ -474,7 +462,7 @@ export function AcademicDistrict({
 
           {/* Undergraduate Seminar Hall Pavilion (South flank) */}
           <group position={[6, 0, 8]}>
-            <mesh position={[0, 3.8, 0]} material={sandstoneMaterial} castShadow receiveShadow>
+            <mesh position={[0, 3.8, 0]} material={sandstoneMaterial} castShadow={castGeneralShadow} receiveShadow={settings.shadows}>
               <boxGeometry args={[18, 7.2, 10]} />
             </mesh>
             {/* Glazed Entrance Atrium */}
@@ -482,7 +470,7 @@ export function AcademicDistrict({
               <boxGeometry args={[14, 6.2, 0.4]} />
             </mesh>
             {/* Terracotta Overhang Canopy */}
-            <mesh position={[0, 7.6, 1]} material={terracottaMaterial} castShadow>
+            <mesh position={[0, 7.6, 1]} material={terracottaMaterial} castShadow={shouldCastShadow}>
               <boxGeometry args={[19, 0.5, 11]} />
             </mesh>
           </group>
@@ -509,6 +497,7 @@ export function AcademicDistrict({
           </group>
         </group>
       </group>
+      </StaticMergeGroup>
     </group>
   );
 }

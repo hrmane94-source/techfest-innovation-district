@@ -54,16 +54,17 @@ function detectInitialTier(): DetectedHardware {
     // Context inspection probe unavailable
   }
 
-  const isLowEndGpu =
-    /Intel.*(HD|UHD)\s?(Graphics)?\s?(4|5|6[0-2]|400|500|600|620)/i.test(renderer) ||
-    /Adreno\s?(3|4|5|61[0-2])/i.test(renderer) ||
-    /Mali-?(G3|G5[12]|T)/i.test(renderer) ||
-    /SwiftShader|Software/i.test(renderer);
-
   const isHighEndGpu =
-    /RTX|GeForce\s?(GTX\s?16|GTX\s?10[78]|20|30|40)|Radeon\s?(RX\s?5[789]|RX\s?6|RX\s?7|Vega)|Apple\s?M[1234]/i.test(
+    /RTX|GeForce\s?(GTX\s?16|GTX\s?10[78]|20|30|40|50)|Radeon\s?(RX\s?5[789]|RX\s?6|RX\s?7|RX\s?8|Vega)|Apple\s?M[12345]/i.test(
       renderer
     );
+
+  const isLowEndGpu =
+    !isHighEndGpu &&
+    (/Intel.*(UHD|Iris|HD)\s?(Graphics)?/i.test(renderer) ||
+      /Adreno\s?(3|4|5|61[0-2])/i.test(renderer) ||
+      /Mali-?(G3|G5[12]|T)/i.test(renderer) ||
+      /SwiftShader|Software/i.test(renderer));
 
   let initialTier: QualityTier;
 
@@ -109,7 +110,6 @@ export function GraphicsQualityProvider({ children }: { children: ReactNode }) {
     return mode === 'auto' ? hardware.initialTier : mode;
   });
 
-  const [currentFps, setCurrentFps] = useState<number>(60);
   const [isAutoDegraded, setIsAutoDegraded] = useState(false);
 
   // Runtime monitoring refs (pure initialization)
@@ -148,14 +148,12 @@ export function GraphicsQualityProvider({ children }: { children: ReactNode }) {
     }
   }, [hardware.initialTier]);
 
-  // Periodic FPS sampling & dynamic tier stepping (Hysteresis & Cooldown)
+  // Periodic FPS sampling & dynamic tier stepping (Hysteresis & Cooldown without re-rendering 3D tree)
   useEffect(() => {
     if (mode !== 'auto') return;
 
     const interval = setInterval(() => {
       const snap = performanceProfiler.getSnapshot();
-      setCurrentFps(snap.fps);
-
       const now = performance.now();
       const timeSinceMount = (now - mountTimeRef.current) / 1000;
       // Allow initial 8s grace period for shader compilation & asset loading
@@ -163,12 +161,12 @@ export function GraphicsQualityProvider({ children }: { children: ReactNode }) {
 
       const timeSinceLastSwitch = (now - lastTierChangeTimeRef.current) / 1000;
 
-      // Low FPS Condition (genuinely struggling: sustained < 24 FPS for 6.0s with 8s cooldown)
-      if (snap.fps < 24) {
+      // Low FPS Condition (sustained < 22 FPS for 5.5s with 8s cooldown)
+      if (snap.fps < 22) {
         lowFpsDurationRef.current += 0.5;
         highFpsDurationRef.current = 0;
 
-        if (lowFpsDurationRef.current >= 6.0 && timeSinceLastSwitch >= 8.0) {
+        if (lowFpsDurationRef.current >= 5.5 && timeSinceLastSwitch >= 8.0) {
           if (activeTierRef.current === 'high') {
             console.log('[GraphicsManager] Stepping down: high -> balanced (sustained low FPS)');
             setActiveTier('balanced');
@@ -183,12 +181,12 @@ export function GraphicsQualityProvider({ children }: { children: ReactNode }) {
             lowFpsDurationRef.current = 0;
           }
         }
-      } else if (snap.fps >= 52) {
-        // High FPS Condition (healthy recovery: sustained >= 52 FPS for 6s with 10s cooldown)
+      } else if (snap.fps >= 50) {
+        // High FPS Condition (healthy recovery: sustained >= 50 FPS for 8s with 12s cooldown)
         highFpsDurationRef.current += 0.5;
         lowFpsDurationRef.current = 0;
 
-        if (highFpsDurationRef.current >= 6.0 && timeSinceLastSwitch >= 10.0) {
+        if (highFpsDurationRef.current >= 8.0 && timeSinceLastSwitch >= 12.0) {
           if (activeTierRef.current === 'performance' && hardware.initialTier !== 'performance') {
             console.log('[GraphicsManager] Stepping up: performance -> balanced (healthy FPS recovery)');
             setActiveTier('balanced');
@@ -226,10 +224,10 @@ export function GraphicsQualityProvider({ children }: { children: ReactNode }) {
       settings,
       setMode,
       detectedHardware: hardware,
-      currentFps,
+      currentFps: 60,
       isAutoDegraded,
     };
-  }, [mode, activeTier, settings, setMode, hardware, currentFps, isAutoDegraded]);
+  }, [mode, activeTier, settings, setMode, hardware, isAutoDegraded]);
 
   return (
     <GraphicsQualityContext.Provider value={value}>

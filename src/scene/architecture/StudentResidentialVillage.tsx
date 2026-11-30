@@ -19,6 +19,7 @@ import {
   floweringGoldMaterial,
 } from '../materials';
 import { useGraphicsQuality, useDistrict } from '../../context';
+import { StaticMergeGroup } from '../utils/StaticMergeGroup';
 
 export interface StudentResidentialVillageProps {
   position?: [number, number, number];
@@ -43,6 +44,7 @@ export function StudentResidentialVillage({
   const { settings } = useGraphicsQuality();
   const { selectedDistrict, selectDistrict } = useDistrict();
   const shouldCastShadow = settings.shadowCasting === 'all';
+  const castGeneralShadow = settings.shadowCasting !== 'none';
   const isSelected = selectedDistrict === 'residential-village';
 
   // Modular student balconies for 7-story Graduate College (Floors 2 to 6)
@@ -89,10 +91,12 @@ export function StudentResidentialVillage({
         </group>
       )}
 
+      <StaticMergeGroup rebuildKey={`${settings.shadowCasting}-${settings.shadows}`}>
+
       {/* ══════════════════════════════════════════════════════════════
           1. FOUNDATION PODIUM & RESIDENTIAL BED
       ══════════════════════════════════════════════════════════════ */}
-      <mesh position={[0, 0.45, 0]} material={darkTitaniumMaterial} receiveShadow castShadow>
+      <mesh position={[0, 0.45, 0]} material={darkTitaniumMaterial} receiveShadow={settings.shadows}>
         <boxGeometry args={[56, 0.9, 48]} />
       </mesh>
       <mesh position={[0, 0.84, 0]} material={softSilverMaterial}>
@@ -101,19 +105,15 @@ export function StudentResidentialVillage({
 
       {/* ══════════════════════════════════════════════════════════════
           2. EASTGATE GRADUATE COLLEGE (7-Story Stepped Living Block)
-          Warm Beige PBR with Timber Accent Panels & Modular Balconies
       ══════════════════════════════════════════════════════════════ */}
       <group position={[-15, 0.9, -13]}>
-        {/* Main 7-Story Tower Body */}
-        <mesh position={[0, 10.5, 0]} material={warmBeigeMaterial} castShadow receiveShadow>
+        <mesh position={[0, 10.5, 0]} material={warmBeigeMaterial} castShadow={castGeneralShadow} receiveShadow={settings.shadows}>
           <boxGeometry args={[18, 21, 14]} />
         </mesh>
-
-        {/* Stepped Upper Sky-Lounge (Floor 7) */}
         <mesh position={[2, 21.5, 0]} material={warmGlazingMaterial}>
           <boxGeometry args={[12, 3.2, 12]} />
         </mesh>
-        <mesh position={[2, 23.2, 0]} material={naturalTimberMaterial} castShadow>
+        <mesh position={[2, 23.2, 0]} material={naturalTimberMaterial} castShadow={shouldCastShadow}>
           <boxGeometry args={[13, 0.4, 13]} />
         </mesh>
 
@@ -149,7 +149,7 @@ export function StudentResidentialVillage({
       ══════════════════════════════════════════════════════════════ */}
       {/* Garden Hall North (Clear of courtyard trees) */}
       <group position={[15.5, 0.9, 13]}>
-        <mesh position={[0, 7, 0]} material={warmBeigeMaterial} castShadow receiveShadow>
+        <mesh position={[0, 7, 0]} material={warmBeigeMaterial} castShadow={castGeneralShadow} receiveShadow={settings.shadows}>
           <boxGeometry args={[16, 14, 11]} />
         </mesh>
         {/* Sage Green Accent Panels */}
@@ -170,7 +170,7 @@ export function StudentResidentialVillage({
 
       {/* Garden Hall South */}
       <group position={[-14, 0.9, 14]}>
-        <mesh position={[0, 6, 0]} material={warmBeigeMaterial} castShadow receiveShadow>
+        <mesh position={[0, 6, 0]} material={warmBeigeMaterial} castShadow={castGeneralShadow} receiveShadow={settings.shadows}>
           <boxGeometry args={[16, 12, 11]} />
         </mesh>
         <mesh position={[0, 6, -5.6]} material={sageGreenMaterial}>
@@ -191,7 +191,7 @@ export function StudentResidentialVillage({
           <boxGeometry args={[14, 5.0, 9]} />
         </mesh>
         {/* Timber Roof Canopy with Overhang */}
-        <mesh position={[0, 5.2, 0]} material={naturalTimberMaterial} castShadow>
+        <mesh position={[0, 5.2, 0]} material={naturalTimberMaterial} castShadow={shouldCastShadow}>
           <boxGeometry args={[15.5, 0.45, 10.5]} />
         </mesh>
         {/* Interior Warm Cafe Glow */}
@@ -281,6 +281,7 @@ export function StudentResidentialVillage({
           <boxGeometry args={[10, 0.15, 1.0]} />
         </mesh>
       </group>
+      </StaticMergeGroup>
     </group>
   );
 }

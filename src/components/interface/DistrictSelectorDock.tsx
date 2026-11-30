@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useDistrict } from '../../context';
 import type { DistrictId } from '../../types/district';
 
@@ -9,8 +9,18 @@ export interface DistrictSelectorDockProps {
 export function DistrictSelectorDock({ visible = true }: DistrictSelectorDockProps) {
   const { selectedDistrict, selectDistrict, resetToOverview } = useDistrict();
   const [isCollapsed, setIsCollapsed] = useState(() =>
-    typeof window !== 'undefined' ? window.innerWidth < 640 : false
+    typeof window !== 'undefined' ? window.innerWidth < 1024 || window.innerHeight < 700 : false
   );
+
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth < 640) {
+        setIsCollapsed(true);
+      }
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   if (!visible) return null;
 
@@ -53,9 +63,11 @@ export function DistrictSelectorDock({ visible = true }: DistrictSelectorDockPro
   return (
     <div
       aria-label="District Switcher Dock"
-      className="pointer-events-auto absolute top-20 sm:top-24 left-4 sm:left-8 z-30 flex flex-col gap-2 max-w-[270px] sm:max-w-xs font-sans animate-in fade-in slide-in-from-left-4 duration-300"
+      className={`pointer-events-auto absolute top-20 xl:top-24 left-3 sm:left-6 xl:left-8 z-30 ${
+        selectedDistrict !== 'overview' ? 'hidden sm:flex' : 'flex'
+      } flex-col gap-2 w-[calc(100vw-24px)] max-w-[248px] md:max-w-[264px] xl:max-w-xs font-sans animate-in fade-in slide-in-from-left-4 duration-300`}
     >
-      <div className="rounded-2xl border border-white/15 bg-[#050A14]/92 backdrop-blur-2xl p-3 shadow-2xl space-y-2 max-h-[calc(100vh-140px)] overflow-y-auto">
+      <div className="rounded-2xl border border-white/15 bg-[#050A14]/92 backdrop-blur-2xl p-2.5 sm:p-3 shadow-2xl space-y-2 max-h-[calc(100vh-176px)] sm:max-h-[calc(100vh-192px)] overflow-y-auto">
         {/* Header & Overview Switch */}
         <div className="flex items-center justify-between px-1 pb-1.5 border-b border-white/10">
           <button

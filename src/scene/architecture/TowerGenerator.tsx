@@ -15,6 +15,8 @@ import {
   orangeGlowMaterial,
   warmGlowMaterial,
 } from '../materials';
+import { InstancedBoxes, type BoxInstanceItem } from '../utils/InstancedPrimitives';
+import { StaticMergeGroup } from '../utils/StaticMergeGroup';
 
 export interface ProceduralTowerConfig {
   position: [number, number, number];
@@ -65,8 +67,39 @@ export function TowerGenerator({
   const xFins = Math.max(2, Math.floor(width / 2.2));
   const zFins = Math.max(2, Math.floor(depth / 2.2));
 
+  const batchedTowerParts = useMemo(() => {
+    const lobbyCols: BoxInstanceItem[] = [];
+    [-width / 2 + 0.35, width / 2 - 0.35].forEach((cx) => {
+      [-depth / 2 + 0.35, depth / 2 - 0.35].forEach((cz) => {
+        lobbyCols.push({ pos: [cx, lobbyHeight / 2, cz], size: [0.6, lobbyHeight, 0.6] });
+      });
+    });
+
+    const floorSlabs: BoxInstanceItem[] = [];
+    const slabReveals: BoxInstanceItem[] = [];
+    for (let fIdx = 0; fIdx < floorCount; fIdx++) {
+      const slabY = fIdx * floorHeight;
+      if (slabY <= 0 || slabY >= height - lobbyHeight) continue;
+      floorSlabs.push({ pos: [0, slabY, 0], size: [width + 0.4, 0.32, depth + 0.4] });
+      slabReveals.push({ pos: [0, slabY - 0.17, 0], size: [width + 0.35, 0.04, depth + 0.35] });
+    }
+
+    const louvers: BoxInstanceItem[] = [];
+    for (let i = 0; i < xFins; i++) {
+      const fx = -width / 2 + 0.8 + (i * (width - 1.6)) / Math.max(1, xFins - 1);
+      louvers.push({ pos: [fx, (height - lobbyHeight) / 2, depth / 2 + 0.1], size: [0.08, height - lobbyHeight, 0.45] });
+    }
+    for (let i = 0; i < zFins; i++) {
+      const fz = -depth / 2 + 0.8 + (i * (depth - 1.6)) / Math.max(1, zFins - 1);
+      louvers.push({ pos: [width / 2 + 0.1, (height - lobbyHeight) / 2, fz], size: [0.45, height - lobbyHeight, 0.08] });
+    }
+
+    return { lobbyCols, floorSlabs, slabReveals, louvers };
+  }, [width, depth, height, floorCount, floorHeight, lobbyHeight, xFins, zFins]);
+
   return (
     <group position={position} rotation={[0, rotation, 0]}>
+      <StaticMergeGroup rebuildKey={`${settings.shadowCasting}-${settings.shadows}`}>
       {/* ── 1. GROUND FLOOR: TRANSPARENT LOBBY & SHADED ENTRANCE COLONNADE ── */}
       <group name="ground-lobby-and-colonnade">
         {/* Recessed Ground Floor Glass Core */}
@@ -78,20 +111,8 @@ export function TowerGenerator({
           <boxGeometry args={[width * 0.5, lobbyHeight * 0.7, depth * 0.5]} />
         </mesh>
 
-        {/* Perimeter Concrete Columns forming shaded ground colonnade */}
-        {[-width / 2 + 0.35, width / 2 - 0.35].map((cx, xIdx) =>
-          [-depth / 2 + 0.35, depth / 2 - 0.35].map((cz, zIdx) => (
-            <mesh
-              key={`lobby-col-${xIdx}-${zIdx}`}
-              position={[cx, lobbyHeight / 2, cz]}
-              material={precastConcreteMaterial}
-              castShadow={castGeneralShadow}
-              receiveShadow={settings.shadows}
-            >
-              <boxGeometry args={[0.6, lobbyHeight, 0.6]} />
-            </mesh>
-          ))
-        )}
+        {/* Instanced Perimeter Concrete Columns */}
+        <InstancedBoxes items={batchedTowerParts.lobbyCols} material={precastConcreteMaterial} castShadow={shouldCastShadow} receiveShadow={settings.shadows} />
 
         {/* Double-Height Cantilevered Entrance Canopy */}
         <group position={[0, lobbyHeight, depth / 2 + 0.8]}>
@@ -121,24 +142,9 @@ export function TowerGenerator({
           <boxGeometry args={[width - 0.6, height - lobbyHeight, depth - 0.6]} />
         </mesh>
 
-        {/* Horizontal Express Floor Slabs casting structural shadow reveals */}
-        {Array.from({ length: floorCount }).map((_, fIdx) => {
-          const slabY = fIdx * floorHeight;
-          if (slabY <= 0 || slabY >= height - lobbyHeight) return null;
-
-          return (
-            <group key={`floor-slab-${fIdx}`} position={[0, slabY, 0]}>
-              {/* Overhanging Concrete Floor Slab Edge */}
-              <mesh material={pearlWhiteMaterial} castShadow={shouldCastShadow} receiveShadow={settings.shadows}>
-                <boxGeometry args={[width + 0.4, 0.32, depth + 0.4]} />
-              </mesh>
-              {/* Subtle Slab Underside Shadow Reveal */}
-              <mesh position={[0, -0.17, 0]} material={darkTitaniumMaterial}>
-                <boxGeometry args={[width + 0.35, 0.04, depth + 0.35]} />
-              </mesh>
-            </group>
-          );
-        })}
+        {/* Instanced Horizontal Floor Slabs & Reveals */}
+        <InstancedBoxes items={batchedTowerParts.floorSlabs} material={pearlWhiteMaterial} receiveShadow={settings.shadows} />
+        <InstancedBoxes items={batchedTowerParts.slabReveals} material={darkTitaniumMaterial} />
 
         {/* Recessed Ribbon Windows with Physical Glazing Reveals (Front & Back) */}
         <mesh position={[0, (height - lobbyHeight) / 2, depth / 2 - 0.22]} material={ribbonWindowMaterial}>
@@ -164,35 +170,8 @@ export function TowerGenerator({
           <boxGeometry args={[depth - 1.0, height - lobbyHeight - 0.5, 0.1]} />
         </mesh>
 
-        {/* Vertical Architectural Sun-Shading Fins (Brise-Soleil) on Front Facade */}
-        {Array.from({ length: xFins }).map((_, i) => {
-          const fx = -width / 2 + 0.8 + (i * (width - 1.6)) / Math.max(1, xFins - 1);
-          return (
-            <mesh
-              key={`front-fin-${i}`}
-              position={[fx, (height - lobbyHeight) / 2, depth / 2 + 0.1]}
-              material={louverAlloyMaterial}
-              castShadow={shouldCastShadow}
-            >
-              <boxGeometry args={[0.08, height - lobbyHeight, 0.45]} />
-            </mesh>
-          );
-        })}
-
-        {/* Vertical Architectural Sun-Shading Fins on Flanking Side */}
-        {Array.from({ length: zFins }).map((_, i) => {
-          const fz = -depth / 2 + 0.8 + (i * (depth - 1.6)) / Math.max(1, zFins - 1);
-          return (
-            <mesh
-              key={`side-fin-${i}`}
-              position={[width / 2 + 0.1, (height - lobbyHeight) / 2, fz]}
-              material={louverAlloyMaterial}
-              castShadow={shouldCastShadow}
-            >
-              <boxGeometry args={[0.45, height - lobbyHeight, 0.08]} />
-            </mesh>
-          );
-        })}
+        {/* Instanced Vertical Architectural Sun-Shading Fins (Front + Flanking) */}
+        <InstancedBoxes items={batchedTowerParts.louvers} material={louverAlloyMaterial} />
       </group>
 
       {/* ── 3. ROOFTOP ARCHITECTURE: PARAPET, MEP PENTHOUSE & SOLAR PANELS ── */}
@@ -243,6 +222,7 @@ export function TowerGenerator({
           </group>
         )}
       </group>
+      </StaticMergeGroup>
     </group>
   );
 }

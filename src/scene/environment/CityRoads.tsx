@@ -11,6 +11,8 @@ import {
   cyanGlowMaterial,
   whiteGlowMaterial,
 } from '../materials';
+import { InstancedBoxes, type BoxInstanceItem } from '../utils/InstancedPrimitives';
+import { StaticMergeGroup } from '../utils/StaticMergeGroup';
 
 // Deterministic traffic pulse configuration across clean, unobstructed road network
 function createTrafficPulses() {
@@ -213,10 +215,26 @@ export function CityRoads() {
     trafficMeshRef.current.instanceMatrix.needsUpdate = true;
   });
 
+  const crosswalkItems = useMemo<BoxInstanceItem[]>(() => {
+    const list: BoxInstanceItem[] = [];
+    [-54, -84, 108, 174].forEach((crossZ) => {
+      [-2.2, -1.4, -0.6, 0.2, 1.0, 1.8].forEach((barX) => {
+        list.push({ pos: [barX, 0.047, crossZ], size: [0.42, 0.008, 2.8] });
+      });
+    });
+    [-112, -52, 52, 112].forEach((crossX) => {
+      [-2.2, -1.4, -0.6, 0.2, 1.0, 1.8].forEach((barZ) => {
+        list.push({ pos: [crossX, 0.047, barZ], size: [2.8, 0.008, 0.42] });
+      });
+    });
+    return list;
+  }, []);
+
   const shouldCastShadow = settings.shadowCasting === 'all';
 
   return (
     <group name="city-roads-infrastructure">
+      <StaticMergeGroup rebuildKey={`${settings.shadowCasting}-${settings.shadows}`}>
       {/* ── 1. NORTH ARTERIAL ROAD SEGMENTS (Stops cleanly clear of Pavilions, Mid Ring & Convention Centre) ── */}
       {/* Inner North Boulevard: Z [-93..-42] (Length 51m) */}
       <group position={[0, 0.02, -67.5]}>
@@ -334,26 +352,10 @@ export function CityRoads() {
       <mesh position={[0, 0.048, 0]} rotation={[-Math.PI / 2, 0, 0]} material={roadMarkingWhiteMaterial}>
         <ringGeometry args={[189.15, 189.3, 128]} />
       </mesh>
+      </StaticMergeGroup>
 
-      {/* ── 7. PEDESTRIAN ZEBRA CROSSWALKS ON OPEN ROADWAYS ── */}
-      {[-54, -84, 108, 174].map((crossZ, idx) => (
-        <group key={`crosswalk-ns-${idx}`} position={[0, 0.047, crossZ]}>
-          {[-2.2, -1.4, -0.6, 0.2, 1.0, 1.8].map((barX, bIdx) => (
-            <mesh key={`cw-bar-ns-${bIdx}`} position={[barX, 0, 0]} material={crosswalkMarkingMaterial}>
-              <boxGeometry args={[0.42, 0.008, 2.8]} />
-            </mesh>
-          ))}
-        </group>
-      ))}
-      {[-112, -52, 52, 112].map((crossX, idx) => (
-        <group key={`crosswalk-ew-${idx}`} position={[crossX, 0.047, 0]}>
-          {[-2.2, -1.4, -0.6, 0.2, 1.0, 1.8].map((barZ, bIdx) => (
-            <mesh key={`cw-bar-ew-${bIdx}`} position={[0, 0, barZ]} material={crosswalkMarkingMaterial}>
-              <boxGeometry args={[2.8, 0.008, 0.42]} />
-            </mesh>
-          ))}
-        </group>
-      ))}
+      {/* ── 7. INSTANCED PEDESTRIAN ZEBRA CROSSWALKS (48 -> 1 Draw Call) ── */}
+      <InstancedBoxes items={crosswalkItems} material={crosswalkMarkingMaterial} />
 
       {/* ── 8. BATCHED INSTANCED STREETLIGHTS (2 draw calls total) ── */}
       <StreetlightsInstanced castShadow={shouldCastShadow} />

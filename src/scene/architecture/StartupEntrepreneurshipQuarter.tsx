@@ -19,6 +19,7 @@ import {
   floweringLavenderMaterial,
 } from '../materials';
 import { useGraphicsQuality, useDistrict } from '../../context';
+import { StaticMergeGroup } from '../utils/StaticMergeGroup';
 
 export interface StartupEntrepreneurshipQuarterProps {
   position?: [number, number, number];
@@ -43,6 +44,7 @@ export function StartupEntrepreneurshipQuarter({
   const { settings } = useGraphicsQuality();
   const { selectedDistrict, selectDistrict } = useDistrict();
   const shouldCastShadow = settings.shadowCasting === 'all';
+  const castGeneralShadow = settings.shadowCasting !== 'none';
   const isSelected = selectedDistrict === 'startup-quarter';
 
   // Outdoor discussion pods
@@ -83,10 +85,12 @@ export function StartupEntrepreneurshipQuarter({
         </group>
       )}
 
+      <StaticMergeGroup rebuildKey={`${settings.shadowCasting}-${settings.shadows}`}>
+
       {/* ══════════════════════════════════════════════════════════════
           1. FOUNDATION PODIUM & PLAZA BED
       ══════════════════════════════════════════════════════════════ */}
-      <mesh position={[0, 0.45, 0]} material={darkTitaniumMaterial} receiveShadow castShadow>
+      <mesh position={[0, 0.45, 0]} material={darkTitaniumMaterial} receiveShadow={settings.shadows}>
         <boxGeometry args={[56, 0.9, 46]} />
       </mesh>
       <mesh position={[0, 0.84, 0]} material={softSilverMaterial}>
@@ -95,23 +99,19 @@ export function StartupEntrepreneurshipQuarter({
 
       {/* ══════════════════════════════════════════════════════════════
           2. TECHFEST STARTUP INCUBATOR (West Wing)
-          Cream Stone Body, Teal Accent Louvers & Cantilevered Pitch Cube
       ══════════════════════════════════════════════════════════════ */}
       <group position={[-16, 0.9, -8]}>
-        {/* Main 3-Story Incubator Block */}
-        <mesh position={[0, 6, 0]} material={creamStoneMaterial} castShadow receiveShadow>
+        <mesh position={[0, 6, 0]} material={creamStoneMaterial} castShadow={castGeneralShadow} receiveShadow={settings.shadows}>
           <boxGeometry args={[18, 12, 14]} />
         </mesh>
-        {/* Recessed Ground Floor Collaborative Glass Atrium */}
         <mesh position={[0, 2.2, 7.1]} material={clearLobbyGlassMaterial}>
           <boxGeometry args={[16, 4.2, 0.5]} />
         </mesh>
-        {/* Cantilevered Glass Pitch & Demo Cube (Projects 3m forward on Level 2/3) */}
         <group position={[3.5, 7.5, 7.5]}>
           <mesh material={clearGlassMaterial}>
             <boxGeometry args={[8.5, 5.5, 4.5]} />
           </mesh>
-          <mesh position={[0, -2.8, 0]} material={tealAccentMaterial} castShadow>
+          <mesh position={[0, -2.8, 0]} material={tealAccentMaterial} castShadow={shouldCastShadow}>
             <boxGeometry args={[8.8, 0.4, 4.8]} />
           </mesh>
           <mesh position={[0, 2.8, 0]} material={titaniumStructuralMaterial}>
@@ -142,21 +142,17 @@ export function StartupEntrepreneurshipQuarter({
           2-Story Pavilion with Blonde Wood Solar Pergola
       ══════════════════════════════════════════════════════════════ */}
       <group position={[12, 0.9, -10]}>
-        {/* Main 2-Story Structure */}
-        <mesh position={[0, 4.5, 0]} material={creamStoneMaterial} castShadow receiveShadow>
+        <mesh position={[0, 4.5, 0]} material={creamStoneMaterial} castShadow={castGeneralShadow} receiveShadow={settings.shadows}>
           <boxGeometry args={[22, 9, 12]} />
         </mesh>
-        {/* Double-Height Glass Curtain Facade */}
         <mesh position={[0, 4.2, 6.1]} material={clearLobbyGlassMaterial}>
           <boxGeometry args={[19, 7.8, 0.5]} />
         </mesh>
-        {/* Warm Interior Mezzanine Glow */}
         <mesh position={[0, 4.2, 2]} material={warmGlowMaterial}>
           <boxGeometry args={[18, 0.3, 7]} />
         </mesh>
-        {/* Blonde Timber Solar Pergola Overhang */}
         <group position={[0, 9.2, 3]}>
-          <mesh material={blondeWoodMaterial} castShadow>
+          <mesh material={blondeWoodMaterial} castShadow={shouldCastShadow}>
             <boxGeometry args={[23, 0.4, 10]} />
           </mesh>
           {/* Transverse Timber Beams */}
@@ -180,15 +176,13 @@ export function StartupEntrepreneurshipQuarter({
       ══════════════════════════════════════════════════════════════ */}
       {[-12, 12].map((sx, idx) => (
         <group key={`studio-${idx}`} position={[sx, 0.9, 14]}>
-          <mesh position={[0, 3.2, 0]} material={creamStoneMaterial} castShadow receiveShadow>
+          <mesh position={[0, 3.2, 0]} material={creamStoneMaterial} castShadow={castGeneralShadow} receiveShadow={settings.shadows}>
             <boxGeometry args={[14, 6.4, 10]} />
           </mesh>
-          {/* Large Studio Windows */}
           <mesh position={[0, 3.2, 5.1]} material={clearGlassMaterial}>
             <boxGeometry args={[11, 4.2, 0.4]} />
           </mesh>
-          {/* Timber Entry Portico */}
-          <mesh position={[0, 6.6, 0]} material={blondeWoodMaterial} castShadow>
+          <mesh position={[0, 6.6, 0]} material={blondeWoodMaterial} castShadow={shouldCastShadow}>
             <boxGeometry args={[14.8, 0.5, 10.8]} />
           </mesh>
         </group>
@@ -256,6 +250,7 @@ export function StartupEntrepreneurshipQuarter({
           </group>
         ))}
       </group>
+      </StaticMergeGroup>
     </group>
   );
 }

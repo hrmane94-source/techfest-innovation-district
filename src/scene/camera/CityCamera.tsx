@@ -119,7 +119,9 @@ export function CityCamera({
       maxDistance={380}
       minPolarAngle={Math.PI / 12}
       maxPolarAngle={Math.PI / 2.05} // Prevent dipping below ground level
-      enablePan={false}
+      enablePan
+      screenSpacePanning={false}
+      panSpeed={0.7}
       rotateSpeed={0.65}
       zoomSpeed={0.8}
       onStart={() => {

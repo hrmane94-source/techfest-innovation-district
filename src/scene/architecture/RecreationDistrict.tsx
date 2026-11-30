@@ -33,6 +33,39 @@ import {
   warmGlowMaterial,
 } from '../materials';
 import { useDistrict, useGraphicsQuality } from '../../context';
+import { StaticMergeGroup } from '../utils/StaticMergeGroup';
+
+const fountainRippleOuterMat = new THREE.MeshStandardMaterial({
+  color: '#dbeafe',
+  roughness: 0.15,
+  metalness: 0.1,
+  transparent: true,
+  opacity: 0.65,
+});
+
+const fountainRippleInnerMat = new THREE.MeshStandardMaterial({
+  color: '#eff6ff',
+  roughness: 0.2,
+  metalness: 0.05,
+  transparent: true,
+  opacity: 0.35,
+});
+
+const fountainSprayMat = new THREE.MeshStandardMaterial({
+  color: '#dbeafe',
+  roughness: 0.18,
+  metalness: 0.04,
+  transparent: true,
+  opacity: 0.80,
+});
+
+const fountainCrownMat = new THREE.MeshStandardMaterial({
+  color: '#eff6ff',
+  roughness: 0.12,
+  metalness: 0.02,
+  transparent: true,
+  opacity: 0.88,
+});
 
 export interface RecreationDistrictProps {
   position?: [number, number, number];
@@ -53,11 +86,11 @@ export function RecreationDistrict({
   position = [10, 0, 62],
   rotation = 0,
 }: RecreationDistrictProps) {
-  const { selectedDistrict, hoveredDistrict, selectDistrict, setHoveredDistrict } = useDistrict();
+  const { selectedDistrict, selectDistrict } = useDistrict();
   const { settings } = useGraphicsQuality();
   const shouldCastShadow = settings.shadowCasting === 'all';
+  const castGeneralShadow = settings.shadowCasting !== 'none';
   const isSelected = selectedDistrict === 'recreation';
-  const isHovered = hoveredDistrict === 'recreation';
 
   const fountainsRef = useRef<THREE.Group>(null);
 
@@ -88,11 +121,9 @@ export function RecreationDistrict({
       rotation={[0, rotation, 0]}
       onPointerOver={(e) => {
         e.stopPropagation();
-        setHoveredDistrict('recreation');
         document.body.style.cursor = 'pointer';
       }}
       onPointerOut={() => {
-        setHoveredDistrict(null);
         document.body.style.cursor = 'auto';
       }}
       onClick={(e) => {
@@ -101,7 +132,7 @@ export function RecreationDistrict({
       }}
     >
       {/* ── SELECTION HOLOGRAPHIC RING ── */}
-      {(isSelected || isHovered) && (
+      {isSelected && (
         <group position={[0, 0.98, 0]}>
           <mesh rotation={[-Math.PI / 2, 0, 0]}>
             <ringGeometry args={[32.5, 33.5, 48]} />
@@ -156,51 +187,23 @@ export function RecreationDistrict({
           {fountainPositions.map(([fx, , fz], fIdx) => (
             <group key={`fountain-jet-${fIdx}`} position={[fx, 0, fz]}>
               {/* Fountain Water Aeration Ripple Rings */}
-              <mesh position={[0, 0.01, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-                <ringGeometry args={[0.6, 1.4, 24]} />
-                <meshStandardMaterial
-                  color="#dbeafe"
-                  roughness={0.15}
-                  metalness={0.1}
-                  transparent
-                  opacity={0.65}
-                />
+              <mesh position={[0, 0.01, 0]} rotation={[-Math.PI / 2, 0, 0]} material={fountainRippleOuterMat}>
+                <ringGeometry args={[0.6, 1.4, 16]} />
               </mesh>
-              <mesh position={[0, 0.015, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-                <ringGeometry args={[1.6, 2.2, 24]} />
-                <meshStandardMaterial
-                  color="#eff6ff"
-                  roughness={0.2}
-                  metalness={0.05}
-                  transparent
-                  opacity={0.35}
-                />
+              <mesh position={[0, 0.015, 0]} rotation={[-Math.PI / 2, 0, 0]} material={fountainRippleInnerMat}>
+                <ringGeometry args={[1.6, 2.2, 16]} />
               </mesh>
               {/* Fountain Nozzle Base */}
               <mesh position={[0, 0.15, 0]} material={darkTitaniumMaterial}>
                 <cylinderGeometry args={[0.5, 0.6, 0.3, 8]} />
               </mesh>
               {/* Vertical Aerated Spray Column */}
-              <mesh position={[0, 1.8, 0]}>
+              <mesh position={[0, 1.8, 0]} material={fountainSprayMat}>
                 <cylinderGeometry args={[0.08, 0.26, 3.2, 8]} />
-                <meshStandardMaterial
-                  color="#dbeafe"
-                  roughness={0.18}
-                  metalness={0.04}
-                  transparent
-                  opacity={0.80}
-                />
               </mesh>
               {/* Aerated Water Plume Crown */}
-              <mesh position={[0, 3.4, 0]}>
+              <mesh position={[0, 3.4, 0]} material={fountainCrownMat}>
                 <sphereGeometry args={[0.42, 8, 8]} />
-                <meshStandardMaterial
-                  color="#eff6ff"
-                  roughness={0.12}
-                  metalness={0.02}
-                  transparent
-                  opacity={0.88}
-                />
               </mesh>
             </group>
           ))}
@@ -251,17 +254,17 @@ export function RecreationDistrict({
       </group>
 
       {/* ══════════════════════════════════════════════════════════════
-          2. SPORTS COMPLEX & MULTI-SPORT ARENA
-          Location: [20, 0.9, 11] -> Sits flush on recreation-platform [30, 0.45, 73]
+          2. SPORTS COMPLEX & MULTI-SPORT ARENA (Batched Static Geometry)
       ══════════════════════════════════════════════════════════════ */}
+      <StaticMergeGroup rebuildKey={`${settings.shadowCasting}-${settings.shadows}`}>
       <group position={[20, 0.9, 11]}>
         {/* Foundation Plinth */}
-        <mesh position={[0, 0.35, 0]} material={warmStoneMaterial} receiveShadow castShadow>
+        <mesh position={[0, 0.35, 0]} material={warmStoneMaterial} receiveShadow={settings.shadows}>
           <boxGeometry args={[21, 0.7, 16.5]} />
         </mesh>
 
         {/* Main Vaulted Arena Massing in Warm Stone */}
-        <mesh position={[0, 6.2, 0]} material={warmStoneMaterial} receiveShadow castShadow>
+        <mesh position={[0, 6.2, 0]} material={warmStoneMaterial} receiveShadow={settings.shadows} castShadow={castGeneralShadow}>
           <boxGeometry args={[19.5, 11.0, 15.0]} />
         </mesh>
 
@@ -270,9 +273,9 @@ export function RecreationDistrict({
           position={[0, 11.7, 0]}
           rotation={[0, 0, Math.PI / 2]}
           material={satinTitaniumMaterial}
-          castShadow
+          castShadow={shouldCastShadow}
         >
-          <cylinderGeometry args={[7.7, 7.7, 20, 24, 1, false, 0, Math.PI]} />
+          <cylinderGeometry args={[7.7, 7.7, 20, 20, 1, false, 0, Math.PI]} />
         </mesh>
         {/* External Structural Titanium Arch Ribs */}
         {[-8.0, -4.0, 0, 4.0, 8.0].map((xOffset) => (
@@ -281,9 +284,8 @@ export function RecreationDistrict({
             position={[xOffset, 11.7, 0]}
             rotation={[0, 0, Math.PI / 2]}
             material={darkTitaniumMaterial}
-            castShadow
           >
-            <cylinderGeometry args={[7.92, 7.92, 0.42, 24, 1, false, 0, Math.PI]} />
+            <cylinderGeometry args={[7.92, 7.92, 0.42, 20, 1, false, 0, Math.PI]} />
           </mesh>
         ))}
         <mesh position={[0, 19.65, 0]} material={cyanGlowMaterial}>
@@ -302,7 +304,7 @@ export function RecreationDistrict({
         <mesh position={[-9.8, 3.8, 0]} material={clearGlassMaterial}>
           <boxGeometry args={[0.2, 6.5, 8]} />
         </mesh>
-        <mesh position={[-10.6, 7.2, 0]} material={teakTimberMaterial} castShadow>
+        <mesh position={[-10.6, 7.2, 0]} material={teakTimberMaterial} castShadow={shouldCastShadow}>
           <boxGeometry args={[2.2, 0.5, 9.5]} />
         </mesh>
         {[-3.8, 3.8].map((zCol) => (
@@ -310,7 +312,6 @@ export function RecreationDistrict({
             key={`portico-col-${zCol}`}
             position={[-11.5, 3.6, zCol]}
             material={darkTitaniumMaterial}
-            castShadow
           >
             <cylinderGeometry args={[0.16, 0.16, 7.2, 8]} />
           </mesh>
@@ -512,7 +513,7 @@ export function RecreationDistrict({
               <boxGeometry args={[32, 0.45, 1.0]} />
             </mesh>
           ))}
-          <mesh position={[0, 4.2, 1.8]} material={titaniumStructuralMaterial} castShadow>
+          <mesh position={[0, 4.2, 1.8]} material={titaniumStructuralMaterial} castShadow={shouldCastShadow}>
             <boxGeometry args={[34, 0.4, 5.5]} />
           </mesh>
           {[-14, -7, 0, 7, 14].map((colX, idx) => (
@@ -598,13 +599,13 @@ export function RecreationDistrict({
         {/* Hexagonal Botanical Glass Conservatory Pavilion (Positioned on NE solid shore outside R=18.6) */}
         <group position={[23.5, 0, -9]}>
           {/* Sandstone Plinth */}
-          <mesh position={[0, 0.35, 0]} material={sandstoneMaterial} receiveShadow castShadow>
+          <mesh position={[0, 0.35, 0]} material={sandstoneMaterial} receiveShadow={settings.shadows}>
             <cylinderGeometry args={[7.2, 7.5, 0.7, 6]} />
           </mesh>
           <mesh position={[0, 4.5, 0]} material={clearLobbyGlassMaterial}>
             <cylinderGeometry args={[6.5, 6.8, 7.5, 6]} />
           </mesh>
-          <mesh position={[0, 8.8, 0]} material={titaniumStructuralMaterial} castShadow>
+          <mesh position={[0, 8.8, 0]} material={titaniumStructuralMaterial} castShadow={castGeneralShadow}>
             <coneGeometry args={[6.8, 3.2, 6]} />
           </mesh>
           <mesh position={[0, 3.5, 0]} material={warmGlowMaterial}>
@@ -640,6 +641,7 @@ export function RecreationDistrict({
           <boxGeometry args={[2.4, 0.25, 14]} />
         </mesh>
       </group>
+      </StaticMergeGroup>
     </group>
   );
 }

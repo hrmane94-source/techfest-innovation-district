@@ -31,11 +31,16 @@ export interface PerformanceAggregate {
 }
 
 class PerformanceProfiler {
-  private frameTimes: number[] = [];
+  private readonly bufferSize = 300;
+  private frameTimes = new Float64Array(300);
+  private writeIndex = 0;
+  private sampleCount = 0;
+  private runningSum = 0;
   private totalFrames = 0;
   private lastTime = performance.now();
   private sampleStartTime = performance.now();
   private spikesCount = 0;
+  private cachedEl: HTMLElement | null = null;
   private currentSnapshot: PerformanceSnapshot = {
     fps: 60,
     frameTimeMs: 16.6,
@@ -59,71 +64,89 @@ class PerformanceProfiler {
     this.lastTime = now;
 
     if (delta > 0 && delta < 500) {
-      this.frameTimes.push(delta);
-      if (this.frameTimes.length > 300) {
-        this.frameTimes.shift();
+      if (this.sampleCount < this.bufferSize) {
+        this.frameTimes[this.writeIndex] = delta;
+        this.runningSum += delta;
+        this.sampleCount++;
+      } else {
+        this.runningSum -= this.frameTimes[this.writeIndex];
+        this.frameTimes[this.writeIndex] = delta;
+        this.runningSum += delta;
       }
+      this.writeIndex = (this.writeIndex + 1) % this.bufferSize;
       if (delta > 33.33) {
         this.spikesCount++;
       }
     }
 
-    const info = gl.info;
-    const avgDelta = this.frameTimes.length > 0
-      ? this.frameTimes.reduce((a, b) => a + b, 0) / this.frameTimes.length
-      : 16.6;
+    const count = this.sampleCount;
+    const avgDelta = count > 0 ? this.runningSum / count : 16.6;
     const avgFps = 1000 / avgDelta;
 
-    this.currentSnapshot = {
-      fps: Math.round(avgFps * 10) / 10,
-      frameTimeMs: Math.round(avgDelta * 100) / 100,
-      minFps: Math.round(Math.min(...(this.frameTimes.map((d) => 1000 / d))) * 10) / 10,
-      maxFps: Math.round(Math.max(...(this.frameTimes.map((d) => 1000 / d))) * 10) / 10,
-      spikesCount: this.spikesCount,
-      drawCalls: info.render.calls,
-      triangles: info.render.triangles,
-      points: info.render.points,
-      lines: info.render.lines,
-      geometries: info.memory.geometries,
-      textures: info.memory.textures,
-      shaderPrograms: info.programs?.length ?? 0,
-      timestamp: now,
-    };
-
-    // Synchronize to DOM bridge for testing & telemetry
-    if (typeof document !== 'undefined' && this.totalFrames % 5 === 0) {
-      let el = document.getElementById('techfest-profiler-data');
-      if (!el) {
-        el = document.createElement('div');
-        el.id = 'techfest-profiler-data';
-        el.style.position = 'fixed';
-        el.style.bottom = '0';
-        el.style.left = '0';
-        el.style.pointerEvents = 'none';
-        el.style.opacity = '0';
-        el.style.zIndex = '-1';
-        document.body.appendChild(el);
+    let minDelta = avgDelta;
+    let maxDelta = avgDelta;
+    if (count > 0) {
+      minDelta = this.frameTimes[0];
+      maxDelta = this.frameTimes[0];
+      for (let i = 1; i < count; i++) {
+        const d = this.frameTimes[i];
+        if (d < minDelta) minDelta = d;
+        if (d > maxDelta) maxDelta = d;
       }
-      el.setAttribute('data-fps', String(this.currentSnapshot.fps));
-      el.setAttribute('data-draw-calls', String(this.currentSnapshot.drawCalls));
-      el.setAttribute('data-triangles', String(this.currentSnapshot.triangles));
-      el.setAttribute('data-metrics', JSON.stringify(this.currentSnapshot));
-      el.setAttribute('data-aggregate', JSON.stringify(this.getAggregate()));
-      el.textContent = JSON.stringify(this.currentSnapshot);
+    }
+
+    const info = gl.info;
+    this.currentSnapshot.fps = Math.round(avgFps * 10) / 10;
+    this.currentSnapshot.frameTimeMs = Math.round(avgDelta * 100) / 100;
+    this.currentSnapshot.minFps = Math.round((1000 / maxDelta) * 10) / 10;
+    this.currentSnapshot.maxFps = Math.round((1000 / minDelta) * 10) / 10;
+    this.currentSnapshot.spikesCount = this.spikesCount;
+    this.currentSnapshot.drawCalls = info.render.calls;
+    this.currentSnapshot.triangles = info.render.triangles;
+    this.currentSnapshot.points = info.render.points;
+    this.currentSnapshot.lines = info.render.lines;
+    this.currentSnapshot.geometries = info.memory.geometries;
+    this.currentSnapshot.textures = info.memory.textures;
+    this.currentSnapshot.shaderPrograms = info.programs?.length ?? 0;
+    this.currentSnapshot.timestamp = now;
+
+    // Lightweight DOM telemetry sync throttled to every 30 frames (~0.5-1s)
+    if (typeof document !== 'undefined' && this.totalFrames % 30 === 0) {
+      if (!this.cachedEl) {
+        this.cachedEl = document.getElementById('techfest-profiler-data');
+        if (!this.cachedEl) {
+          const el = document.createElement('div');
+          el.id = 'techfest-profiler-data';
+          el.style.position = 'fixed';
+          el.style.bottom = '0';
+          el.style.left = '0';
+          el.style.pointerEvents = 'none';
+          el.style.opacity = '0';
+          el.style.zIndex = '-1';
+          document.body.appendChild(el);
+          this.cachedEl = el;
+        }
+      }
+      this.cachedEl.setAttribute('data-fps', String(this.currentSnapshot.fps));
+      this.cachedEl.setAttribute('data-draw-calls', String(this.currentSnapshot.drawCalls));
+      this.cachedEl.setAttribute('data-triangles', String(this.currentSnapshot.triangles));
     }
   }
 
   public getSnapshot(): PerformanceSnapshot {
-    return this.currentSnapshot;
+    return { ...this.currentSnapshot };
   }
 
   public getAggregate(): PerformanceAggregate {
     const duration = (performance.now() - this.sampleStartTime) / 1000;
-    const sortedDeltas = [...this.frameTimes].sort((a, b) => a - b);
-    const p95Index = Math.floor(sortedDeltas.length * 0.95);
-    const p95 = sortedDeltas[p95Index] || 16.6;
-    const totalFrames = this.frameTimes.length;
-    const spikeRate = totalFrames > 0 ? (this.spikesCount / totalFrames) * 100 : 0;
+    const count = this.sampleCount;
+    let p95 = 16.6;
+    if (count > 0) {
+      const sortedDeltas = Array.from(this.frameTimes.subarray(0, count)).sort((a, b) => a - b);
+      const p95Index = Math.min(count - 1, Math.floor(count * 0.95));
+      p95 = sortedDeltas[p95Index] || 16.6;
+    }
+    const spikeRate = count > 0 ? (this.spikesCount / count) * 100 : 0;
 
     return {
       sampleDurationSec: Math.round(duration * 10) / 10,
@@ -141,7 +164,9 @@ class PerformanceProfiler {
   }
 
   public resetSample() {
-    this.frameTimes = [];
+    this.sampleCount = 0;
+    this.writeIndex = 0;
+    this.runningSum = 0;
     this.spikesCount = 0;
     this.sampleStartTime = performance.now();
     this.lastTime = performance.now();

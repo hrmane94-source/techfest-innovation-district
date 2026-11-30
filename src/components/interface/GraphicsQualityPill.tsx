@@ -1,11 +1,23 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useGraphicsQuality, type QualityMode } from '../../context';
+import { performanceProfiler } from '../../utils/performanceProfiler';
 import { Settings2, Cpu, Zap, Activity } from 'lucide-react';
 
 export function GraphicsQualityPill() {
-  const { mode, tier, settings, setMode, currentFps, isAutoDegraded, detectedHardware } =
+  const { mode, tier, settings, setMode, isAutoDegraded, detectedHardware } =
     useGraphicsQuality();
   const [isOpen, setIsOpen] = useState(false);
+  const [liveSnap, setLiveSnap] = useState(() => performanceProfiler.getSnapshot());
+
+  // Isolated 500ms UI telemetry polling (never triggers 3D scene re-renders)
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setLiveSnap(performanceProfiler.getSnapshot());
+    }, 500);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const currentFps = liveSnap.fps;
 
   const getTierColor = (t: string) => {
     switch (t) {
@@ -85,7 +97,7 @@ export function GraphicsQualityPill() {
 
         {isAutoDegraded && (
           <span
-            className="hidden sm:inline text-[9px] text-amber-400 uppercase tracking-tight"
+            className="hidden xl:inline text-[9px] text-amber-400 uppercase tracking-tight"
             title="Automatically stepped down to preserve framerate"
           >
             [ADAPTED]
@@ -151,10 +163,33 @@ export function GraphicsQualityPill() {
             </div>
 
             {/* Live Metrics Footnote */}
-            <div className="mt-3 pt-2 border-t border-white/10 font-mono text-[10px] text-slate-400 flex items-center justify-between">
-              <span>DPR: {settings.dpr[1]}x</span>
-              <span>Shadows: {settings.shadows ? settings.shadowMapSize[0] + 'px' : 'Off'}</span>
-              <span>Particles: {settings.particleCount}</span>
+            <div className="mt-3 pt-2 border-t border-white/10 font-mono text-[10px] text-slate-400 space-y-1">
+              <div className="flex items-center justify-between">
+                <span>DPR: {settings.dpr[1]}x</span>
+                <span>Shadows: {settings.shadows ? settings.shadowMapSize[0] + 'px' : 'Off'}</span>
+                <span>Particles: {settings.particleCount}</span>
+              </div>
+              {(() => {
+                const snap = performanceProfiler.getSnapshot();
+                const agg = performanceProfiler.getAggregate();
+                return (
+                  <>
+                    <div className="text-[9px] text-cyan-300/90 truncate" title={detectedHardware.renderer || 'Unknown WebGL GPU'}>
+                      GPU: {detectedHardware.renderer || 'Unknown WebGL Renderer'}
+                    </div>
+                    <div className="flex items-center justify-between text-[9px] text-slate-400">
+                      <span>Calls: {snap.drawCalls}</span>
+                      <span>Tris: {snap.triangles.toLocaleString()}</span>
+                      <span>Geom: {snap.geometries}</span>
+                    </div>
+                    <div className="flex items-center justify-between text-[9px] text-slate-400">
+                      <span>Tex: {snap.textures}</span>
+                      <span>Progs: {snap.shaderPrograms}</span>
+                      <span>Frame: {snap.frameTimeMs}ms (p95 {agg.p95FrameTimeMs}ms)</span>
+                    </div>
+                  </>
+                );
+              })()}
             </div>
           </div>
         </>

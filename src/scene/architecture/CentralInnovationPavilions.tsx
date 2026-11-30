@@ -15,6 +15,7 @@ import {
   solarPanelMaterial,
 } from '../materials';
 import { useGraphicsQuality } from '../../context';
+import { StaticMergeGroup } from '../utils/StaticMergeGroup';
 
 /**
  * CentralInnovationPavilions — Civic Architectural Pavilions flanking the Central Innovation Core:
@@ -24,6 +25,7 @@ import { useGraphicsQuality } from '../../context';
 export function CentralInnovationPavilions() {
   const { settings } = useGraphicsQuality();
   const shouldCastShadow = settings.shadowCasting === 'all';
+  const castGeneralShadow = settings.shadowCasting !== 'none';
 
   // Demo display pedestals for Exhibition Pavilion
   const demoPedestals = useMemo(
@@ -33,13 +35,14 @@ export function CentralInnovationPavilions() {
 
   return (
     <group name="central-innovation-pavilions">
+      <StaticMergeGroup rebuildKey={`${settings.shadowCasting}-${settings.shadows}`}>
       {/* ══════════════════════════════════════════════════════════════
           1. INNOVATION EXHIBITION PAVILION & DIGITAL EXPERIENCE CENTRE
           Location: [0, 0.9, -32] (North Plaza Axial)
       ══════════════════════════════════════════════════════════════ */}
       <group position={[0, 0.9, -32]}>
         {/* Base Foundation Plinth */}
-        <mesh position={[0, 0.35, 0]} material={darkTitaniumMaterial} receiveShadow castShadow>
+        <mesh position={[0, 0.35, 0]} material={darkTitaniumMaterial} receiveShadow={settings.shadows}>
           <boxGeometry args={[20, 0.7, 14]} />
         </mesh>
         <mesh position={[0, 0.75, 0]} material={softSilverMaterial}>
@@ -57,7 +60,7 @@ export function CentralInnovationPavilions() {
         </mesh>
 
         {/* Structural Roof Slab with Aerodynamic Overhang */}
-        <mesh position={[0, 9.2, 0]} material={titaniumStructuralMaterial} castShadow>
+        <mesh position={[0, 9.2, 0]} material={titaniumStructuralMaterial} castShadow={castGeneralShadow}>
           <boxGeometry args={[20.5, 0.8, 14.5]} />
         </mesh>
         <mesh position={[0, 9.4, 0]} material={cyanGlowMaterial}>
@@ -111,7 +114,7 @@ export function CentralInnovationPavilions() {
       ══════════════════════════════════════════════════════════════ */}
       <group position={[0, 0.9, 32]}>
         {/* Base Foundation Plinth */}
-        <mesh position={[0, 0.35, 0]} material={darkTitaniumMaterial} receiveShadow castShadow>
+        <mesh position={[0, 0.35, 0]} material={darkTitaniumMaterial} receiveShadow={settings.shadows}>
           <boxGeometry args={[20, 0.7, 14]} />
         </mesh>
         <mesh position={[0, 0.75, 0]} material={softSilverMaterial}>
@@ -119,7 +122,7 @@ export function CentralInnovationPavilions() {
         </mesh>
 
         {/* Main Solid Precast Concrete Convention Hall (Acoustic Envelope) */}
-        <mesh position={[0, 5.5, 0]} material={pearlWhiteConcreteMaterial} receiveShadow castShadow>
+        <mesh position={[0, 5.5, 0]} material={pearlWhiteConcreteMaterial} receiveShadow={settings.shadows} castShadow={castGeneralShadow}>
           <boxGeometry args={[18.5, 9.6, 12.5]} />
         </mesh>
 
@@ -139,7 +142,7 @@ export function CentralInnovationPavilions() {
         ))}
 
         {/* Cantilever Entrance Canopy */}
-        <mesh position={[0, 7.5, -7.5]} material={titaniumStructuralMaterial} castShadow>
+        <mesh position={[0, 7.5, -7.5]} material={titaniumStructuralMaterial} castShadow={shouldCastShadow}>
           <boxGeometry args={[17.5, 0.6, 3.2]} />
         </mesh>
         <mesh position={[0, 7.3, -7.5]} material={cyanGlowMaterial}>
@@ -164,6 +167,7 @@ export function CentralInnovationPavilions() {
           <boxGeometry args={[9.5, 0.45, 0.05]} />
         </mesh>
       </group>
+      </StaticMergeGroup>
     </group>
   );
 }
